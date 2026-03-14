@@ -555,3 +555,78 @@ def test_run_creation_blocked_by_budget_policy(auth_headers: dict[str, str]) -> 
 
         # Reset default policy so other tests are not affected by this strict policy.
         _set_relaxed_default_budget_policy(client, auth_headers)
+
+
+def test_run_promotion_readiness_endpoint(auth_headers: dict[str, str]) -> None:
+    with TestClient(app) as client:
+        _set_relaxed_default_budget_policy(client, auth_headers)
+        dataset_version_id = _create_dataset_version(client, auth_headers, row_count=5000)
+        env_version_id = _create_validated_environment_profile(client, auth_headers)
+        template_id = _create_template(client, auth_headers)
+
+        run_response = client.post(
+            "/runs",
+            json={
+                "model_name": "meta-llama/Llama-3-8B",
+                "dataset_version_id": dataset_version_id,
+                "compute_target": "aws-us-east-1",
+                "trainer": "qlora-sft",
+                "config": {"lr": 1e-4, "epochs": 1},
+                "environment_profile_version_id": env_version_id,
+                "training_template_id": template_id,
+            },
+            headers=auth_headers,
+        )
+        assert run_response.status_code == 200
+        run_id = run_response.json()["run_id"]
+
+        gate_response = client.post(
+            f"/runs/{run_id}/approval-gate",
+            json={"required_roles": ["approver"], "actor_role": "admin", "notes": "approval required"},
+            headers=auth_headers,
+        )
+        assert gate_response.status_code == 200
+
+        approve_response = client.post(
+            f"/runs/{run_id}/approve",
+            json={"actor_role": "approver", "comment": "approved"},
+            headers=auth_headers,
+        )
+        assert approve_response.status_code == 200
+
+        with Session(engine) as session:
+            assert process_run_by_id(session, run_id) is True
+
+        eval_create = client.post(
+            "/eval-jobs",
+            json={
+                "run_id": run_id,
+                "eval_template_type": "default",
+                "eval_config": {"max_samples": 20},
+                "threshold_config": {"accuracy": 0.5},
+            },
+            headers=auth_headers,
+        )
+        assert eval_create.status_code == 200
+        eval_job_id = eval_create.json()["id"]
+
+        eval_update = client.patch(
+            f"/eval-jobs/{eval_job_id}",
+            json={"status": "succeeded", "results": {"accuracy": 0.72}},
+            headers=auth_headers,
+        )
+        assert eval_update.status_code == 200
+
+        threshold_check = client.post(
+            f"/eval-jobs/{eval_job_id}/check-thresholds",
+            headers=auth_headers,
+        )
+        assert threshold_check.status_code == 200
+        assert threshold_check.json()["thresholds_met"] is True
+
+        readiness = client.get(f"/runs/{run_id}/promotion-readiness", headers=auth_headers)
+        assert readiness.status_code == 200
+        payload = readiness.json()
+        assert payload["run_id"] == run_id
+        assert isinstance(payload["checks"], dict)
+        assert "all_gates_passed" in payload["checks"]

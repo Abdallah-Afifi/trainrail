@@ -1,9 +1,11 @@
+from sqlalchemy import text
 from sqlmodel import Session, delete
 
 from fastapi.testclient import TestClient
 
 from trainrail_api.db import engine, init_db
 from trainrail_api.models.artifact import Artifact
+from trainrail_api.models.eval_job import EvalJob, EvalResult
 from trainrail_api.models.environment_validation_record import EnvironmentValidationRecord
 from trainrail_api.main import app
 from trainrail_api.models.run import Run
@@ -16,6 +18,9 @@ from trainrail_api.models.training_template import TrainingTemplate
 
 def _reset_metrics_data() -> None:
     with Session(engine) as session:
+        session.exec(text("UPDATE run SET eval_job_id = NULL"))
+        session.exec(delete(EvalResult))
+        session.exec(delete(EvalJob))
         session.exec(delete(Artifact))
         session.exec(delete(EnvironmentValidationRecord))
         session.exec(delete(RunDatasetLink))

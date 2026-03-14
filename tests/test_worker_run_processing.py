@@ -1,9 +1,11 @@
 import json
 
+from sqlalchemy import text
 from sqlmodel import Session, delete, select
 
 from trainrail_api.db import engine, init_db
 from trainrail_api.models.artifact import Artifact
+from trainrail_api.models.eval_job import EvalJob, EvalResult
 from trainrail_api.models.run import Run
 from trainrail_api.models.run_event import RunEvent
 from trainrail_api.models.run_template_link import RunTemplateLink
@@ -13,6 +15,10 @@ from trainrail_worker.jobs.run_worker import process_next_queued_run
 
 def _reset_runs() -> None:
     with Session(engine) as session:
+        # Break circular FK between run.eval_job_id and eval_job.run_id before bulk deletes.
+        session.exec(text("UPDATE run SET eval_job_id = NULL"))
+        session.exec(delete(EvalResult))
+        session.exec(delete(EvalJob))
         session.exec(delete(Artifact))
         session.exec(delete(RunEvent))
         session.exec(delete(RunTemplateLink))

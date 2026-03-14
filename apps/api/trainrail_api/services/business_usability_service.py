@@ -5,6 +5,7 @@ from sqlmodel import Session, select
 
 from trainrail_api.models.dataset_version import DatasetVersion
 from trainrail_api.models.decision_log_entry import DecisionLogEntry
+from trainrail_api.models.eval_job import EvalJob
 from trainrail_api.models.run import Run
 from trainrail_api.models.run_annotation import RunAnnotation
 from trainrail_api.models.run_approval_gate import RunApprovalGate
@@ -624,7 +625,8 @@ def check_run_promotion_readiness(session: Session, run_id: str) -> dict:
         }
     
     checks = {
-        "eval_passed": not getattr(run, 'promotion_blocked', False),
+        "run_succeeded": run.status == "succeeded",
+        "eval_passed": not getattr(run, "promotion_blocked", False),
         "approval_granted": True,
         "cost_within_budget": True,
         "all_gates_passed": True,
@@ -632,11 +634,25 @@ def check_run_promotion_readiness(session: Session, run_id: str) -> dict:
     
     blockers = []
     
+    if not checks["run_succeeded"]:
+        blockers.append(f"Run status is {run.status}; must be succeeded")
+
     # Check eval gate
     if getattr(run, 'promotion_blocked', False):
         checks["eval_passed"] = False
         reason = getattr(run, 'promotion_blocked_reason', "Eval thresholds not met")
         blockers.append(f"Eval gate: {reason}")
+    elif getattr(run, "eval_job_id", None) is not None:
+        eval_job = session.get(EvalJob, run.eval_job_id)
+        if eval_job is None:
+            checks["eval_passed"] = False
+            blockers.append("Eval gate: linked eval job not found")
+        elif eval_job.status != "succeeded":
+            checks["eval_passed"] = False
+            blockers.append(f"Eval gate: eval status is {eval_job.status}")
+        elif not eval_job.thresholds_met:
+            checks["eval_passed"] = False
+            blockers.append("Eval gate: thresholds not met")
     
     # Check approval gates
     approval_gates = session.exec(
@@ -644,24 +660,33 @@ def check_run_promotion_readiness(session: Session, run_id: str) -> dict:
     ).all()
     
     if approval_gates:
-        pending_approvals = [g for g in approval_gates if not g.approved]
-        if pending_approvals:
+        not_approved_gates = [g for g in approval_gates if g.status != "approved"]
+        if not_approved_gates:
             checks["approval_granted"] = False
-            blockers.append(f"Pending approvals: {len(pending_approvals)} needed")
+            statuses = sorted({g.status for g in not_approved_gates})
+            blockers.append(
+                "Approval gate not satisfied: " + ", ".join(statuses)
+            )
     
     # Check budget policies
-    budget_policies = session.exec(
-        select(RunBudgetPolicy).where(RunBudgetPolicy.run_id == run_id)
-    ).all()
-    
-    for policy in budget_policies:
-        if policy.max_cost_usd:
-            cost_estimate = session.get(RunCostEstimate, run_id)
-            if cost_estimate and cost_estimate.estimated_cost_usd > policy.max_cost_usd:
-                checks["cost_within_budget"] = False
-                blockers.append(
-                    f"Budget exceeded: ${cost_estimate.estimated_cost_usd} > ${policy.max_cost_usd}"
-                )
+    latest_estimate = session.exec(
+        select(RunCostEstimate)
+        .where(RunCostEstimate.run_id == run_id)
+        .order_by(RunCostEstimate.created_at.desc())
+    ).first()
+    if latest_estimate:
+        policy = session.exec(
+            select(RunBudgetPolicy).where(RunBudgetPolicy.org_id == latest_estimate.org_id)
+        ).first()
+        if (
+            policy
+            and policy.max_cost_usd is not None
+            and latest_estimate.estimated_cost_usd > policy.max_cost_usd
+        ):
+            checks["cost_within_budget"] = False
+            blockers.append(
+                f"Budget exceeded: ${latest_estimate.estimated_cost_usd} > ${policy.max_cost_usd}"
+            )
     
     checks["all_gates_passed"] = all(checks.values())
     
