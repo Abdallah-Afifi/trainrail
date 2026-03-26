@@ -10,6 +10,7 @@ from trainrail_api.schemas.environments import (
     EnvironmentProfileResponse,
     EnvironmentProfileVersionCreateRequest,
     EnvironmentProfileVersionResponse,
+    EnvironmentValidationRecordListResponse,
     EnvironmentValidationRecordResponse,
     EnvironmentValidationRequest,
     EnvironmentValidationResponse,
@@ -86,7 +87,10 @@ def validate_environment_profile_version_endpoint(
     return result
 
 
-@router.get("/versions/{version_id}/validations", response_model=list[EnvironmentValidationRecordResponse])
+@router.get(
+    "/versions/{version_id}/validations",
+    response_model=EnvironmentValidationRecordListResponse,
+)
 def list_environment_validation_records_endpoint(
     version_id: str,
     result: Literal["pass", "fail"] | None = Query(default=None),
@@ -95,7 +99,7 @@ def list_environment_validation_records_endpoint(
     since: datetime | None = Query(default=None),
     until: datetime | None = Query(default=None),
     session: Session = Depends(get_session),
-) -> list[EnvironmentValidationRecordResponse]:
+) -> EnvironmentValidationRecordListResponse:
     records = list_environment_validation_records(
         session,
         version_id,

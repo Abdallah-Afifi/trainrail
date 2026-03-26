@@ -13,6 +13,7 @@ from trainrail_api.schemas.environments import (
     EnvironmentProfileResponse,
     EnvironmentProfileVersionCreateRequest,
     EnvironmentProfileVersionResponse,
+    EnvironmentValidationRecordListResponse,
     EnvironmentValidationRecordResponse,
     EnvironmentValidationRequest,
     EnvironmentValidationResponse,
@@ -239,7 +240,7 @@ def list_environment_validation_records(
     offset: int = 0,
     since: datetime | None = None,
     until: datetime | None = None,
-) -> list[EnvironmentValidationRecordResponse] | None:
+) -> EnvironmentValidationRecordListResponse | None:
     version = session.exec(
         select(EnvironmentProfileVersion).where(EnvironmentProfileVersion.id == version_id)
     ).first()
@@ -261,12 +262,13 @@ def list_environment_validation_records(
     if until is not None:
         until_cmp = _as_naive_utc(until)
         records = [record for record in records if _as_naive_utc(record.validated_at) <= until_cmp]
+    total = len(records)
     if offset > 0:
         records = records[offset:]
     if limit is not None:
         records = records[:limit]
 
-    return [
+    items = [
         EnvironmentValidationRecordResponse(
             validation_id=record.id,
             environment_profile_version_id=record.environment_profile_version_id,
@@ -278,6 +280,18 @@ def list_environment_validation_records(
         )
         for record in records
     ]
+
+    next_offset = None
+    if limit is not None and (offset + len(items)) < total:
+        next_offset = offset + len(items)
+
+    return EnvironmentValidationRecordListResponse(
+        items=items,
+        total=total,
+        limit=limit,
+        offset=offset,
+        next_offset=next_offset,
+    )
 
 
 def _framework_package(framework: str) -> tuple[str, str]:

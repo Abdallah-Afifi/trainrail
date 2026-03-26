@@ -63,3 +63,11 @@ class EnvironmentValidationRecordResponse(BaseModel):
     checks: list[EnvironmentCheckResult]
     remediation: list[str]
     validated_at: datetime
+
+
+class EnvironmentValidationRecordListResponse(BaseModel):
+    items: list[EnvironmentValidationRecordResponse]
+    total: int
+    limit: int | None = None
+    offset: int
+    next_offset: int | None = None

@@ -26,6 +26,13 @@ Validation history endpoint supports query parameters:
 - `offset=0..n`
 - `since=<ISO8601 timestamp>`
 - `until=<ISO8601 timestamp>`
+
+Validation history response shape:
+- `items`: filtered validation records
+- `total`: count before pagination slicing
+- `offset`: current offset
+- `limit`: requested limit
+- `next_offset`: offset for next page or `null`
 - `POST /runs`
 - `GET /runs/{run_id}`
 - `GET /runs/{run_id}/events`

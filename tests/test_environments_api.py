@@ -77,11 +77,14 @@ def test_environment_profile_version_and_validation_flow(auth_headers: dict[str,
         )
         assert validation_history.status_code == 200
         history_payload = validation_history.json()
-        assert len(history_payload) == 2
-        assert history_payload[0]["environment_profile_version_id"] == version_id
-        assert history_payload[0]["result"] in {"pass", "fail"}
-        assert isinstance(history_payload[0]["checks"], list)
-        assert isinstance(history_payload[0]["remediation"], list)
+        assert history_payload["total"] == 2
+        assert history_payload["offset"] == 0
+        assert history_payload["next_offset"] is None
+        assert len(history_payload["items"]) == 2
+        assert history_payload["items"][0]["environment_profile_version_id"] == version_id
+        assert history_payload["items"][0]["result"] in {"pass", "fail"}
+        assert isinstance(history_payload["items"][0]["checks"], list)
+        assert isinstance(history_payload["items"][0]["remediation"], list)
 
         filtered_history = client.get(
             f"/environments/versions/{version_id}/validations?result=pass",
@@ -89,15 +92,21 @@ def test_environment_profile_version_and_validation_flow(auth_headers: dict[str,
         )
         assert filtered_history.status_code == 200
         filtered_payload = filtered_history.json()
-        assert len(filtered_payload) == 1
-        assert filtered_payload[0]["result"] == "pass"
+        assert filtered_payload["total"] == 1
+        assert len(filtered_payload["items"]) == 1
+        assert filtered_payload["items"][0]["result"] == "pass"
 
         limited_history = client.get(
             f"/environments/versions/{version_id}/validations?limit=1",
             headers=auth_headers,
         )
         assert limited_history.status_code == 200
-        assert len(limited_history.json()) == 1
+        limited_payload = limited_history.json()
+        assert limited_payload["total"] == 2
+        assert limited_payload["limit"] == 1
+        assert limited_payload["offset"] == 0
+        assert limited_payload["next_offset"] == 1
+        assert len(limited_payload["items"]) == 1
 
         offset_history = client.get(
             f"/environments/versions/{version_id}/validations?offset=1&limit=1",
@@ -105,8 +114,11 @@ def test_environment_profile_version_and_validation_flow(auth_headers: dict[str,
         )
         assert offset_history.status_code == 200
         offset_payload = offset_history.json()
-        assert len(offset_payload) == 1
-        assert offset_payload[0]["result"] == "pass"
+        assert offset_payload["total"] == 2
+        assert offset_payload["offset"] == 1
+        assert offset_payload["next_offset"] is None
+        assert len(offset_payload["items"]) == 1
+        assert offset_payload["items"][0]["result"] == "pass"
 
         since_str = (datetime.now(timezone.utc) - timedelta(minutes=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
         since_history = client.get(
@@ -114,7 +126,7 @@ def test_environment_profile_version_and_validation_flow(auth_headers: dict[str,
             headers=auth_headers,
         )
         assert since_history.status_code == 200
-        assert len(since_history.json()) == 2
+        assert since_history.json()["total"] == 2
 
 
 def test_environment_version_not_found(auth_headers: dict[str, str]) -> None:
