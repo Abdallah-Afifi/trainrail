@@ -97,6 +97,7 @@ Pilot packaging:
 
 - Environment template: `.env.example`
 - One-click deploy guide: `docs/deploy.md`
+- Phase 2 roadmap: `docs/phase2-roadmap.md`
 
 Weekly KPI tracking:
 

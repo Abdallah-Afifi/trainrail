@@ -46,6 +46,8 @@ Exit criteria:
   - successful run throughput improved
 - Convert pilots into paid engagements.
 
+Phase 2 expansion plan (post-pilot): `docs/phase2-roadmap.md`
+
 ## Phase 1.5 - Production Readiness (Next)
 
 - Queue backend with Redis for run dispatch.
