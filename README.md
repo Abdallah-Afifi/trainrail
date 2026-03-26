@@ -75,6 +75,11 @@ chmod +x scripts/demo_e2e.sh
 
 See operational guide: `docs/runbook.md`.
 
+Preflight probe tuning:
+
+- `TRAINRAIL_MIN_DISK_GB` (default `20`)
+- `TRAINRAIL_ARTIFACT_ENDPOINT` (default `https://example.com`)
+
 ## Status
 
 This repository is a v0 starter scaffold with concrete architecture and implementation plan.

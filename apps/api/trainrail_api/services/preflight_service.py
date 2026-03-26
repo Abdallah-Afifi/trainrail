@@ -1,15 +1,10 @@
 from trainrail_api.schemas.preflight import CheckResult, PreflightRequest, PreflightResponse
+from trainrail_api.services.preflight_probes import collect_preflight_checks
 from trainrail_api.services.preflight_scoring import score_preflight
 
 
-def run_preflight(_request: PreflightRequest) -> PreflightResponse:
-    # v0 stub checks; replace with real host/container probes.
-    checks = [
-        CheckResult(name="gpu_detected", passed=True, detail="GPU visible in runtime"),
-        CheckResult(name="cuda_compat", passed=True, detail="Driver/CUDA markers look compatible"),
-        CheckResult(name="disk_space", passed=True, detail="Sufficient disk for checkpoints"),
-        CheckResult(name="network", passed=True, detail="Artifact endpoint reachable"),
-    ]
+def run_preflight(request: PreflightRequest) -> PreflightResponse:
+    checks: list[CheckResult] = collect_preflight_checks(request)
 
     result, score, remediation = score_preflight(checks)
 
