@@ -3,8 +3,10 @@ import json
 from sqlmodel import Session, select
 
 from trainrail_api.models.dataset_version import DatasetVersion
+from trainrail_api.models.environment_profile_version import EnvironmentProfileVersion
 from trainrail_api.models.run import Run
 from trainrail_api.models.run_dataset_link import RunDatasetLink
+from trainrail_api.models.run_environment_link import RunEnvironmentLink
 from trainrail_api.models.run_event import RunEvent
 from trainrail_api.schemas.runs import RunCreateRequest, RunResponse, RunStatusResponse, new_run_id
 from trainrail_api.services.queue_service import enqueue_run
@@ -17,6 +19,16 @@ def create_run(session: Session, payload: RunCreateRequest) -> RunResponse:
     ).first()
     if not dataset_version:
         raise ValueError("Dataset version not found")
+
+    environment_profile_version = None
+    if payload.environment_profile_version_id:
+        environment_profile_version = session.exec(
+            select(EnvironmentProfileVersion).where(
+                EnvironmentProfileVersion.id == payload.environment_profile_version_id
+            )
+        ).first()
+        if not environment_profile_version:
+            raise ValueError("Environment profile version not found")
 
     run = Run(
         id=new_run_id(),
@@ -32,6 +44,13 @@ def create_run(session: Session, payload: RunCreateRequest) -> RunResponse:
     session.refresh(run)
 
     session.add(RunDatasetLink(run_id=run.id, dataset_version_id=dataset_version.id))
+    if environment_profile_version:
+        session.add(
+            RunEnvironmentLink(
+                run_id=run.id,
+                environment_profile_version_id=environment_profile_version.id,
+            )
+        )
     session.commit()
 
     record_run_event(
@@ -40,7 +59,13 @@ def create_run(session: Session, payload: RunCreateRequest) -> RunResponse:
         event_type="run_created",
         status=run.status,
         message="Run created and queued",
-        metadata={"trainer": run.trainer, "dataset_version_id": dataset_version.id},
+        metadata={
+            "trainer": run.trainer,
+            "dataset_version_id": dataset_version.id,
+            "environment_profile_version_id": (
+                environment_profile_version.id if environment_profile_version else None
+            ),
+        },
     )
     enqueue_run(run.id)
     return RunResponse(run_id=run.id, status=run.status, created_at=run.created_at)

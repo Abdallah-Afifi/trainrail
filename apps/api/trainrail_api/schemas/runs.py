@@ -13,6 +13,10 @@ class RunCreateRequest(BaseModel):
     compute_target: str = Field(..., examples=["aws-us-east-1"])
     trainer: str = Field(..., examples=["qlora-sft"])
     config: dict = Field(default_factory=dict)
+    environment_profile_version_id: str | None = Field(
+        default=None,
+        examples=["epv_abcd1234efgh"],
+    )
 
 
 class RunResponse(BaseModel):

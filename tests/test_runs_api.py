@@ -1,3 +1,5 @@
+import json
+
 from fastapi.testclient import TestClient
 
 from trainrail_api.main import app
@@ -45,6 +47,28 @@ def test_create_run_and_fetch_status_and_lineage(auth_headers: dict[str, str]) -
         assert version_response.status_code == 200
         version_id = version_response.json()["dataset_version_id"]
 
+        env_profile_response = client.post(
+            "/environments/profiles",
+            json={"name": "pytorch-research", "description": "Research profile"},
+            headers=auth_headers,
+        )
+        assert env_profile_response.status_code == 200
+        env_profile_id = env_profile_response.json()["environment_profile_id"]
+
+        env_version_response = client.post(
+            f"/environments/profiles/{env_profile_id}/versions",
+            json={
+                "version_label": "v1.0.0",
+                "framework": "pytorch-2.2",
+                "cuda_version": "12.1",
+                "python_version": "3.11",
+                "toolchain": {"transformers": "4.40"},
+            },
+            headers=auth_headers,
+        )
+        assert env_version_response.status_code == 200
+        env_version_id = env_version_response.json()["environment_profile_version_id"]
+
         create_response = client.post(
             "/runs",
             json={
@@ -53,6 +77,7 @@ def test_create_run_and_fetch_status_and_lineage(auth_headers: dict[str, str]) -
                 "compute_target": "aws-us-east-1",
                 "trainer": "qlora-sft",
                 "config": {"lr": 1e-4, "epochs": 1},
+                "environment_profile_version_id": env_version_id,
             },
             headers=auth_headers,
         )
@@ -69,6 +94,8 @@ def test_create_run_and_fetch_status_and_lineage(auth_headers: dict[str, str]) -
         lineage_payload = lineage_response.json()
         assert lineage_payload["run_id"] == run_id
         assert lineage_payload["dataset_version_id"] == version_id
+        assert lineage_payload["environment_profile_version_id"] == env_version_id
+        assert lineage_payload["environment_profile_hash"]
         assert lineage_payload["dataset_content_hash"]
         assert lineage_payload["dataset_hash"]
         assert lineage_payload["config_hash"]
@@ -80,3 +107,5 @@ def test_create_run_and_fetch_status_and_lineage(auth_headers: dict[str, str]) -
         assert len(events_payload) >= 1
         assert events_payload[0]["event_type"] == "run_created"
         assert events_payload[0]["status"] == "queued"
+        first_event_metadata = json.loads(events_payload[0]["metadata_json"])
+        assert first_event_metadata["environment_profile_version_id"] == env_version_id

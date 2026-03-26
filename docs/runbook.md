@@ -42,6 +42,22 @@ The script performs:
 5. Fetching run events timeline.
 6. Fetching lineage and artifacts.
 
+## Bootstrap Research Session
+
+Use a single command to start API + worker + redis and register a validated environment profile:
+
+```bash
+cd /path/to/trainrail
+chmod +x scripts/bootstrap_research_session.sh
+./scripts/bootstrap_research_session.sh
+```
+
+The bootstrap script performs:
+1. Starts docker compose stack (`api`, `worker`, `redis`).
+2. Creates an environment profile and immutable version.
+3. Runs compatibility validation checks (CUDA/Python/framework/toolchain).
+4. Prints `TRAINRAIL_ENV_PROFILE_VERSION_ID` for run creation payloads.
+
 ## Useful Commands
 
 Health check:
@@ -72,6 +88,16 @@ Get aggregated metrics:
 
 ```bash
 curl -H "X-API-Key: trainrail-local-dev-key" http://127.0.0.1:8000/metrics
+```
+
+Validate an environment profile version:
+
+```bash
+curl -X POST \
+	-H "X-API-Key: trainrail-local-dev-key" \
+	-H "Content-Type: application/json" \
+	-d '{"runtime_cuda_version":"12.1","runtime_python_version":"3.11.8","installed_packages":{"torch":"2.2.2"}}' \
+	http://127.0.0.1:8000/environments/versions/<env_version_id>/validate
 ```
 
 Get weekly KPI snapshot:

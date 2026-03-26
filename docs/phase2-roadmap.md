@@ -4,6 +4,11 @@
 
 Expand from post-training reliability wedge into the broader "Make LLMs Easy to Train" vision while preserving fast iteration and pilot velocity.
 
+## Current Status
+
+- Milestone 1 complete.
+- Milestone 2 in progress.
+
 ## Milestone 1: DatasetOps Foundation (Weeks 1-4)
 
 ### Problem

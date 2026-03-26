@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 
 from trainrail_api.db import init_db
 from trainrail_api.logging_utils import log_structured, setup_logging
-from trainrail_api.routers import datasets, health, lineage, metrics, preflight, runs
+from trainrail_api.routers import datasets, environments, health, lineage, metrics, preflight, runs
 from trainrail_api.schemas.errors import ErrorEnvelope
 
 setup_logging()
@@ -86,6 +86,7 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONR
 app.include_router(health.router)
 app.include_router(preflight.router)
 app.include_router(datasets.router)
+app.include_router(environments.router)
 app.include_router(runs.router)
 app.include_router(lineage.router)
 app.include_router(metrics.router)

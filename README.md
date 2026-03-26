@@ -15,6 +15,9 @@ Trainrail v0 focuses on LoRA/QLoRA SFT workflows and includes:
 - `POST /datasets`
 - `POST /datasets/{dataset_id}/versions`
 - `POST /datasets/versions/{version_id}/quality-report`
+- `POST /environments/profiles`
+- `POST /environments/profiles/{profile_id}/versions`
+- `POST /environments/versions/{version_id}/validate`
 - `POST /runs`
 - `GET /runs/{run_id}`
 - `GET /runs/{run_id}/events`
@@ -83,6 +86,13 @@ chmod +x scripts/demo_e2e.sh
 ./scripts/demo_e2e.sh
 ```
 
+7. Bootstrap a research session with API + worker + validated environment profile:
+
+```bash
+chmod +x scripts/bootstrap_research_session.sh
+./scripts/bootstrap_research_session.sh
+```
+
 See operational guide: `docs/runbook.md`.
 
 Preflight probe tuning:
@@ -100,6 +110,7 @@ Pilot packaging:
 
 - Environment template: `.env.example`
 - One-click deploy guide: `docs/deploy.md`
+- One-command research bootstrap: `scripts/bootstrap_research_session.sh`
 - Phase 2 roadmap: `docs/phase2-roadmap.md`
 
 Weekly KPI tracking:
