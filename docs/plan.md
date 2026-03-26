@@ -3,7 +3,7 @@
 ## Progress Snapshot
 
 - Milestone A: completed
-- Milestone B: in progress
+- Milestone B: completed
 - Milestone C: not started
 - Milestone D: in progress
 
