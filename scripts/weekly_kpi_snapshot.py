@@ -26,6 +26,7 @@ def main() -> int:
 
     kpis = payload.get("kpis", {})
     environment_metrics = payload.get("environment_metrics", {})
+    template_metrics = payload.get("template_metrics", {})
     print("=== Trainrail Weekly KPI Snapshot ===")
     print(f"Window days: {payload.get('window_days')}")
     print(f"Total runs: {payload.get('total_runs')}")
@@ -44,6 +45,9 @@ def main() -> int:
         "Failed environment validations: "
         f"{environment_metrics.get('failed_environment_validations')}"
     )
+    print("Runs by template type:")
+    for template_type, count in template_metrics.get("runs_by_template_type", {}).items():
+        print(f"- {template_type}: {count}")
     print("Top failure categories:")
     for item in kpis.get("top_failure_categories", []):
         print(f"- {item.get('category')}: {item.get('count')}")

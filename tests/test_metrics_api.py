@@ -8,12 +8,16 @@ from trainrail_api.main import app
 from trainrail_api.models.run import Run
 from trainrail_api.models.run_environment_link import RunEnvironmentLink
 from trainrail_api.models.run_event import RunEvent
+from trainrail_api.models.run_template_link import RunTemplateLink
+from trainrail_api.models.training_template import TrainingTemplate
 
 
 def _reset_metrics_data() -> None:
     with Session(engine) as session:
         session.exec(delete(EnvironmentValidationRecord))
         session.exec(delete(RunEnvironmentLink))
+        session.exec(delete(RunTemplateLink))
+        session.exec(delete(TrainingTemplate))
         session.exec(delete(RunEvent))
         session.exec(delete(Run))
         session.commit()
@@ -33,6 +37,22 @@ def test_metrics_aggregates(auth_headers: dict[str, str]) -> None:
     _reset_metrics_data()
 
     with Session(engine) as session:
+        session.add(
+            TrainingTemplate(
+                id="tmpl_sft",
+                name="sft-default-v1",
+                template_type="sft",
+                spec_json='{"required_config_keys": ["epochs"]}',
+            )
+        )
+        session.add(
+            TrainingTemplate(
+                id="tmpl_dpo",
+                name="dpo-default-v1",
+                template_type="dpo",
+                spec_json='{"required_config_keys": ["epochs", "beta"]}',
+            )
+        )
         session.add(
             Run(
                 id="run_succeeded",
@@ -57,6 +77,8 @@ def test_metrics_aggregates(auth_headers: dict[str, str]) -> None:
                 suggested_fix="reduce batch size",
             )
         )
+        session.add(RunTemplateLink(run_id="run_succeeded", training_template_id="tmpl_sft"))
+        session.add(RunTemplateLink(run_id="run_failed", training_template_id="tmpl_dpo"))
         session.add(
             RunEvent(
                 run_id="run_failed",
@@ -119,4 +141,9 @@ def test_metrics_aggregates(auth_headers: dict[str, str]) -> None:
         assert payload["environment_metrics"]["runs_with_environment_profile"] == 1
         assert payload["environment_metrics"]["runs_with_validated_environment_profile"] == 1
         assert payload["environment_metrics"]["failed_environment_validations"] == 1
+        assert payload["template_metrics"]["runs_by_template_type"]["sft"] == 1
+        assert payload["template_metrics"]["runs_by_template_type"]["dpo"] == 1
+        assert payload["template_metrics"]["reliability_by_template_type"]["sft"]["run_success_rate"] == 1.0
+        assert payload["template_metrics"]["reliability_by_template_type"]["dpo"]["run_success_rate"] == 0.0
+        assert payload["template_metrics"]["failures_by_template_type"]["dpo"]["oom"] == 1
         assert isinstance(payload["kpis"]["top_failure_categories"], list)

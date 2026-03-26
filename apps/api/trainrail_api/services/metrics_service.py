@@ -5,12 +5,16 @@ from trainrail_api.models.environment_validation_record import EnvironmentValida
 from trainrail_api.models.run import Run
 from trainrail_api.models.run_environment_link import RunEnvironmentLink
 from trainrail_api.models.run_event import RunEvent
+from trainrail_api.models.run_template_link import RunTemplateLink
+from trainrail_api.models.training_template import TrainingTemplate
 
 
 def get_metrics(session: Session, days: int | None = None) -> dict:
     runs = list(session.exec(select(Run)))
     events = list(session.exec(select(RunEvent)))
     run_environment_links = list(session.exec(select(RunEnvironmentLink)))
+    run_template_links = list(session.exec(select(RunTemplateLink)))
+    training_templates = list(session.exec(select(TrainingTemplate)))
     environment_validations = list(session.exec(select(EnvironmentValidationRecord)))
 
     cutoff: datetime | None = None
@@ -21,6 +25,9 @@ def get_metrics(session: Session, days: int | None = None) -> dict:
         run_ids_in_window = {run.id for run in runs}
         run_environment_links = [
             link for link in run_environment_links if link.run_id in run_ids_in_window
+        ]
+        run_template_links = [
+            link for link in run_template_links if link.run_id in run_ids_in_window
         ]
         environment_validations = [
             record
@@ -98,6 +105,43 @@ def get_metrics(session: Session, days: int | None = None) -> dict:
         [record for record in environment_validations if record.result == "fail"]
     )
 
+    template_type_by_id = {template.id: template.template_type for template in training_templates}
+    template_type_by_run_id = {
+        link.run_id: template_type_by_id.get(link.training_template_id, "unknown")
+        for link in run_template_links
+    }
+    runs_by_template_type: dict[str, int] = {}
+    template_reliability: dict[str, dict] = {}
+    failures_by_template_type: dict[str, dict[str, int]] = {}
+
+    for run in runs:
+        template_type = template_type_by_run_id.get(run.id, "untemplated")
+        runs_by_template_type[template_type] = runs_by_template_type.get(template_type, 0) + 1
+
+        if template_type not in template_reliability:
+            template_reliability[template_type] = {
+                "total_runs": 0,
+                "succeeded": 0,
+                "failed": 0,
+                "run_success_rate": None,
+            }
+        template_reliability[template_type]["total_runs"] += 1
+        if run.status == "succeeded":
+            template_reliability[template_type]["succeeded"] += 1
+        elif run.status == "failed":
+            template_reliability[template_type]["failed"] += 1
+
+        if run.failure_category:
+            if template_type not in failures_by_template_type:
+                failures_by_template_type[template_type] = {}
+            failures_by_template_type[template_type][run.failure_category] = (
+                failures_by_template_type[template_type].get(run.failure_category, 0) + 1
+            )
+
+    for template_type, stats in template_reliability.items():
+        terminal = stats["succeeded"] + stats["failed"]
+        stats["run_success_rate"] = (stats["succeeded"] / terminal) if terminal > 0 else None
+
     return {
         "window_days": days,
         "total_runs": len(runs),
@@ -122,6 +166,11 @@ def get_metrics(session: Session, days: int | None = None) -> dict:
             "runs_with_environment_profile": runs_with_environment_profile,
             "runs_with_validated_environment_profile": runs_with_validated_environment_profile,
             "failed_environment_validations": failed_environment_validations,
+        },
+        "template_metrics": {
+            "runs_by_template_type": runs_by_template_type,
+            "reliability_by_template_type": template_reliability,
+            "failures_by_template_type": failures_by_template_type,
         },
     }
 

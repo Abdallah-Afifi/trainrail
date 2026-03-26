@@ -91,6 +91,8 @@ Get aggregated metrics:
 curl -H "X-API-Key: trainrail-local-dev-key" http://127.0.0.1:8000/metrics
 ```
 
+`/metrics` now includes `template_metrics` for reliability/failures by template type.
+
 Validate an environment profile version:
 
 ```bash

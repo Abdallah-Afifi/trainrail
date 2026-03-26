@@ -45,6 +45,7 @@ Validation history response shape:
 - `GET /lineage/{run_id}`
 - `GET /metrics`
 	- supports `?days=7` for weekly windowed KPIs
+	- includes `template_metrics` breakdown by template type and failure class
 
 Failure classifier v2:
 

@@ -20,6 +20,7 @@ Expand from post-training reliability wedge into the broader "Make LLMs Easy to 
 	- Optional run linkage to templates with timeline/lineage identifiers.
 	- Worker template adapters for `sft` and `dpo` execution semantics.
 	- Pluggable executor interface with `synthetic` and `container` backend adapters.
+	- Metrics expanded by template type and failure class (`template_metrics`).
 
 ## Milestone 1: DatasetOps Foundation (Weeks 1-4)
 
