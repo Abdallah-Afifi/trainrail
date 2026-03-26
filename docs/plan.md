@@ -46,6 +46,12 @@ Exit criteria:
   - successful run throughput improved
 - Convert pilots into paid engagements.
 
+## Phase 1.5 - Production Readiness (Next)
+
+- Queue backend with Redis for run dispatch.
+- Local `api + worker + redis` orchestration via Docker compose.
+- Operational runbook for demo and pilot onboarding.
+
 ## KPIs
 
 - Preflight catch rate

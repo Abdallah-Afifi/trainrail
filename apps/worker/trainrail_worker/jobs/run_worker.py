@@ -11,6 +11,21 @@ def process_next_queued_run(session: Session) -> bool:
     run = session.exec(select(Run).where(Run.status == "queued").order_by(Run.created_at)).first()
     if not run:
         return False
+    return _process_run(session, run)
+
+
+def process_run_by_id(session: Session, run_id: str) -> bool:
+    run = session.exec(select(Run).where(Run.id == run_id)).first()
+    if not run:
+        return False
+
+    if run.status != "queued":
+        return False
+
+    return _process_run(session, run)
+
+
+def _process_run(session: Session, run: Run) -> bool:
 
     transition_run(run, "provisioning")
     session.add(run)

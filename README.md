@@ -39,6 +39,14 @@ uvicorn trainrail_api.main:app --reload --app-dir apps/api
 curl http://127.0.0.1:8000/health
 ```
 
+4. Optional queue-backed local development:
+
+```bash
+docker compose -f infra/docker-compose.yml up --build
+```
+
+This boots `api + worker + redis` and enables queue-based run dispatch.
+
 ## Status
 
 This repository is a v0 starter scaffold with concrete architecture and implementation plan.
