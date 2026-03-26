@@ -8,6 +8,8 @@ from trainrail_api.models.environment_profile_version import EnvironmentProfileV
 from trainrail_api.models.run import Run
 from trainrail_api.models.run_dataset_link import RunDatasetLink
 from trainrail_api.models.run_environment_link import RunEnvironmentLink
+from trainrail_api.models.run_template_link import RunTemplateLink
+from trainrail_api.models.training_template import TrainingTemplate
 from trainrail_api.services.artifact_service import list_artifacts_for_run
 
 
@@ -22,8 +24,10 @@ def get_lineage(session: Session, run_id: str) -> dict | None:
     code_hash = "unknown"  # Placeholder for git commit or source digest.
     link = session.exec(select(RunDatasetLink).where(RunDatasetLink.run_id == run_id)).first()
     env_link = session.exec(select(RunEnvironmentLink).where(RunEnvironmentLink.run_id == run_id)).first()
+    template_link = session.exec(select(RunTemplateLink).where(RunTemplateLink.run_id == run_id)).first()
     dataset_version = None
     environment_profile_version = None
+    training_template = None
     if link:
         dataset_version = session.exec(
             select(DatasetVersion).where(DatasetVersion.id == link.dataset_version_id)
@@ -33,6 +37,10 @@ def get_lineage(session: Session, run_id: str) -> dict | None:
             select(EnvironmentProfileVersion).where(
                 EnvironmentProfileVersion.id == env_link.environment_profile_version_id
             )
+        ).first()
+    if template_link:
+        training_template = session.exec(
+            select(TrainingTemplate).where(TrainingTemplate.id == template_link.training_template_id)
         ).first()
     artifacts = list_artifacts_for_run(session, run_id)
 
@@ -46,6 +54,8 @@ def get_lineage(session: Session, run_id: str) -> dict | None:
         "environment_profile_hash": (
             environment_profile_version.content_hash if environment_profile_version else None
         ),
+        "training_template_id": template_link.training_template_id if template_link else None,
+        "training_template_type": training_template.template_type if training_template else None,
         "dataset_hash": dataset_hash,
         "config_hash": config_hash,
         "code_hash": code_hash,

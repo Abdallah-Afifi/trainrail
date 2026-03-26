@@ -8,10 +8,14 @@ from trainrail_api.models.run import Run
 from trainrail_api.models.run_dataset_link import RunDatasetLink
 from trainrail_api.models.run_environment_link import RunEnvironmentLink
 from trainrail_api.models.run_event import RunEvent
+from trainrail_api.models.run_template_link import RunTemplateLink
+from trainrail_api.models.training_template import TrainingTemplate
 from trainrail_api.schemas.runs import RunCreateRequest, RunResponse, RunStatusResponse, new_run_id
+from trainrail_api.schemas.templates import RunContractValidationRequest
 from trainrail_api.services.environment_service import has_passing_validation_for_version
 from trainrail_api.services.queue_service import enqueue_run
 from trainrail_api.services.run_event_service import list_run_events, record_run_event
+from trainrail_api.services.template_service import validate_run_contract
 
 
 def create_run(session: Session, payload: RunCreateRequest) -> RunResponse:
@@ -35,6 +39,23 @@ def create_run(session: Session, payload: RunCreateRequest) -> RunResponse:
     if not has_passing_validation_for_version(session, environment_profile_version.id):
         raise ValueError("Environment profile version must be validated before run creation")
 
+    training_template = None
+    template_contract_result = None
+    if payload.training_template_id:
+        training_template = session.exec(
+            select(TrainingTemplate).where(TrainingTemplate.id == payload.training_template_id)
+        ).first()
+        if not training_template:
+            raise ValueError("Training template not found")
+
+        template_contract_result = validate_run_contract(
+            session,
+            payload.training_template_id,
+            payload=RunContractValidationRequest(trainer=payload.trainer, config=payload.config),
+        )
+        if not template_contract_result or template_contract_result.result != "pass":
+            raise ValueError("Run payload does not satisfy training template contract")
+
     run = Run(
         id=new_run_id(),
         model_name=payload.model_name,
@@ -55,6 +76,10 @@ def create_run(session: Session, payload: RunCreateRequest) -> RunResponse:
             environment_profile_version_id=environment_profile_version.id,
         )
     )
+    if training_template:
+        session.add(
+            RunTemplateLink(run_id=run.id, training_template_id=training_template.id)
+        )
     session.commit()
 
     record_run_event(
@@ -68,6 +93,8 @@ def create_run(session: Session, payload: RunCreateRequest) -> RunResponse:
             "dataset_version_id": dataset_version.id,
             "environment_profile_version_id": environment_profile_version.id,
             "environment_profile_validated": True,
+            "training_template_id": training_template.id if training_template else None,
+            "training_template_type": training_template.template_type if training_template else None,
         },
     )
     enqueue_run(run.id)
@@ -131,6 +158,8 @@ def get_run_events(session: Session, run_id: str) -> list[dict] | None:
                 "metadata": metadata,
                 "dataset_version_id": metadata.get("dataset_version_id"),
                 "environment_profile_version_id": metadata.get("environment_profile_version_id"),
+                "training_template_id": metadata.get("training_template_id"),
+                "training_template_type": metadata.get("training_template_type"),
                 "created_at": event.created_at.isoformat(),
             }
         )

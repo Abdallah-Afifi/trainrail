@@ -15,6 +15,9 @@ Expand from post-training reliability wedge into the broader "Make LLMs Easy to 
 	- Lineage + run timeline exposing environment profile identifiers.
 	- KPI/environment adoption reporting (`metrics`, weekly snapshot, dedicated script).
 	- Validation history API with filters/pagination/sort and compact summary endpoint/script.
+- Milestone 3 started:
+	- Training template schema + API and validated run-contract endpoint.
+	- Optional run linkage to templates with timeline/lineage identifiers.
 
 ## Milestone 1: DatasetOps Foundation (Weeks 1-4)
 

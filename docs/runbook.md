@@ -115,6 +115,26 @@ curl -H "X-API-Key: trainrail-local-dev-key" \
 	http://127.0.0.1:8000/environments/versions/<env_version_id>/validation-summary
 ```
 
+Create a training template:
+
+```bash
+curl -X POST \
+	-H "X-API-Key: trainrail-local-dev-key" \
+	-H "Content-Type: application/json" \
+	-d '{"name":"sft-default-v1","template_type":"sft","required_config_keys":["epochs"],"allowed_trainers":["qlora-sft"]}' \
+	http://127.0.0.1:8000/templates
+```
+
+Validate a run contract against a template:
+
+```bash
+curl -X POST \
+	-H "X-API-Key: trainrail-local-dev-key" \
+	-H "Content-Type: application/json" \
+	-d '{"trainer":"qlora-sft","config":{"epochs":1}}' \
+	http://127.0.0.1:8000/templates/<template_id>/validate-run-contract
+```
+
 Filter validation history (only pass records, limited):
 
 ```bash

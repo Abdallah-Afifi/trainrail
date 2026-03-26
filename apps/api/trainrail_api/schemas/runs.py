@@ -17,6 +17,10 @@ class RunCreateRequest(BaseModel):
         default=None,
         examples=["epv_abcd1234efgh"],
     )
+    training_template_id: str | None = Field(
+        default=None,
+        examples=["tmpl_abcd1234efgh"],
+    )
 
 
 class RunResponse(BaseModel):

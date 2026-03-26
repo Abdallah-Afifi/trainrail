@@ -84,6 +84,20 @@ def test_create_run_and_fetch_status_and_lineage(auth_headers: dict[str, str]) -
         assert env_validate_response.status_code == 200
         assert env_validate_response.json()["result"] == "pass"
 
+        template_response = client.post(
+            "/templates",
+            json={
+                "name": "sft-default-v1",
+                "template_type": "sft",
+                "required_config_keys": ["epochs", "lr"],
+                "allowed_trainers": ["qlora-sft"],
+                "description": "SFT baseline template",
+            },
+            headers=auth_headers,
+        )
+        assert template_response.status_code == 200
+        template_id = template_response.json()["training_template_id"]
+
         create_response = client.post(
             "/runs",
             json={
@@ -93,6 +107,7 @@ def test_create_run_and_fetch_status_and_lineage(auth_headers: dict[str, str]) -
                 "trainer": "qlora-sft",
                 "config": {"lr": 1e-4, "epochs": 1},
                 "environment_profile_version_id": env_version_id,
+                "training_template_id": template_id,
             },
             headers=auth_headers,
         )
@@ -117,6 +132,8 @@ def test_create_run_and_fetch_status_and_lineage(auth_headers: dict[str, str]) -
         assert lineage_payload["dataset_version_id"] == version_id
         assert lineage_payload["environment_profile_version_id"] == env_version_id
         assert lineage_payload["environment_profile_hash"]
+        assert lineage_payload["training_template_id"] == template_id
+        assert lineage_payload["training_template_type"] == "sft"
         assert lineage_payload["dataset_content_hash"]
         assert lineage_payload["dataset_hash"]
         assert lineage_payload["config_hash"]
@@ -131,5 +148,7 @@ def test_create_run_and_fetch_status_and_lineage(auth_headers: dict[str, str]) -
         assert isinstance(events_payload[0]["metadata"], dict)
         assert events_payload[0]["dataset_version_id"] == version_id
         assert events_payload[0]["environment_profile_version_id"] == env_version_id
+        assert events_payload[0]["training_template_id"] == template_id
+        assert events_payload[0]["training_template_type"] == "sft"
         first_event_metadata = json.loads(events_payload[0]["metadata_json"])
         assert first_event_metadata["environment_profile_version_id"] == env_version_id
