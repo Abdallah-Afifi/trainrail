@@ -99,7 +99,9 @@ def get_metrics(session: Session, days: int | None = None) -> dict:
         ]
     )
     validated_environment_profile_adoption_rate = (
-        (runs_with_validated_environment_profile / len(runs)) if runs else None
+        (runs_with_validated_environment_profile / runs_with_environment_profile)
+        if runs_with_environment_profile > 0
+        else None
     )
     failed_environment_validations = len(
         [record for record in environment_validations if record.result == "fail"]
