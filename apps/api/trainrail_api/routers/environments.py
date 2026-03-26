@@ -7,6 +7,7 @@ from trainrail_api.schemas.environments import (
     EnvironmentProfileResponse,
     EnvironmentProfileVersionCreateRequest,
     EnvironmentProfileVersionResponse,
+    EnvironmentValidationRecordResponse,
     EnvironmentValidationRequest,
     EnvironmentValidationResponse,
 )
@@ -15,6 +16,7 @@ from trainrail_api.services.environment_service import (
     create_environment_profile,
     create_environment_profile_version,
     get_environment_profile_version,
+    list_environment_validation_records,
     list_environment_profile_versions,
     list_environment_profiles,
     validate_environment_profile_version,
@@ -79,3 +81,14 @@ def validate_environment_profile_version_endpoint(
     if not result:
         raise HTTPException(status_code=404, detail="Environment profile version not found")
     return result
+
+
+@router.get("/versions/{version_id}/validations", response_model=list[EnvironmentValidationRecordResponse])
+def list_environment_validation_records_endpoint(
+    version_id: str,
+    session: Session = Depends(get_session),
+) -> list[EnvironmentValidationRecordResponse]:
+    records = list_environment_validation_records(session, version_id)
+    if records is None:
+        raise HTTPException(status_code=404, detail="Environment profile version not found")
+    return records

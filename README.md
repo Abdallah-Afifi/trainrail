@@ -18,6 +18,7 @@ Trainrail v0 focuses on LoRA/QLoRA SFT workflows and includes:
 - `POST /environments/profiles`
 - `POST /environments/profiles/{profile_id}/versions`
 - `POST /environments/versions/{version_id}/validate`
+- `GET /environments/versions/{version_id}/validations`
 - `POST /runs`
 - `GET /runs/{run_id}`
 - `GET /runs/{run_id}/events`

@@ -53,3 +53,13 @@ class EnvironmentValidationResponse(BaseModel):
     score: int
     checks: list[EnvironmentCheckResult]
     remediation: list[str]
+
+
+class EnvironmentValidationRecordResponse(BaseModel):
+    validation_id: str
+    environment_profile_version_id: str
+    result: str
+    score: int
+    checks: list[EnvironmentCheckResult]
+    remediation: list[str]
+    validated_at: datetime

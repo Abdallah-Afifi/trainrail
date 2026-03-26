@@ -12,6 +12,7 @@ from trainrail_api.schemas.environments import (
     EnvironmentProfileResponse,
     EnvironmentProfileVersionCreateRequest,
     EnvironmentProfileVersionResponse,
+    EnvironmentValidationRecordResponse,
     EnvironmentValidationRequest,
     EnvironmentValidationResponse,
 )
@@ -227,6 +228,37 @@ def has_passing_validation_for_version(session: Session, version_id: str) -> boo
     if not latest:
         return False
     return latest.result == "pass"
+
+
+def list_environment_validation_records(
+    session: Session,
+    version_id: str,
+) -> list[EnvironmentValidationRecordResponse] | None:
+    version = session.exec(
+        select(EnvironmentProfileVersion).where(EnvironmentProfileVersion.id == version_id)
+    ).first()
+    if not version:
+        return None
+
+    records = list(
+        session.exec(
+            select(EnvironmentValidationRecord)
+            .where(EnvironmentValidationRecord.environment_profile_version_id == version_id)
+            .order_by(EnvironmentValidationRecord.validated_at.desc())
+        )
+    )
+    return [
+        EnvironmentValidationRecordResponse(
+            validation_id=record.id,
+            environment_profile_version_id=record.environment_profile_version_id,
+            result=record.result,
+            score=record.score,
+            checks=[EnvironmentCheckResult.model_validate(item) for item in json.loads(record.checks_json)],
+            remediation=json.loads(record.remediation_json),
+            validated_at=record.validated_at,
+        )
+        for record in records
+    ]
 
 
 def _framework_package(framework: str) -> tuple[str, str]:

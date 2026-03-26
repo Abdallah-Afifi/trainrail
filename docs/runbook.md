@@ -101,6 +101,13 @@ curl -X POST \
 	http://127.0.0.1:8000/environments/versions/<env_version_id>/validate
 ```
 
+Get environment validation history:
+
+```bash
+curl -H "X-API-Key: trainrail-local-dev-key" \
+	http://127.0.0.1:8000/environments/versions/<env_version_id>/validations
+```
+
 Get weekly KPI snapshot:
 
 ```bash
