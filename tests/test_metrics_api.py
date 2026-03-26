@@ -74,13 +74,17 @@ def test_metrics_aggregates(auth_headers: dict[str, str]) -> None:
         session.commit()
 
     with TestClient(app) as client:
-        response = client.get("/metrics", headers=auth_headers)
+        response = client.get("/metrics?days=7", headers=auth_headers)
         assert response.status_code == 200
         payload = response.json()
 
+        assert payload["window_days"] == 7
         assert payload["total_runs"] == 2
         assert payload["runs_by_status"]["succeeded"] == 1
         assert payload["runs_by_status"]["failed"] == 1
         assert payload["failures_by_category"]["oom"] == 1
         assert payload["retry_metrics"]["scheduled_retries"] == 1
         assert payload["retry_metrics"]["attempts_started"] == 1
+        assert payload["kpis"]["run_success_rate"] == 0.5
+        assert payload["kpis"]["retry_rate"] == 0.5
+        assert isinstance(payload["kpis"]["top_failure_categories"], list)

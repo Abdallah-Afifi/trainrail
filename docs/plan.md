@@ -60,6 +60,7 @@ Exit criteria:
 - Add simple aggregated metrics endpoint for run outcomes and failure categories. (completed)
 - Replace stub preflight checks with real host probes. (completed)
 - Execute customer pilot demos with `scripts/demo_e2e.sh` and capture feedback.
+- Generate weekly KPI snapshot from `/metrics?days=7` and event logs. (completed)
 
 ### Recently Completed Enhancements
 

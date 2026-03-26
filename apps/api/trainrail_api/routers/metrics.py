@@ -9,5 +9,5 @@ router = APIRouter(prefix="/metrics", tags=["metrics"], dependencies=[Depends(re
 
 
 @router.get("")
-def get_metrics_endpoint(session: Session = Depends(get_session)) -> dict:
-    return get_metrics(session)
+def get_metrics_endpoint(days: int | None = None, session: Session = Depends(get_session)) -> dict:
+    return get_metrics(session, days=days)

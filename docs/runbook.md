@@ -73,6 +73,12 @@ Get aggregated metrics:
 curl -H "X-API-Key: trainrail-local-dev-key" http://127.0.0.1:8000/metrics
 ```
 
+Get weekly KPI snapshot:
+
+```bash
+python3 scripts/weekly_kpi_snapshot.py
+```
+
 ## Troubleshooting
 
 - If protected endpoints return `401 Unauthorized`, verify `X-API-Key` matches `TRAINRAIL_API_KEY`.

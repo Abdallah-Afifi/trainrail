@@ -17,6 +17,7 @@ Trainrail v0 focuses on LoRA/QLoRA SFT workflows and includes:
 - `GET /runs/{run_id}/events`
 - `GET /lineage/{run_id}`
 - `GET /metrics`
+	- supports `?days=7` for weekly windowed KPIs
 
 Failure classifier v2:
 
@@ -96,6 +97,18 @@ Pilot packaging:
 
 - Environment template: `.env.example`
 - One-click deploy guide: `docs/deploy.md`
+
+Weekly KPI tracking:
+
+```bash
+python3 scripts/weekly_kpi_snapshot.py
+```
+
+Optional envs:
+
+- `TRAINRAIL_KPI_WINDOW_DAYS` (default `7`)
+- `TRAINRAIL_API_URL`
+- `TRAINRAIL_API_KEY`
 
 ## Status
 
