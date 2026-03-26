@@ -107,6 +107,12 @@ Get weekly KPI snapshot:
 python3 scripts/weekly_kpi_snapshot.py
 ```
 
+Get environment adoption report:
+
+```bash
+python3 scripts/environment_adoption_report.py
+```
+
 ## Troubleshooting
 
 - If protected endpoints return `401 Unauthorized`, verify `X-API-Key` matches `TRAINRAIL_API_KEY`.

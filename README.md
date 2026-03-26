@@ -121,11 +121,18 @@ Weekly KPI tracking:
 python3 scripts/weekly_kpi_snapshot.py
 ```
 
+Environment adoption tracking:
+
+```bash
+python3 scripts/environment_adoption_report.py
+```
+
 Optional envs:
 
 - `TRAINRAIL_KPI_WINDOW_DAYS` (default `7`)
 - `TRAINRAIL_API_URL`
 - `TRAINRAIL_API_KEY`
+- `TRAINRAIL_ENV_ADOPTION_TARGET` (default `0.8`)
 
 ## Status
 

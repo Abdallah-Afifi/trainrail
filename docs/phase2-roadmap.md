@@ -8,6 +8,12 @@ Expand from post-training reliability wedge into the broader "Make LLMs Easy to 
 
 - Milestone 1 complete.
 - Milestone 2 in progress.
+- Milestone 2 delivered so far:
+	- Environment profile schema/versioning API.
+	- Compatibility validation endpoint and stored validation records.
+	- Run launch policy requiring validated environment profiles.
+	- Lineage + run timeline exposing environment profile identifiers.
+	- KPI/environment adoption reporting (`metrics`, weekly snapshot, dedicated script).
 
 ## Milestone 1: DatasetOps Foundation (Weeks 1-4)
 

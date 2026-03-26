@@ -113,15 +113,25 @@ def get_run_events(session: Session, run_id: str) -> list[dict] | None:
         return None
 
     events = list_run_events(session, run_id)
-    return [
-        {
-            "id": event.id,
-            "run_id": event.run_id,
-            "event_type": event.event_type,
-            "status": event.status,
-            "message": event.message,
-            "metadata_json": event.metadata_json,
-            "created_at": event.created_at.isoformat(),
-        }
-        for event in events
-    ]
+    timeline: list[dict] = []
+    for event in events:
+        try:
+            metadata = json.loads(event.metadata_json)
+        except json.JSONDecodeError:
+            metadata = {}
+
+        timeline.append(
+            {
+                "id": event.id,
+                "run_id": event.run_id,
+                "event_type": event.event_type,
+                "status": event.status,
+                "message": event.message,
+                "metadata_json": event.metadata_json,
+                "metadata": metadata,
+                "dataset_version_id": metadata.get("dataset_version_id"),
+                "environment_profile_version_id": metadata.get("environment_profile_version_id"),
+                "created_at": event.created_at.isoformat(),
+            }
+        )
+    return timeline

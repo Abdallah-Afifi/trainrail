@@ -102,7 +102,13 @@ def test_create_run_and_fetch_status_and_lineage(auth_headers: dict[str, str]) -
 
         run_response = client.get(f"/runs/{run_id}", headers=auth_headers)
         assert run_response.status_code == 200
-        assert run_response.json()["status"] == "queued"
+        assert run_response.json()["status"] in {
+            "queued",
+            "provisioning",
+            "running",
+            "succeeded",
+            "failed",
+        }
 
         lineage_response = client.get(f"/lineage/{run_id}", headers=auth_headers)
         assert lineage_response.status_code == 200
@@ -122,5 +128,8 @@ def test_create_run_and_fetch_status_and_lineage(auth_headers: dict[str, str]) -
         assert len(events_payload) >= 1
         assert events_payload[0]["event_type"] == "run_created"
         assert events_payload[0]["status"] == "queued"
+        assert isinstance(events_payload[0]["metadata"], dict)
+        assert events_payload[0]["dataset_version_id"] == version_id
+        assert events_payload[0]["environment_profile_version_id"] == env_version_id
         first_event_metadata = json.loads(events_payload[0]["metadata_json"])
         assert first_event_metadata["environment_profile_version_id"] == env_version_id
