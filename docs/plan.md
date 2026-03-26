@@ -1,5 +1,12 @@
 # Trainrail Execution Plan
 
+## Progress Snapshot
+
+- Milestone A: completed
+- Milestone B: in progress
+- Milestone C: not started
+- Milestone D: in progress
+
 ## Phase 0 - Validation (Week 1)
 
 - Conduct 10 customer interviews with ML engineers.
