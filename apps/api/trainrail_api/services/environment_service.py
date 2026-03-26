@@ -233,6 +233,8 @@ def has_passing_validation_for_version(session: Session, version_id: str) -> boo
 def list_environment_validation_records(
     session: Session,
     version_id: str,
+    result: str | None = None,
+    limit: int | None = None,
 ) -> list[EnvironmentValidationRecordResponse] | None:
     version = session.exec(
         select(EnvironmentProfileVersion).where(EnvironmentProfileVersion.id == version_id)
@@ -247,6 +249,11 @@ def list_environment_validation_records(
             .order_by(EnvironmentValidationRecord.validated_at.desc())
         )
     )
+    if result is not None:
+        records = [record for record in records if record.result == result]
+    if limit is not None:
+        records = records[:limit]
+
     return [
         EnvironmentValidationRecordResponse(
             validation_id=record.id,

@@ -108,6 +108,13 @@ curl -H "X-API-Key: trainrail-local-dev-key" \
 	http://127.0.0.1:8000/environments/versions/<env_version_id>/validations
 ```
 
+Filter validation history (only pass records, limited):
+
+```bash
+curl -H "X-API-Key: trainrail-local-dev-key" \
+	"http://127.0.0.1:8000/environments/versions/<env_version_id>/validations?result=pass&limit=5"
+```
+
 Get weekly KPI snapshot:
 
 ```bash

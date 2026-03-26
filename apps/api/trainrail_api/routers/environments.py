@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException
+from typing import Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlmodel import Session
 
 from trainrail_api.db import get_session
@@ -86,9 +88,11 @@ def validate_environment_profile_version_endpoint(
 @router.get("/versions/{version_id}/validations", response_model=list[EnvironmentValidationRecordResponse])
 def list_environment_validation_records_endpoint(
     version_id: str,
+    result: Literal["pass", "fail"] | None = Query(default=None),
+    limit: int | None = Query(default=None, ge=1, le=200),
     session: Session = Depends(get_session),
 ) -> list[EnvironmentValidationRecordResponse]:
-    records = list_environment_validation_records(session, version_id)
+    records = list_environment_validation_records(session, version_id, result=result, limit=limit)
     if records is None:
         raise HTTPException(status_code=404, detail="Environment profile version not found")
     return records

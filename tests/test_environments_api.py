@@ -82,6 +82,22 @@ def test_environment_profile_version_and_validation_flow(auth_headers: dict[str,
         assert isinstance(history_payload[0]["checks"], list)
         assert isinstance(history_payload[0]["remediation"], list)
 
+        filtered_history = client.get(
+            f"/environments/versions/{version_id}/validations?result=pass",
+            headers=auth_headers,
+        )
+        assert filtered_history.status_code == 200
+        filtered_payload = filtered_history.json()
+        assert len(filtered_payload) == 1
+        assert filtered_payload[0]["result"] == "pass"
+
+        limited_history = client.get(
+            f"/environments/versions/{version_id}/validations?limit=1",
+            headers=auth_headers,
+        )
+        assert limited_history.status_code == 200
+        assert len(limited_history.json()) == 1
+
 
 def test_environment_version_not_found(auth_headers: dict[str, str]) -> None:
     with TestClient(app) as client:
