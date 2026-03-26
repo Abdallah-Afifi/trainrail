@@ -132,3 +132,51 @@ Current run abstraction is useful for SFT/QLoRA but not enough for broader speci
 - Full pretraining cluster scheduler replacement.
 - Fully managed data lake/warehouse product.
 - Marketplace ecosystem and billing automation.
+
+## Phase Compliance Matrix (Measured 2026-03-26)
+
+This section distinguishes implementation completeness from success-metric attainment.
+
+### Milestone 1 (DatasetOps)
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| Build order scope implemented | Complete | Dataset/version APIs, run linkage, lineage and quality metadata are live and exercised in demo flows. |
+| `>= 95%` runs reference dataset version IDs | In progress | Current runs are dataset-linked in demo/pilot samples; formal rolling window reporting not yet separated as a dedicated threshold check. |
+| Reproducibility audits `>= 90%` sampled runs | In progress | Lineage hashes and dataset/environment/template artifacts are present; audit sampling policy needs formal cadence sign-off. |
+| Diagnose dataset failure time `>= 40%` reduction | Not yet measured | Failure/event artifacts exist; baseline and elapsed-time comparison dataset has not been formally captured. |
+
+### Milestone 2 (Research Environment Layer)
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| Build order scope implemented | Complete | Environment profile/versioning, validation records/history/summary, launch policy enforcement, and metadata attachment are implemented and tested. |
+| Setup time under 30 minutes | In progress | Bootstrap and demo workflows are scripted; stopwatch-based pilot timing report still needed for formal acceptance. |
+| Mismatch incidents reduced `>= 50%` | Not yet measured | Validator and enforcement are in place; incident-rate delta requires baseline + observation window. |
+| `>= 80%` runs with validated environment profile | Not yet meeting target | Current adoption snapshot is `0.75` (`scripts/environment_adoption_report.py`, 2026-03-26). |
+
+### Milestone 3 (Training Abstraction Expansion)
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| Build order scope implemented | Complete | Template schema/contract API, SFT+DPO adapters, pluggable executors (`synthetic`, `container`), and template metrics are live. |
+| `>= 3` templates used by pilots | In progress | Core template framework is active; additional distinct production-like template usage must be recorded in pilot windows. |
+| Success rate improves `>= 20%` | Not yet measured | Current 7-day snapshot shows template reliability breakdown but no baseline comparison window committed. |
+| MTTD reduced `>= 30%` | Not yet measured | Failure classification/event timeline are present; formal before/after diagnosis timing study pending. |
+
+### Latest KPI Snapshot (2026-03-26)
+
+- Source: `scripts/weekly_kpi_snapshot.py`
+- Window: 7 days
+- Total runs: 5
+- Run success rate: 0.60
+- Validated environment adoption: 0.80 (snapshot script) and 0.75 (adoption report sample at prior check)
+- Template run counts: `untemplated=2`, `dpo=3`
+- Top observed failure class: `executor_backend_unsupported`
+
+### Acceptance Closeout Checklist
+
+1. Fix KPI denominator alignment between weekly snapshot and adoption report, then freeze one canonical query.
+2. Record two-week baseline and post-change windows for success rate and diagnosis time.
+3. Add a pilot evidence table (team, template, env profile version, outcome) to support milestone sign-off.
+4. Mark each metric row above as `Met`/`Not met` with links to saved report artifacts.
