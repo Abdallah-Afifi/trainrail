@@ -211,3 +211,83 @@ def test_process_dpo_template_run_contract_failure() -> None:
         assert saved is not None
         assert saved.status == "failed"
         assert saved.failure_category == "template_contract_violation"
+
+
+def test_process_container_backend_success() -> None:
+    init_db()
+    _reset_runs()
+    with Session(engine) as session:
+        run = Run(
+            id="run_container_success",
+            model_name="model",
+            dataset_uri="s3://dataset",
+            compute_target="aws",
+            trainer="qlora-sft",
+            config_json='{"executor_backend": "container", "container_image": "pytorch/pytorch:2.2.0-cuda12.1-cudnn8-runtime", "epochs": 1}',
+            status="queued",
+        )
+        session.add(run)
+        session.commit()
+
+    with Session(engine) as session:
+        processed = process_next_queued_run(session)
+        assert processed is True
+
+    with Session(engine) as session:
+        saved = session.exec(select(Run).where(Run.id == "run_container_success")).first()
+        assert saved is not None
+        assert saved.status == "succeeded"
+
+
+def test_process_container_backend_missing_image_fails() -> None:
+    init_db()
+    _reset_runs()
+    with Session(engine) as session:
+        run = Run(
+            id="run_container_missing_image",
+            model_name="model",
+            dataset_uri="s3://dataset",
+            compute_target="aws",
+            trainer="qlora-sft",
+            config_json='{"executor_backend": "container", "epochs": 1}',
+            status="queued",
+        )
+        session.add(run)
+        session.commit()
+
+    with Session(engine) as session:
+        processed = process_next_queued_run(session)
+        assert processed is True
+
+    with Session(engine) as session:
+        saved = session.exec(select(Run).where(Run.id == "run_container_missing_image")).first()
+        assert saved is not None
+        assert saved.status == "failed"
+        assert saved.failure_category == "container_config_error"
+
+
+def test_process_unsupported_executor_backend_fails() -> None:
+    init_db()
+    _reset_runs()
+    with Session(engine) as session:
+        run = Run(
+            id="run_unknown_backend",
+            model_name="model",
+            dataset_uri="s3://dataset",
+            compute_target="aws",
+            trainer="qlora-sft",
+            config_json='{"executor_backend": "cluster", "epochs": 1}',
+            status="queued",
+        )
+        session.add(run)
+        session.commit()
+
+    with Session(engine) as session:
+        processed = process_next_queued_run(session)
+        assert processed is True
+
+    with Session(engine) as session:
+        saved = session.exec(select(Run).where(Run.id == "run_unknown_backend")).first()
+        assert saved is not None
+        assert saved.status == "failed"
+        assert saved.failure_category == "executor_backend_unsupported"

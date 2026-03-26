@@ -94,6 +94,10 @@ curl -X POST http://127.0.0.1:8000/runs \
 
 Runs require a validated environment profile version. Validate first via `POST /environments/versions/{version_id}/validate`.
 
+Executor backend selection:
+- Set `config.executor_backend` to `synthetic` (default) or `container`.
+- `container` backend requires `config.container_image`.
+
 5. Optional queue-backed local development:
 
 ```bash

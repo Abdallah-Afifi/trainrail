@@ -135,6 +135,10 @@ curl -X POST \
 	http://127.0.0.1:8000/templates/<template_id>/validate-run-contract
 ```
 
+Executor backend options in run config:
+1. `synthetic` (default): lightweight simulation backend.
+2. `container`: requires `container_image` in run config.
+
 Filter validation history (only pass records, limited):
 
 ```bash

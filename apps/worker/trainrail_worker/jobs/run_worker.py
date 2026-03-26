@@ -10,7 +10,7 @@ from trainrail_api.services.artifact_service import record_artifact
 from trainrail_api.services.queue_service import enqueue_run
 from trainrail_api.services.run_event_service import list_run_events
 from trainrail_api.services.run_event_service import record_run_event
-from trainrail_worker.executors.synthetic_executor import execute_training
+from trainrail_worker.executors.dispatcher import execute_training
 from trainrail_worker.state_machine import transition_run
 
 

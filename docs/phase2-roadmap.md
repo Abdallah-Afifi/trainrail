@@ -19,6 +19,7 @@ Expand from post-training reliability wedge into the broader "Make LLMs Easy to 
 	- Training template schema + API and validated run-contract endpoint.
 	- Optional run linkage to templates with timeline/lineage identifiers.
 	- Worker template adapters for `sft` and `dpo` execution semantics.
+	- Pluggable executor interface with `synthetic` and `container` backend adapters.
 
 ## Milestone 1: DatasetOps Foundation (Weeks 1-4)
 
