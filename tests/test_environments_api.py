@@ -128,6 +128,15 @@ def test_environment_profile_version_and_validation_flow(auth_headers: dict[str,
         assert since_history.status_code == 200
         assert since_history.json()["total"] == 2
 
+        asc_history = client.get(
+            f"/environments/versions/{version_id}/validations?sort=asc",
+            headers=auth_headers,
+        )
+        assert asc_history.status_code == 200
+        asc_payload = asc_history.json()
+        assert asc_payload["total"] == 2
+        assert asc_payload["items"][0]["result"] == "pass"
+
 
 def test_environment_version_not_found(auth_headers: dict[str, str]) -> None:
     with TestClient(app) as client:

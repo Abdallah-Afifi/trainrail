@@ -236,6 +236,7 @@ def list_environment_validation_records(
     session: Session,
     version_id: str,
     result: str | None = None,
+    sort: str = "desc",
     limit: int | None = None,
     offset: int = 0,
     since: datetime | None = None,
@@ -262,6 +263,8 @@ def list_environment_validation_records(
     if until is not None:
         until_cmp = _as_naive_utc(until)
         records = [record for record in records if _as_naive_utc(record.validated_at) <= until_cmp]
+    if sort == "asc":
+        records = list(reversed(records))
     total = len(records)
     if offset > 0:
         records = records[offset:]

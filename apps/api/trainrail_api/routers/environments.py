@@ -94,6 +94,7 @@ def validate_environment_profile_version_endpoint(
 def list_environment_validation_records_endpoint(
     version_id: str,
     result: Literal["pass", "fail"] | None = Query(default=None),
+    sort: Literal["asc", "desc"] = Query(default="desc"),
     limit: int | None = Query(default=None, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
     since: datetime | None = Query(default=None),
@@ -104,6 +105,7 @@ def list_environment_validation_records_endpoint(
         session,
         version_id,
         result=result,
+        sort=sort,
         limit=limit,
         offset=offset,
         since=since,

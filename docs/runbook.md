@@ -115,6 +115,13 @@ curl -H "X-API-Key: trainrail-local-dev-key" \
 	"http://127.0.0.1:8000/environments/versions/<env_version_id>/validations?result=pass&limit=5"
 ```
 
+Sort validation history oldest-first:
+
+```bash
+curl -H "X-API-Key: trainrail-local-dev-key" \
+	"http://127.0.0.1:8000/environments/versions/<env_version_id>/validations?sort=asc"
+```
+
 Paginate and filter by time window:
 
 ```bash
