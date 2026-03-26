@@ -37,10 +37,11 @@ chmod +x scripts/demo_e2e.sh
 The script performs:
 1. Preflight request.
 2. Dataset and dataset-version creation.
-3. Run creation linked to dataset version.
-4. Polling run status until terminal state.
-5. Fetching run events timeline.
-6. Fetching lineage and artifacts.
+3. Environment profile creation and validation.
+4. Run creation linked to dataset and environment profile versions.
+5. Polling run status until terminal state.
+6. Fetching run events timeline.
+7. Fetching lineage and artifacts.
 
 ## Bootstrap Research Session
 

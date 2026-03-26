@@ -9,6 +9,7 @@ from trainrail_api.models.run_dataset_link import RunDatasetLink
 from trainrail_api.models.run_environment_link import RunEnvironmentLink
 from trainrail_api.models.run_event import RunEvent
 from trainrail_api.schemas.runs import RunCreateRequest, RunResponse, RunStatusResponse, new_run_id
+from trainrail_api.services.environment_service import has_passing_validation_for_version
 from trainrail_api.services.queue_service import enqueue_run
 from trainrail_api.services.run_event_service import list_run_events, record_run_event
 
@@ -20,15 +21,19 @@ def create_run(session: Session, payload: RunCreateRequest) -> RunResponse:
     if not dataset_version:
         raise ValueError("Dataset version not found")
 
-    environment_profile_version = None
-    if payload.environment_profile_version_id:
-        environment_profile_version = session.exec(
-            select(EnvironmentProfileVersion).where(
-                EnvironmentProfileVersion.id == payload.environment_profile_version_id
-            )
-        ).first()
-        if not environment_profile_version:
-            raise ValueError("Environment profile version not found")
+    if not payload.environment_profile_version_id:
+        raise ValueError("Validated environment profile version is required")
+
+    environment_profile_version = session.exec(
+        select(EnvironmentProfileVersion).where(
+            EnvironmentProfileVersion.id == payload.environment_profile_version_id
+        )
+    ).first()
+    if not environment_profile_version:
+        raise ValueError("Environment profile version not found")
+
+    if not has_passing_validation_for_version(session, environment_profile_version.id):
+        raise ValueError("Environment profile version must be validated before run creation")
 
     run = Run(
         id=new_run_id(),
@@ -44,13 +49,12 @@ def create_run(session: Session, payload: RunCreateRequest) -> RunResponse:
     session.refresh(run)
 
     session.add(RunDatasetLink(run_id=run.id, dataset_version_id=dataset_version.id))
-    if environment_profile_version:
-        session.add(
-            RunEnvironmentLink(
-                run_id=run.id,
-                environment_profile_version_id=environment_profile_version.id,
-            )
+    session.add(
+        RunEnvironmentLink(
+            run_id=run.id,
+            environment_profile_version_id=environment_profile_version.id,
         )
+    )
     session.commit()
 
     record_run_event(
@@ -62,9 +66,8 @@ def create_run(session: Session, payload: RunCreateRequest) -> RunResponse:
         metadata={
             "trainer": run.trainer,
             "dataset_version_id": dataset_version.id,
-            "environment_profile_version_id": (
-                environment_profile_version.id if environment_profile_version else None
-            ),
+            "environment_profile_version_id": environment_profile_version.id,
+            "environment_profile_validated": True,
         },
     )
     enqueue_run(run.id)

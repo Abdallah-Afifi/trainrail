@@ -82,3 +82,80 @@ def test_environment_version_not_found(auth_headers: dict[str, str]) -> None:
         payload = response.json()
         assert payload["error"] == "http_error"
         assert payload["message"] == "Environment profile version not found"
+
+
+def test_run_creation_requires_validated_environment_profile(auth_headers: dict[str, str]) -> None:
+    with TestClient(app) as client:
+        dataset_response = client.post(
+            "/datasets",
+            json={"name": "env-check-dataset", "description": "env policy checks"},
+            headers=auth_headers,
+        )
+        assert dataset_response.status_code == 200
+        dataset_id = dataset_response.json()["dataset_id"]
+
+        version_response = client.post(
+            f"/datasets/{dataset_id}/versions",
+            json={
+                "source_uri": "s3://datasets/env-check/train.parquet",
+                "schema_definition": {"columns": ["prompt", "response"]},
+                "row_count": 200,
+            },
+            headers=auth_headers,
+        )
+        assert version_response.status_code == 200
+        dataset_version_id = version_response.json()["dataset_version_id"]
+
+        missing_env_response = client.post(
+            "/runs",
+            json={
+                "model_name": "meta-llama/Llama-3-8B",
+                "dataset_version_id": dataset_version_id,
+                "compute_target": "aws-us-east-1",
+                "trainer": "qlora-sft",
+                "config": {},
+            },
+            headers=auth_headers,
+        )
+        assert missing_env_response.status_code == 400
+        assert missing_env_response.json()["message"] == "Validated environment profile version is required"
+
+        profile_response = client.post(
+            "/environments/profiles",
+            json={"name": "policy-profile", "description": "policy test"},
+            headers=auth_headers,
+        )
+        assert profile_response.status_code == 200
+        profile_id = profile_response.json()["environment_profile_id"]
+
+        profile_version_response = client.post(
+            f"/environments/profiles/{profile_id}/versions",
+            json={
+                "version_label": "v1.0.0",
+                "framework": "pytorch-2.2",
+                "cuda_version": "12.1",
+                "python_version": "3.11",
+                "toolchain": {"transformers": "4.40"},
+            },
+            headers=auth_headers,
+        )
+        assert profile_version_response.status_code == 200
+        env_version_id = profile_version_response.json()["environment_profile_version_id"]
+
+        unvalidated_env_response = client.post(
+            "/runs",
+            json={
+                "model_name": "meta-llama/Llama-3-8B",
+                "dataset_version_id": dataset_version_id,
+                "compute_target": "aws-us-east-1",
+                "trainer": "qlora-sft",
+                "config": {},
+                "environment_profile_version_id": env_version_id,
+            },
+            headers=auth_headers,
+        )
+        assert unvalidated_env_response.status_code == 400
+        assert (
+            unvalidated_env_response.json()["message"]
+            == "Environment profile version must be validated before run creation"
+        )

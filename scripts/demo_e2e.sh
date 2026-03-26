@@ -41,8 +41,19 @@ echo "[demo] Creating dataset version"
 VERSION_RESPONSE="$(request POST "/datasets/${DATASET_ID}/versions" '{"source_uri":"s3://datasets/alpaca-v1","schema_definition":{"columns":["instruction","output"]},"row_count":1000}')"
 DATASET_VERSION_ID="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["dataset_version_id"])' <<<"$VERSION_RESPONSE")"
 
+echo "[demo] Creating environment profile"
+ENV_PROFILE_RESPONSE="$(request POST "/environments/profiles" '{"name":"demo-pytorch-research","description":"Demo environment profile"}')"
+ENV_PROFILE_ID="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["environment_profile_id"])' <<<"$ENV_PROFILE_RESPONSE")"
+
+echo "[demo] Creating environment profile version"
+ENV_VERSION_RESPONSE="$(request POST "/environments/profiles/${ENV_PROFILE_ID}/versions" '{"version_label":"v1.0.0","framework":"pytorch-2.2","cuda_version":"12.1","python_version":"3.11","toolchain":{"transformers":"4.40","accelerate":"0.29"}}')"
+ENV_VERSION_ID="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["environment_profile_version_id"])' <<<"$ENV_VERSION_RESPONSE")"
+
+echo "[demo] Validating environment profile version"
+request POST "/environments/versions/${ENV_VERSION_ID}/validate" '{"runtime_cuda_version":"12.1.1","runtime_python_version":"3.11.9","installed_packages":{"torch":"2.2.2","transformers":"4.40.2","accelerate":"0.29.1"}}' | print_json
+
 echo "[demo] Creating run"
-RUN_RESPONSE="$(request POST "/runs" '{"model_name":"meta-llama/Llama-3-8B","dataset_version_id":"'"${DATASET_VERSION_ID}"'","compute_target":"aws-us-east-1","trainer":"qlora-sft","config":{"epochs":1}}')"
+RUN_RESPONSE="$(request POST "/runs" '{"model_name":"meta-llama/Llama-3-8B","dataset_version_id":"'"${DATASET_VERSION_ID}"'","compute_target":"aws-us-east-1","trainer":"qlora-sft","config":{"epochs":1},"environment_profile_version_id":"'"${ENV_VERSION_ID}"'"}')"
 RUN_ID="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["run_id"])' <<<"$RUN_RESPONSE")"
 
 echo "[demo] Run created: ${RUN_ID}"

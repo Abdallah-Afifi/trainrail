@@ -68,8 +68,10 @@ Example authenticated request:
 curl -X POST http://127.0.0.1:8000/runs \
 	-H "Content-Type: application/json" \
 	-H "X-API-Key: ${TRAINRAIL_API_KEY}" \
-	-d '{"model_name":"meta-llama/Llama-3-8B","dataset_version_id":"dsv_example123","compute_target":"aws-us-east-1","trainer":"qlora-sft","config":{"max_attempts":2}}'
+	-d '{"model_name":"meta-llama/Llama-3-8B","dataset_version_id":"dsv_example123","compute_target":"aws-us-east-1","trainer":"qlora-sft","config":{"max_attempts":2},"environment_profile_version_id":"epv_example123"}'
 ```
+
+Runs require a validated environment profile version. Validate first via `POST /environments/versions/{version_id}/validate`.
 
 5. Optional queue-backed local development:
 

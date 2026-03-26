@@ -69,6 +69,21 @@ def test_create_run_and_fetch_status_and_lineage(auth_headers: dict[str, str]) -
         assert env_version_response.status_code == 200
         env_version_id = env_version_response.json()["environment_profile_version_id"]
 
+        env_validate_response = client.post(
+            f"/environments/versions/{env_version_id}/validate",
+            json={
+                "runtime_cuda_version": "12.1.1",
+                "runtime_python_version": "3.11.9",
+                "installed_packages": {
+                    "torch": "2.2.2",
+                    "transformers": "4.40.2",
+                },
+            },
+            headers=auth_headers,
+        )
+        assert env_validate_response.status_code == 200
+        assert env_validate_response.json()["result"] == "pass"
+
         create_response = client.post(
             "/runs",
             json={

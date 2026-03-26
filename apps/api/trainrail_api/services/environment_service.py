@@ -5,6 +5,7 @@ from sqlmodel import Session, select
 
 from trainrail_api.models.environment_profile import EnvironmentProfile
 from trainrail_api.models.environment_profile_version import EnvironmentProfileVersion
+from trainrail_api.models.environment_validation_record import EnvironmentValidationRecord
 from trainrail_api.schemas.environments import (
     EnvironmentCheckResult,
     EnvironmentProfileCreateRequest,
@@ -198,6 +199,16 @@ def validate_environment_profile_version(
     score = int((passed / len(checks)) * 100) if checks else 0
     result = "pass" if all(check.passed for check in checks) else "fail"
 
+    validation_record = EnvironmentValidationRecord(
+        environment_profile_version_id=version.id,
+        result=result,
+        score=score,
+        checks_json=json.dumps([check.model_dump() for check in checks], sort_keys=True),
+        remediation_json=json.dumps(remediation, sort_keys=True),
+    )
+    session.add(validation_record)
+    session.commit()
+
     return EnvironmentValidationResponse(
         environment_profile_version_id=version.id,
         result=result,
@@ -205,6 +216,17 @@ def validate_environment_profile_version(
         checks=checks,
         remediation=remediation,
     )
+
+
+def has_passing_validation_for_version(session: Session, version_id: str) -> bool:
+    latest = session.exec(
+        select(EnvironmentValidationRecord)
+        .where(EnvironmentValidationRecord.environment_profile_version_id == version_id)
+        .order_by(EnvironmentValidationRecord.validated_at.desc())
+    ).first()
+    if not latest:
+        return False
+    return latest.result == "pass"
 
 
 def _framework_package(framework: str) -> tuple[str, str]:

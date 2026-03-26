@@ -1,19 +1,32 @@
 from datetime import datetime, timedelta, timezone
 from sqlmodel import Session, select
 
+from trainrail_api.models.environment_validation_record import EnvironmentValidationRecord
 from trainrail_api.models.run import Run
+from trainrail_api.models.run_environment_link import RunEnvironmentLink
 from trainrail_api.models.run_event import RunEvent
 
 
 def get_metrics(session: Session, days: int | None = None) -> dict:
     runs = list(session.exec(select(Run)))
     events = list(session.exec(select(RunEvent)))
+    run_environment_links = list(session.exec(select(RunEnvironmentLink)))
+    environment_validations = list(session.exec(select(EnvironmentValidationRecord)))
 
     cutoff: datetime | None = None
     if days is not None and days > 0:
         cutoff = _as_naive_utc(datetime.now(timezone.utc) - timedelta(days=days))
         runs = [run for run in runs if _as_naive_utc(run.created_at) >= cutoff]
         events = [event for event in events if _as_naive_utc(event.created_at) >= cutoff]
+        run_ids_in_window = {run.id for run in runs}
+        run_environment_links = [
+            link for link in run_environment_links if link.run_id in run_ids_in_window
+        ]
+        environment_validations = [
+            record
+            for record in environment_validations
+            if _as_naive_utc(record.validated_at) >= cutoff
+        ]
 
     runs_by_status: dict[str, int] = {}
     failures_by_category: dict[str, int] = {}
@@ -65,6 +78,26 @@ def get_metrics(session: Session, days: int | None = None) -> dict:
         else None
     )
 
+    validated_versions = {
+        record.environment_profile_version_id
+        for record in environment_validations
+        if record.result == "pass"
+    }
+    runs_with_environment_profile = len(run_environment_links)
+    runs_with_validated_environment_profile = len(
+        [
+            link
+            for link in run_environment_links
+            if link.environment_profile_version_id in validated_versions
+        ]
+    )
+    validated_environment_profile_adoption_rate = (
+        (runs_with_validated_environment_profile / len(runs)) if runs else None
+    )
+    failed_environment_validations = len(
+        [record for record in environment_validations if record.result == "fail"]
+    )
+
     return {
         "window_days": days,
         "total_runs": len(runs),
@@ -79,10 +112,16 @@ def get_metrics(session: Session, days: int | None = None) -> dict:
                 for category, count in top_failure_categories
             ],
             "mean_time_to_diagnosis_ms": mean_time_to_diagnosis_ms,
+            "validated_environment_profile_adoption_rate": validated_environment_profile_adoption_rate,
         },
         "retry_metrics": {
             "scheduled_retries": event_counts.get("retry_scheduled", 0),
             "attempts_started": event_counts.get("attempt_started", 0),
+        },
+        "environment_metrics": {
+            "runs_with_environment_profile": runs_with_environment_profile,
+            "runs_with_validated_environment_profile": runs_with_validated_environment_profile,
+            "failed_environment_validations": failed_environment_validations,
         },
     }
 
