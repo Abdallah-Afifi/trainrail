@@ -1,4 +1,5 @@
 from fastapi.testclient import TestClient
+from datetime import datetime, timedelta, timezone
 
 from trainrail_api.main import app
 
@@ -97,6 +98,23 @@ def test_environment_profile_version_and_validation_flow(auth_headers: dict[str,
         )
         assert limited_history.status_code == 200
         assert len(limited_history.json()) == 1
+
+        offset_history = client.get(
+            f"/environments/versions/{version_id}/validations?offset=1&limit=1",
+            headers=auth_headers,
+        )
+        assert offset_history.status_code == 200
+        offset_payload = offset_history.json()
+        assert len(offset_payload) == 1
+        assert offset_payload[0]["result"] == "pass"
+
+        since_str = (datetime.now(timezone.utc) - timedelta(minutes=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        since_history = client.get(
+            f"/environments/versions/{version_id}/validations?since={since_str}",
+            headers=auth_headers,
+        )
+        assert since_history.status_code == 200
+        assert len(since_history.json()) == 2
 
 
 def test_environment_version_not_found(auth_headers: dict[str, str]) -> None:

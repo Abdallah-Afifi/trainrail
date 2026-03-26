@@ -1,4 +1,5 @@
 import json
+from datetime import datetime, timezone
 from hashlib import sha256
 
 from sqlmodel import Session, select
@@ -235,6 +236,9 @@ def list_environment_validation_records(
     version_id: str,
     result: str | None = None,
     limit: int | None = None,
+    offset: int = 0,
+    since: datetime | None = None,
+    until: datetime | None = None,
 ) -> list[EnvironmentValidationRecordResponse] | None:
     version = session.exec(
         select(EnvironmentProfileVersion).where(EnvironmentProfileVersion.id == version_id)
@@ -251,6 +255,14 @@ def list_environment_validation_records(
     )
     if result is not None:
         records = [record for record in records if record.result == result]
+    if since is not None:
+        since_cmp = _as_naive_utc(since)
+        records = [record for record in records if _as_naive_utc(record.validated_at) >= since_cmp]
+    if until is not None:
+        until_cmp = _as_naive_utc(until)
+        records = [record for record in records if _as_naive_utc(record.validated_at) <= until_cmp]
+    if offset > 0:
+        records = records[offset:]
     if limit is not None:
         records = records[:limit]
 
@@ -283,6 +295,12 @@ def _matches_version(actual: str, expected: str) -> bool:
     actual_parts = actual.split(".")
     expected_parts = expected.split(".")
     return actual_parts[: len(expected_parts)] == expected_parts
+
+
+def _as_naive_utc(value: datetime) -> datetime:
+    if value.tzinfo is None:
+        return value
+    return value.astimezone(timezone.utc).replace(tzinfo=None)
 
 
 def _to_version_response(version: EnvironmentProfileVersion) -> EnvironmentProfileVersionResponse:

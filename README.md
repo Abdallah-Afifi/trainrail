@@ -23,6 +23,9 @@ Trainrail v0 focuses on LoRA/QLoRA SFT workflows and includes:
 Validation history endpoint supports query parameters:
 - `result=pass|fail`
 - `limit=1..200`
+- `offset=0..n`
+- `since=<ISO8601 timestamp>`
+- `until=<ISO8601 timestamp>`
 - `POST /runs`
 - `GET /runs/{run_id}`
 - `GET /runs/{run_id}/events`

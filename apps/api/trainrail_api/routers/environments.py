@@ -1,4 +1,5 @@
 from typing import Literal
+from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlmodel import Session
@@ -90,9 +91,20 @@ def list_environment_validation_records_endpoint(
     version_id: str,
     result: Literal["pass", "fail"] | None = Query(default=None),
     limit: int | None = Query(default=None, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+    since: datetime | None = Query(default=None),
+    until: datetime | None = Query(default=None),
     session: Session = Depends(get_session),
 ) -> list[EnvironmentValidationRecordResponse]:
-    records = list_environment_validation_records(session, version_id, result=result, limit=limit)
+    records = list_environment_validation_records(
+        session,
+        version_id,
+        result=result,
+        limit=limit,
+        offset=offset,
+        since=since,
+        until=until,
+    )
     if records is None:
         raise HTTPException(status_code=404, detail="Environment profile version not found")
     return records
