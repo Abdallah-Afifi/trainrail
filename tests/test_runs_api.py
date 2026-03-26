@@ -1,0 +1,31 @@
+from fastapi.testclient import TestClient
+
+from trainrail_api.main import app
+
+
+def test_create_run_and_fetch_status_and_lineage() -> None:
+    with TestClient(app) as client:
+        create_response = client.post(
+            "/runs",
+            json={
+                "model_name": "meta-llama/Llama-3-8B",
+                "dataset_uri": "s3://datasets/alpaca-v1",
+                "compute_target": "aws-us-east-1",
+                "trainer": "qlora-sft",
+                "config": {"lr": 1e-4, "epochs": 1},
+            },
+        )
+        assert create_response.status_code == 200
+        run_payload = create_response.json()
+        run_id = run_payload["run_id"]
+
+        run_response = client.get(f"/runs/{run_id}")
+        assert run_response.status_code == 200
+        assert run_response.json()["status"] == "queued"
+
+        lineage_response = client.get(f"/lineage/{run_id}")
+        assert lineage_response.status_code == 200
+        lineage_payload = lineage_response.json()
+        assert lineage_payload["run_id"] == run_id
+        assert lineage_payload["dataset_hash"]
+        assert lineage_payload["config_hash"]

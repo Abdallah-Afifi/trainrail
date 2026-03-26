@@ -1,32 +1,34 @@
-from datetime import datetime, timezone
+import json
 
+from sqlmodel import Session, select
+
+from trainrail_api.models.run import Run
 from trainrail_api.schemas.runs import RunCreateRequest, RunResponse, RunStatusResponse, new_run_id
 
-# v0 in-memory store; replace with DB repository.
-RUNS: dict[str, dict] = {}
+
+def create_run(session: Session, payload: RunCreateRequest) -> RunResponse:
+    run = Run(
+        id=new_run_id(),
+        model_name=payload.model_name,
+        dataset_uri=payload.dataset_uri,
+        compute_target=payload.compute_target,
+        trainer=payload.trainer,
+        config_json=json.dumps(payload.config, sort_keys=True),
+        status="queued",
+    )
+    session.add(run)
+    session.commit()
+    session.refresh(run)
+    return RunResponse(run_id=run.id, status=run.status, created_at=run.created_at)
 
 
-def create_run(payload: RunCreateRequest) -> RunResponse:
-    run_id = new_run_id()
-    now = datetime.now(timezone.utc)
-    RUNS[run_id] = {
-        "run_id": run_id,
-        "status": "queued",
-        "created_at": now,
-        "payload": payload.model_dump(),
-        "failure_category": None,
-        "suggested_fix": None,
-    }
-    return RunResponse(run_id=run_id, status="queued", created_at=now)
-
-
-def get_run(run_id: str) -> RunStatusResponse | None:
-    run = RUNS.get(run_id)
+def get_run(session: Session, run_id: str) -> RunStatusResponse | None:
+    run = session.exec(select(Run).where(Run.id == run_id)).first()
     if not run:
         return None
     return RunStatusResponse(
         run_id=run_id,
-        status=run["status"],
-        failure_category=run["failure_category"],
-        suggested_fix=run["suggested_fix"],
+        status=run.status,
+        failure_category=run.failure_category,
+        suggested_fix=run.suggested_fix,
     )

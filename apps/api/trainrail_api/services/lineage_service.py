@@ -1,16 +1,19 @@
+import json
 from hashlib import sha256
 
-from trainrail_api.services.runs_service import RUNS
+from sqlmodel import Session, select
+
+from trainrail_api.models.run import Run
 
 
-def get_lineage(run_id: str) -> dict | None:
-    run = RUNS.get(run_id)
+def get_lineage(session: Session, run_id: str) -> dict | None:
+    run = session.exec(select(Run).where(Run.id == run_id)).first()
     if not run:
         return None
 
-    payload = run["payload"]
-    dataset_hash = sha256(payload["dataset_uri"].encode("utf-8")).hexdigest()[:16]
-    config_hash = sha256(str(payload.get("config", {})).encode("utf-8")).hexdigest()[:16]
+    config = json.loads(run.config_json)
+    dataset_hash = sha256(run.dataset_uri.encode("utf-8")).hexdigest()[:16]
+    config_hash = sha256(json.dumps(config, sort_keys=True).encode("utf-8")).hexdigest()[:16]
     code_hash = "unknown"  # Placeholder for git commit or source digest.
 
     return {
