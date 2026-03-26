@@ -6,6 +6,8 @@ from trainrail_api.db import engine, init_db
 from trainrail_api.models.artifact import Artifact
 from trainrail_api.models.run import Run
 from trainrail_api.models.run_event import RunEvent
+from trainrail_api.models.run_template_link import RunTemplateLink
+from trainrail_api.models.training_template import TrainingTemplate
 from trainrail_worker.jobs.run_worker import process_next_queued_run
 
 
@@ -13,6 +15,8 @@ def _reset_runs() -> None:
     with Session(engine) as session:
         session.exec(delete(Artifact))
         session.exec(delete(RunEvent))
+        session.exec(delete(RunTemplateLink))
+        session.exec(delete(TrainingTemplate))
         session.exec(delete(Run))
         session.commit()
 
@@ -133,3 +137,77 @@ def test_process_queued_run_retry_then_fail() -> None:
         event_types = [event.event_type for event in events]
         assert event_types.count("attempt_started") == 2
         assert "run_failed" in event_types
+
+
+def test_process_dpo_template_run_success() -> None:
+    init_db()
+    _reset_runs()
+    with Session(engine) as session:
+        template = TrainingTemplate(
+            id="tmpl_dpo",
+            name="dpo-default-v1",
+            template_type="dpo",
+            spec_json='{"required_config_keys": ["epochs", "beta", "reference_model"]}',
+        )
+        run = Run(
+            id="run_dpo_success",
+            model_name="model",
+            dataset_uri="s3://dataset",
+            compute_target="aws",
+            trainer="dpo",
+            config_json='{"epochs": 1, "beta": 0.1, "reference_model": "meta-llama/Llama-3-8B"}',
+            status="queued",
+        )
+        session.add(template)
+        session.add(run)
+        session.add(RunTemplateLink(run_id=run.id, training_template_id=template.id))
+        session.commit()
+
+    with Session(engine) as session:
+        processed = process_next_queued_run(session)
+        assert processed is True
+
+    with Session(engine) as session:
+        saved = session.exec(select(Run).where(Run.id == "run_dpo_success")).first()
+        assert saved is not None
+        assert saved.status == "succeeded"
+        events = list(session.exec(select(RunEvent).where(RunEvent.run_id == "run_dpo_success")))
+        completed = [event for event in events if event.event_type == "run_completed"]
+        assert completed
+        metadata = json.loads(completed[-1].metadata_json)
+        assert metadata["training_template_type"] == "dpo"
+
+
+def test_process_dpo_template_run_contract_failure() -> None:
+    init_db()
+    _reset_runs()
+    with Session(engine) as session:
+        template = TrainingTemplate(
+            id="tmpl_dpo_fail",
+            name="dpo-default-v1",
+            template_type="dpo",
+            spec_json='{"required_config_keys": ["epochs", "beta", "reference_model"]}',
+        )
+        run = Run(
+            id="run_dpo_contract_fail",
+            model_name="model",
+            dataset_uri="s3://dataset",
+            compute_target="aws",
+            trainer="dpo",
+            config_json='{"epochs": 1, "reference_model": "meta-llama/Llama-3-8B"}',
+            status="queued",
+        )
+        session.add(template)
+        session.add(run)
+        session.add(RunTemplateLink(run_id=run.id, training_template_id=template.id))
+        session.commit()
+
+    with Session(engine) as session:
+        processed = process_next_queued_run(session)
+        assert processed is True
+
+    with Session(engine) as session:
+        saved = session.exec(select(Run).where(Run.id == "run_dpo_contract_fail")).first()
+        assert saved is not None
+        assert saved.status == "failed"
+        assert saved.failure_category == "template_contract_violation"
