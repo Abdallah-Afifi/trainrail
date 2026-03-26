@@ -84,3 +84,45 @@ def test_process_queued_run_failure() -> None:
         assert "provisioning" in statuses
         assert "running" in statuses
         assert "failed" in statuses
+
+
+def test_process_queued_run_retry_then_fail() -> None:
+    init_db()
+    _reset_runs()
+    with Session(engine) as session:
+        run = Run(
+            id="run_retry_then_fail",
+            model_name="model",
+            dataset_uri="s3://dataset",
+            compute_target="aws",
+            trainer="qlora-sft",
+            config_json='{"force_fail": true, "max_attempts": 2}',
+            status="queued",
+        )
+        session.add(run)
+        session.commit()
+
+    with Session(engine) as session:
+        processed = process_next_queued_run(session)
+        assert processed is True
+
+    with Session(engine) as session:
+        saved = session.exec(select(Run).where(Run.id == "run_retry_then_fail")).first()
+        assert saved is not None
+        assert saved.status == "queued"
+        events = list(session.exec(select(RunEvent).where(RunEvent.run_id == "run_retry_then_fail")))
+        event_types = {event.event_type for event in events}
+        assert "retry_scheduled" in event_types
+
+    with Session(engine) as session:
+        processed = process_next_queued_run(session)
+        assert processed is True
+
+    with Session(engine) as session:
+        saved = session.exec(select(Run).where(Run.id == "run_retry_then_fail")).first()
+        assert saved is not None
+        assert saved.status == "failed"
+        events = list(session.exec(select(RunEvent).where(RunEvent.run_id == "run_retry_then_fail")))
+        event_types = [event.event_type for event in events]
+        assert event_types.count("attempt_started") == 2
+        assert "run_failed" in event_types

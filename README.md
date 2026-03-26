@@ -54,7 +54,7 @@ Example authenticated request:
 curl -X POST http://127.0.0.1:8000/runs \
 	-H "Content-Type: application/json" \
 	-H "X-API-Key: ${TRAINRAIL_API_KEY}" \
-	-d '{"model_name":"meta-llama/Llama-3-8B","dataset_uri":"s3://datasets/alpaca-v1","compute_target":"aws-us-east-1","trainer":"qlora-sft","config":{}}'
+	-d '{"model_name":"meta-llama/Llama-3-8B","dataset_uri":"s3://datasets/alpaca-v1","compute_target":"aws-us-east-1","trainer":"qlora-sft","config":{"max_attempts":2}}'
 ```
 
 5. Optional queue-backed local development:

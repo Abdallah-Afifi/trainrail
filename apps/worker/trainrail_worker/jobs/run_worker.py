@@ -1,8 +1,12 @@
+import json
+
 from sqlmodel import Session, select
 
 from trainrail_api.services.failure_classifier import classify_failure
 from trainrail_api.models.run import Run
 from trainrail_api.services.artifact_service import record_artifact
+from trainrail_api.services.queue_service import enqueue_run
+from trainrail_api.services.run_event_service import list_run_events
 from trainrail_api.services.run_event_service import record_run_event
 from trainrail_worker.executors.synthetic_executor import execute_training
 from trainrail_worker.state_machine import transition_run
@@ -27,6 +31,8 @@ def process_run_by_id(session: Session, run_id: str) -> bool:
 
 
 def _process_run(session: Session, run: Run) -> bool:
+    attempt_number = _next_attempt_number(session, run.id)
+    max_attempts = _max_attempts_from_config(run)
 
     transition_run(run, "provisioning")
     session.add(run)
@@ -48,6 +54,14 @@ def _process_run(session: Session, run: Run) -> bool:
         event_type="status_transition",
         status=run.status,
         message="Run moved to running",
+    )
+    record_run_event(
+        session,
+        run_id=run.id,
+        event_type="attempt_started",
+        status=run.status,
+        message=f"Attempt {attempt_number} started",
+        metadata={"attempt": attempt_number, "max_attempts": max_attempts},
     )
 
     ok, category, fix = execute_training(run)
@@ -77,7 +91,6 @@ def _process_run(session: Session, run: Run) -> bool:
             message="Run completed successfully",
         )
     else:
-        transition_run(run, "failed")
         fallback_category, fallback_fix = classify_failure([str(category), str(fix)])
         run.failure_category = category or fallback_category
         run.suggested_fix = fix or fallback_fix
@@ -86,17 +99,64 @@ def _process_run(session: Session, run: Run) -> bool:
             run_id=run.id,
             kind="failure_log",
             uri=f"s3://trainrail-artifacts/{run.id}/failure-log.txt",
-            metadata={"category": run.failure_category},
+            metadata={"category": run.failure_category, "attempt": attempt_number},
         )
+
+        if attempt_number < max_attempts:
+            transition_run(run, "queued")
+            session.add(run)
+            session.commit()
+            record_run_event(
+                session,
+                run_id=run.id,
+                event_type="retry_scheduled",
+                status=run.status,
+                message=f"Retry scheduled: attempt {attempt_number + 1} of {max_attempts}",
+                metadata={
+                    "failure_category": run.failure_category,
+                    "attempt": attempt_number,
+                    "next_attempt": attempt_number + 1,
+                    "max_attempts": max_attempts,
+                },
+            )
+            enqueue_run(run.id)
+            return True
+
+        transition_run(run, "failed")
         record_run_event(
             session,
             run_id=run.id,
             event_type="run_failed",
             status=run.status,
             message="Run failed during execution",
-            metadata={"failure_category": run.failure_category},
+            metadata={
+                "failure_category": run.failure_category,
+                "attempt": attempt_number,
+                "max_attempts": max_attempts,
+            },
         )
 
     session.add(run)
     session.commit()
     return True
+
+
+def _max_attempts_from_config(run: Run) -> int:
+    try:
+        cfg = json.loads(run.config_json)
+    except json.JSONDecodeError:
+        return 1
+
+    raw_value = cfg.get("max_attempts", 1)
+    try:
+        parsed = int(raw_value)
+    except (TypeError, ValueError):
+        return 1
+
+    return max(1, parsed)
+
+
+def _next_attempt_number(session: Session, run_id: str) -> int:
+    events = list_run_events(session, run_id)
+    started_count = sum(1 for event in events if event.event_type == "attempt_started")
+    return started_count + 1
