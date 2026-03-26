@@ -9,7 +9,7 @@ RunStatus = Literal["queued", "provisioning", "running", "succeeded", "failed"]
 
 class RunCreateRequest(BaseModel):
     model_name: str = Field(..., examples=["meta-llama/Llama-3-8B"])
-    dataset_uri: str = Field(..., examples=["s3://datasets/alpaca-v1"])
+    dataset_version_id: str = Field(..., examples=["dsv_abcd1234efgh"])
     compute_target: str = Field(..., examples=["aws-us-east-1"])
     trainer: str = Field(..., examples=["qlora-sft"])
     config: dict = Field(default_factory=dict)

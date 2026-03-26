@@ -11,7 +11,10 @@ router = APIRouter(prefix="/runs", tags=["runs"], dependencies=[Depends(require_
 
 @router.post("", response_model=RunResponse)
 def create_run_endpoint(payload: RunCreateRequest, session: Session = Depends(get_session)) -> RunResponse:
-    return create_run(session, payload)
+    try:
+        return create_run(session, payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.get("/{run_id}", response_model=RunStatusResponse)

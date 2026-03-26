@@ -25,11 +25,31 @@ def test_preflight_returns_score(auth_headers: dict[str, str]) -> None:
 
 def test_create_run_and_fetch_status_and_lineage(auth_headers: dict[str, str]) -> None:
     with TestClient(app) as client:
+        dataset_response = client.post(
+            "/datasets",
+            json={"name": "support-dataset", "description": "Support fine-tuning data"},
+            headers=auth_headers,
+        )
+        assert dataset_response.status_code == 200
+        dataset_id = dataset_response.json()["dataset_id"]
+
+        version_response = client.post(
+            f"/datasets/{dataset_id}/versions",
+            json={
+                "source_uri": "s3://datasets/alpaca-v1",
+                "schema_definition": {"columns": ["instruction", "output"]},
+                "row_count": 1000,
+            },
+            headers=auth_headers,
+        )
+        assert version_response.status_code == 200
+        version_id = version_response.json()["dataset_version_id"]
+
         create_response = client.post(
             "/runs",
             json={
                 "model_name": "meta-llama/Llama-3-8B",
-                "dataset_uri": "s3://datasets/alpaca-v1",
+                "dataset_version_id": version_id,
                 "compute_target": "aws-us-east-1",
                 "trainer": "qlora-sft",
                 "config": {"lr": 1e-4, "epochs": 1},
@@ -48,6 +68,8 @@ def test_create_run_and_fetch_status_and_lineage(auth_headers: dict[str, str]) -
         assert lineage_response.status_code == 200
         lineage_payload = lineage_response.json()
         assert lineage_payload["run_id"] == run_id
+        assert lineage_payload["dataset_version_id"] == version_id
+        assert lineage_payload["dataset_content_hash"]
         assert lineage_payload["dataset_hash"]
         assert lineage_payload["config_hash"]
         assert isinstance(lineage_payload["artifacts"], list)

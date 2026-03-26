@@ -3,7 +3,9 @@ from hashlib import sha256
 
 from sqlmodel import Session, select
 
+from trainrail_api.models.dataset_version import DatasetVersion
 from trainrail_api.models.run import Run
+from trainrail_api.models.run_dataset_link import RunDatasetLink
 from trainrail_api.services.artifact_service import list_artifacts_for_run
 
 
@@ -16,10 +18,18 @@ def get_lineage(session: Session, run_id: str) -> dict | None:
     dataset_hash = sha256(run.dataset_uri.encode("utf-8")).hexdigest()[:16]
     config_hash = sha256(json.dumps(config, sort_keys=True).encode("utf-8")).hexdigest()[:16]
     code_hash = "unknown"  # Placeholder for git commit or source digest.
+    link = session.exec(select(RunDatasetLink).where(RunDatasetLink.run_id == run_id)).first()
+    dataset_version = None
+    if link:
+        dataset_version = session.exec(
+            select(DatasetVersion).where(DatasetVersion.id == link.dataset_version_id)
+        ).first()
     artifacts = list_artifacts_for_run(session, run_id)
 
     return {
         "run_id": run_id,
+        "dataset_version_id": link.dataset_version_id if link else None,
+        "dataset_content_hash": dataset_version.content_hash if dataset_version else None,
         "dataset_hash": dataset_hash,
         "config_hash": config_hash,
         "code_hash": code_hash,

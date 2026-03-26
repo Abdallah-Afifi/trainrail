@@ -69,6 +69,7 @@ Phase 2 expansion plan (post-pilot): `docs/phase2-roadmap.md`
 - Failure classifier v2 with realistic signatures, confidence, and source snippets.
 - Structured logging, correlation IDs, rate limiting, and improved 5xx observability.
 - One-click deploy documentation and environment template for pilot onboarding.
+- Phase 2 Milestone 1 core: dataset registry, versioning, quality reports, and run linkage to dataset versions.
 
 ## KPIs
 

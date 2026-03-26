@@ -12,6 +12,9 @@ It helps ML teams run fine-tuning jobs with fewer failures via:
 
 Trainrail v0 focuses on LoRA/QLoRA SFT workflows and includes:
 - `POST /preflight`
+- `POST /datasets`
+- `POST /datasets/{dataset_id}/versions`
+- `POST /datasets/versions/{version_id}/quality-report`
 - `POST /runs`
 - `GET /runs/{run_id}`
 - `GET /runs/{run_id}/events`
@@ -62,7 +65,7 @@ Example authenticated request:
 curl -X POST http://127.0.0.1:8000/runs \
 	-H "Content-Type: application/json" \
 	-H "X-API-Key: ${TRAINRAIL_API_KEY}" \
-	-d '{"model_name":"meta-llama/Llama-3-8B","dataset_uri":"s3://datasets/alpaca-v1","compute_target":"aws-us-east-1","trainer":"qlora-sft","config":{"max_attempts":2}}'
+	-d '{"model_name":"meta-llama/Llama-3-8B","dataset_version_id":"dsv_example123","compute_target":"aws-us-east-1","trainer":"qlora-sft","config":{"max_attempts":2}}'
 ```
 
 5. Optional queue-backed local development:

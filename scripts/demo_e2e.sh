@@ -33,8 +33,16 @@ request() {
 echo "[demo] Running preflight"
 request POST "/preflight" '{"instance_type":"g5.2xlarge","image":"nvidia/cuda:12.1.0-runtime-ubuntu22.04","framework":"pytorch-2.2","script_path":"train.py"}' | print_json
 
+echo "[demo] Creating dataset"
+DATASET_RESPONSE="$(request POST "/datasets" '{"name":"demo-support-dataset","description":"Demo dataset for Trainrail"}')"
+DATASET_ID="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["dataset_id"])' <<<"$DATASET_RESPONSE")"
+
+echo "[demo] Creating dataset version"
+VERSION_RESPONSE="$(request POST "/datasets/${DATASET_ID}/versions" '{"source_uri":"s3://datasets/alpaca-v1","schema_definition":{"columns":["instruction","output"]},"row_count":1000}')"
+DATASET_VERSION_ID="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["dataset_version_id"])' <<<"$VERSION_RESPONSE")"
+
 echo "[demo] Creating run"
-RUN_RESPONSE="$(request POST "/runs" '{"model_name":"meta-llama/Llama-3-8B","dataset_uri":"s3://datasets/alpaca-v1","compute_target":"aws-us-east-1","trainer":"qlora-sft","config":{"epochs":1}}')"
+RUN_RESPONSE="$(request POST "/runs" '{"model_name":"meta-llama/Llama-3-8B","dataset_version_id":"'"${DATASET_VERSION_ID}"'","compute_target":"aws-us-east-1","trainer":"qlora-sft","config":{"epochs":1}}')"
 RUN_ID="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["run_id"])' <<<"$RUN_RESPONSE")"
 
 echo "[demo] Run created: ${RUN_ID}"
