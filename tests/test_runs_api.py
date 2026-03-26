@@ -3,6 +3,23 @@ from fastapi.testclient import TestClient
 from trainrail_api.main import app
 
 
+def test_preflight_returns_score() -> None:
+    with TestClient(app) as client:
+        response = client.post(
+            "/preflight",
+            json={
+                "instance_type": "g5.2xlarge",
+                "image": "nvidia/cuda:12.1.0-runtime-ubuntu22.04",
+                "framework": "pytorch-2.2",
+                "script_path": "train.py",
+            },
+        )
+        assert response.status_code == 200
+        payload = response.json()
+        assert payload["result"] == "pass"
+        assert payload["score"] == 100
+
+
 def test_create_run_and_fetch_status_and_lineage() -> None:
     with TestClient(app) as client:
         create_response = client.post(

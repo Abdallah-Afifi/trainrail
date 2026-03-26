@@ -1,4 +1,5 @@
 from trainrail_api.schemas.preflight import CheckResult, PreflightRequest, PreflightResponse
+from trainrail_api.services.preflight_scoring import score_preflight
 
 
 def run_preflight(_request: PreflightRequest) -> PreflightResponse:
@@ -10,8 +11,11 @@ def run_preflight(_request: PreflightRequest) -> PreflightResponse:
         CheckResult(name="network", passed=True, detail="Artifact endpoint reachable"),
     ]
 
+    result, score, remediation = score_preflight(checks)
+
     return PreflightResponse(
-        result="pass",
+        result=result,
+        score=score,
         checks=checks,
-        remediation=["No action needed"],
+        remediation=remediation,
     )

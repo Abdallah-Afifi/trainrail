@@ -16,5 +16,6 @@ class CheckResult(BaseModel):
 
 class PreflightResponse(BaseModel):
     result: str
+    score: int
     checks: list[CheckResult]
     remediation: list[str]

@@ -4,7 +4,7 @@
 
 - Milestone A: completed
 - Milestone B: completed
-- Milestone C: not started
+- Milestone C: completed
 - Milestone D: in progress
 
 ## Phase 0 - Validation (Week 1)
