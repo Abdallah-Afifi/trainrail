@@ -54,6 +54,12 @@ Exit criteria:
 - Run timeline events endpoint (`/runs/{run_id}/events`).
 - Operational runbook for demo and pilot onboarding.
 
+### Immediate Next Priorities
+
+- Add retry semantics for failed runs and track retry attempts.
+- Add simple aggregated metrics endpoint for run outcomes and failure categories.
+- Execute customer pilot demos with `scripts/demo_e2e.sh` and capture feedback.
+
 ## KPIs
 
 - Preflight catch rate

@@ -65,6 +65,15 @@ docker compose -f infra/docker-compose.yml up --build
 
 This boots `api + worker + redis` and enables queue-based run dispatch.
 
+6. Run an end-to-end demo flow:
+
+```bash
+chmod +x scripts/demo_e2e.sh
+./scripts/demo_e2e.sh
+```
+
+See operational guide: `docs/runbook.md`.
+
 ## Status
 
 This repository is a v0 starter scaffold with concrete architecture and implementation plan.
