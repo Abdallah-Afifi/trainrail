@@ -1,0 +1,14 @@
+[project]
+name = "trainrail"
+version = "0.1.0"
+description = "Reliability layer for LLM post-training runs"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.111.0",
+  "uvicorn>=0.30.0",
+  "pydantic>=2.7.0"
+]
+
+[tool.uvicorn]
+factory = false

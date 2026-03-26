@@ -1,0 +1,56 @@
+# Trainrail Execution Plan
+
+## Phase 0 - Validation (Week 1)
+
+- Conduct 10 customer interviews with ML engineers.
+- Validate top pains: preflight reliability, crash recovery, failure triage.
+- Confirm willingness to pay for reliability gains.
+
+Exit criteria:
+- 3 design partners agree to pilot.
+
+## Phase 1 - v0 Build (Weeks 2-5)
+
+### Milestone A: API and Schema
+- Define endpoints for preflight, run creation, status, and lineage.
+- Add payload validation and consistent error envelopes.
+
+### Milestone B: Worker and State Machine
+- Implement run state transitions.
+- Add basic executor stub and job polling loop.
+
+### Milestone C: Preflight and Triage
+- Implement base checks and result scoring.
+- Implement first-pass error classifier with remediation mapping.
+
+### Milestone D: Lineage and Artifacts
+- Persist deterministic hashes and artifact references.
+- Provide lineage endpoint.
+
+Exit criteria:
+- One end-to-end run with synthetic workload.
+
+## Phase 2 - Pilot (Weeks 6-8)
+
+- Onboard 2-3 design partners.
+- Gather reliability metrics:
+  - failed starts reduced
+  - time to diagnose reduced
+  - successful run throughput improved
+- Convert pilots into paid engagements.
+
+## KPIs
+
+- Preflight catch rate
+- Mean time to recovery (MTTR) for failed runs
+- Run success rate
+- Time-to-first-successful-run
+
+## Risks and Mitigations
+
+- Risk: Too broad scope.
+  - Mitigation: Stay narrow on LoRA/QLoRA SFT only.
+- Risk: Environment-specific failures are noisy.
+  - Mitigation: Start with signature-based triage and expand incrementally.
+- Risk: Slow sales cycle.
+  - Mitigation: Use paid pilot with white-glove onboarding.
