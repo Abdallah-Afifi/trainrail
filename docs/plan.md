@@ -57,7 +57,7 @@ Exit criteria:
 ### Immediate Next Priorities
 
 - Add retry semantics for failed runs and track retry attempts. (completed)
-- Add simple aggregated metrics endpoint for run outcomes and failure categories.
+- Add simple aggregated metrics endpoint for run outcomes and failure categories. (completed)
 - Execute customer pilot demos with `scripts/demo_e2e.sh` and capture feedback.
 
 ## KPIs

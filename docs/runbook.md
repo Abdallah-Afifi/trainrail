@@ -65,6 +65,12 @@ Get lineage:
 curl -H "X-API-Key: trainrail-local-dev-key" http://127.0.0.1:8000/lineage/<run_id>
 ```
 
+Get aggregated metrics:
+
+```bash
+curl -H "X-API-Key: trainrail-local-dev-key" http://127.0.0.1:8000/metrics
+```
+
 ## Troubleshooting
 
 - If protected endpoints return `401 Unauthorized`, verify `X-API-Key` matches `TRAINRAIL_API_KEY`.

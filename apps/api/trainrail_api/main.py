@@ -6,7 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from trainrail_api.db import init_db
-from trainrail_api.routers import health, lineage, preflight, runs
+from trainrail_api.routers import health, lineage, metrics, preflight, runs
 from trainrail_api.schemas.errors import ErrorEnvelope
 
 @asynccontextmanager
@@ -52,3 +52,4 @@ app.include_router(health.router)
 app.include_router(preflight.router)
 app.include_router(runs.router)
 app.include_router(lineage.router)
+app.include_router(metrics.router)

@@ -16,6 +16,7 @@ Trainrail v0 focuses on LoRA/QLoRA SFT workflows and includes:
 - `GET /runs/{run_id}`
 - `GET /runs/{run_id}/events`
 - `GET /lineage/{run_id}`
+- `GET /metrics`
 
 ## Monorepo Layout
 
