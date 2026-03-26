@@ -49,3 +49,10 @@ def test_create_run_and_fetch_status_and_lineage(auth_headers: dict[str, str]) -
         assert lineage_payload["dataset_hash"]
         assert lineage_payload["config_hash"]
         assert isinstance(lineage_payload["artifacts"], list)
+
+        events_response = client.get(f"/runs/{run_id}/events", headers=auth_headers)
+        assert events_response.status_code == 200
+        events_payload = events_response.json()
+        assert len(events_payload) >= 1
+        assert events_payload[0]["event_type"] == "run_created"
+        assert events_payload[0]["status"] == "queued"

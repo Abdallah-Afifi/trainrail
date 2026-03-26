@@ -3,12 +3,14 @@ from sqlmodel import Session, delete, select
 from trainrail_api.db import engine, init_db
 from trainrail_api.models.artifact import Artifact
 from trainrail_api.models.run import Run
+from trainrail_api.models.run_event import RunEvent
 from trainrail_worker.jobs.run_worker import process_next_queued_run
 
 
 def _reset_runs() -> None:
     with Session(engine) as session:
         session.exec(delete(Artifact))
+        session.exec(delete(RunEvent))
         session.exec(delete(Run))
         session.commit()
 
@@ -41,6 +43,11 @@ def test_process_queued_run_success() -> None:
         kinds = {artifact.kind for artifact in artifacts}
         assert "checkpoint" in kinds
         assert "model" in kinds
+        events = list(session.exec(select(RunEvent).where(RunEvent.run_id == "run_success")))
+        statuses = {event.status for event in events}
+        assert "provisioning" in statuses
+        assert "running" in statuses
+        assert "succeeded" in statuses
 
 
 def test_process_queued_run_failure() -> None:
@@ -72,3 +79,8 @@ def test_process_queued_run_failure() -> None:
         artifacts = list(session.exec(select(Artifact).where(Artifact.run_id == "run_failure")))
         assert len(artifacts) == 1
         assert artifacts[0].kind == "failure_log"
+        events = list(session.exec(select(RunEvent).where(RunEvent.run_id == "run_failure")))
+        statuses = {event.status for event in events}
+        assert "provisioning" in statuses
+        assert "running" in statuses
+        assert "failed" in statuses

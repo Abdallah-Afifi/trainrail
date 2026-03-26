@@ -5,6 +5,7 @@ from sqlmodel import Session, select
 from trainrail_api.models.run import Run
 from trainrail_api.schemas.runs import RunCreateRequest, RunResponse, RunStatusResponse, new_run_id
 from trainrail_api.services.queue_service import enqueue_run
+from trainrail_api.services.run_event_service import list_run_events, record_run_event
 
 
 def create_run(session: Session, payload: RunCreateRequest) -> RunResponse:
@@ -20,6 +21,14 @@ def create_run(session: Session, payload: RunCreateRequest) -> RunResponse:
     session.add(run)
     session.commit()
     session.refresh(run)
+    record_run_event(
+        session,
+        run_id=run.id,
+        event_type="run_created",
+        status=run.status,
+        message="Run created and queued",
+        metadata={"trainer": run.trainer},
+    )
     enqueue_run(run.id)
     return RunResponse(run_id=run.id, status=run.status, created_at=run.created_at)
 
@@ -34,3 +43,23 @@ def get_run(session: Session, run_id: str) -> RunStatusResponse | None:
         failure_category=run.failure_category,
         suggested_fix=run.suggested_fix,
     )
+
+
+def get_run_events(session: Session, run_id: str) -> list[dict] | None:
+    run = session.exec(select(Run).where(Run.id == run_id)).first()
+    if not run:
+        return None
+
+    events = list_run_events(session, run_id)
+    return [
+        {
+            "id": event.id,
+            "run_id": event.run_id,
+            "event_type": event.event_type,
+            "status": event.status,
+            "message": event.message,
+            "metadata_json": event.metadata_json,
+            "created_at": event.created_at.isoformat(),
+        }
+        for event in events
+    ]

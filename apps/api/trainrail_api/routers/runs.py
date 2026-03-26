@@ -4,7 +4,7 @@ from sqlmodel import Session
 from trainrail_api.db import get_session
 from trainrail_api.schemas.runs import RunCreateRequest, RunResponse, RunStatusResponse
 from trainrail_api.security import require_api_key
-from trainrail_api.services.runs_service import create_run, get_run
+from trainrail_api.services.runs_service import create_run, get_run, get_run_events
 
 router = APIRouter(prefix="/runs", tags=["runs"], dependencies=[Depends(require_api_key)])
 
@@ -20,3 +20,11 @@ def get_run_endpoint(run_id: str, session: Session = Depends(get_session)) -> Ru
     if not run:
         raise HTTPException(status_code=404, detail="Run not found")
     return run
+
+
+@router.get("/{run_id}/events")
+def get_run_events_endpoint(run_id: str, session: Session = Depends(get_session)) -> list[dict]:
+    events = get_run_events(session, run_id)
+    if events is None:
+        raise HTTPException(status_code=404, detail="Run not found")
+    return events
