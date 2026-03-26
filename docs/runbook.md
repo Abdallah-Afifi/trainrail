@@ -150,6 +150,12 @@ Get environment adoption report:
 python3 scripts/environment_adoption_report.py
 ```
 
+Get environment validation summary:
+
+```bash
+python3 scripts/environment_validation_summary.py --version-id <env_version_id>
+```
+
 ## Troubleshooting
 
 - If protected endpoints return `401 Unauthorized`, verify `X-API-Key` matches `TRAINRAIL_API_KEY`.

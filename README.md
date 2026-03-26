@@ -144,12 +144,19 @@ Environment adoption tracking:
 python3 scripts/environment_adoption_report.py
 ```
 
+Environment validation summary:
+
+```bash
+python3 scripts/environment_validation_summary.py --version-id epv_example123
+```
+
 Optional envs:
 
 - `TRAINRAIL_KPI_WINDOW_DAYS` (default `7`)
 - `TRAINRAIL_API_URL`
 - `TRAINRAIL_API_KEY`
 - `TRAINRAIL_ENV_ADOPTION_TARGET` (default `0.8`)
+- `TRAINRAIL_ENV_PROFILE_VERSION_ID` (used by validation summary script)
 
 ## Status
 
