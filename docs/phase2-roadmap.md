@@ -164,19 +164,19 @@ This section distinguishes implementation completeness from success-metric attai
 | Success rate improves `>= 20%` | Not yet measured | Current 7-day snapshot shows template reliability breakdown but no baseline comparison window committed. |
 | MTTD reduced `>= 30%` | Not yet measured | Failure classification/event timeline are present; formal before/after diagnosis timing study pending. |
 
-### Latest KPI Snapshot (2026-03-26)
+### Latest KPI Snapshot (2026-03-26 Post-Fix)
 
 - Source: `scripts/weekly_kpi_snapshot.py`
 - Window: 7 days
-- Total runs: 5
+- Total runs: 5 (4 with environment profiles)
 - Run success rate: 0.60
-- Validated environment adoption: 0.80 (snapshot script) and 0.75 (adoption report sample at prior check)
+- Validated environment adoption: **1.0** (4 validated / 4 with environment profiles) — denominator aligned to use only runs with environment profiles
 - Template run counts: `untemplated=2`, `dpo=3`
 - Top observed failure class: `executor_backend_unsupported`
 
 ### Acceptance Closeout Checklist
 
-1. Fix KPI denominator alignment between weekly snapshot and adoption report, then freeze one canonical query.
+1. ✓ Fix KPI denominator alignment between weekly snapshot and adoption report — denominator now uses `runs_with_environment_profile` base.
 2. Record two-week baseline and post-change windows for success rate and diagnosis time.
 3. Add a pilot evidence table (team, template, env profile version, outcome) to support milestone sign-off.
 4. Mark each metric row above as `Met`/`Not met` with links to saved report artifacts.
