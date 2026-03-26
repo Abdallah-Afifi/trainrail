@@ -46,3 +46,4 @@ def test_create_run_and_fetch_status_and_lineage() -> None:
         assert lineage_payload["run_id"] == run_id
         assert lineage_payload["dataset_hash"]
         assert lineage_payload["config_hash"]
+        assert isinstance(lineage_payload["artifacts"], list)
