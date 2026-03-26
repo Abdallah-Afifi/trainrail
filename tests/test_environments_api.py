@@ -137,6 +137,20 @@ def test_environment_profile_version_and_validation_flow(auth_headers: dict[str,
         assert asc_payload["total"] == 2
         assert asc_payload["items"][0]["result"] == "pass"
 
+        summary_response = client.get(
+            f"/environments/versions/{version_id}/validation-summary",
+            headers=auth_headers,
+        )
+        assert summary_response.status_code == 200
+        summary_payload = summary_response.json()
+        assert summary_payload["environment_profile_version_id"] == version_id
+        assert summary_payload["total_validations"] == 2
+        assert summary_payload["pass_count"] == 1
+        assert summary_payload["fail_count"] == 1
+        assert summary_payload["latest_result"] in {"pass", "fail"}
+        assert isinstance(summary_payload["average_score"], float)
+        assert isinstance(summary_payload["median_score"], float)
+
 
 def test_environment_version_not_found(auth_headers: dict[str, str]) -> None:
     with TestClient(app) as client:
@@ -158,6 +172,15 @@ def test_environment_version_not_found(auth_headers: dict[str, str]) -> None:
         history_payload = history_response.json()
         assert history_payload["error"] == "http_error"
         assert history_payload["message"] == "Environment profile version not found"
+
+        summary_response = client.get(
+            "/environments/versions/epv_missing/validation-summary",
+            headers=auth_headers,
+        )
+        assert summary_response.status_code == 404
+        summary_payload = summary_response.json()
+        assert summary_payload["error"] == "http_error"
+        assert summary_payload["message"] == "Environment profile version not found"
 
 
 def test_run_creation_requires_validated_environment_profile(auth_headers: dict[str, str]) -> None:

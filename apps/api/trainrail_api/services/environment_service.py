@@ -1,6 +1,7 @@
 import json
 from datetime import datetime, timezone
 from hashlib import sha256
+from statistics import median
 
 from sqlmodel import Session, select
 
@@ -15,6 +16,7 @@ from trainrail_api.schemas.environments import (
     EnvironmentProfileVersionResponse,
     EnvironmentValidationRecordListResponse,
     EnvironmentValidationRecordResponse,
+    EnvironmentValidationSummaryResponse,
     EnvironmentValidationRequest,
     EnvironmentValidationResponse,
 )
@@ -294,6 +296,40 @@ def list_environment_validation_records(
         limit=limit,
         offset=offset,
         next_offset=next_offset,
+    )
+
+
+def get_environment_validation_summary(
+    session: Session,
+    version_id: str,
+) -> EnvironmentValidationSummaryResponse | None:
+    version = session.exec(
+        select(EnvironmentProfileVersion).where(EnvironmentProfileVersion.id == version_id)
+    ).first()
+    if not version:
+        return None
+
+    records = list(
+        session.exec(
+            select(EnvironmentValidationRecord)
+            .where(EnvironmentValidationRecord.environment_profile_version_id == version_id)
+            .order_by(EnvironmentValidationRecord.validated_at.desc())
+        )
+    )
+    total = len(records)
+    pass_count = len([record for record in records if record.result == "pass"])
+    fail_count = len([record for record in records if record.result == "fail"])
+    scores = [record.score for record in records]
+
+    return EnvironmentValidationSummaryResponse(
+        environment_profile_version_id=version_id,
+        total_validations=total,
+        pass_count=pass_count,
+        fail_count=fail_count,
+        latest_result=records[0].result if records else None,
+        latest_validated_at=records[0].validated_at if records else None,
+        average_score=(sum(scores) / len(scores)) if scores else None,
+        median_score=float(median(scores)) if scores else None,
     )
 
 

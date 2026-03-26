@@ -19,6 +19,7 @@ Trainrail v0 focuses on LoRA/QLoRA SFT workflows and includes:
 - `POST /environments/profiles/{profile_id}/versions`
 - `POST /environments/versions/{version_id}/validate`
 - `GET /environments/versions/{version_id}/validations`
+- `GET /environments/versions/{version_id}/validation-summary`
 
 Validation history endpoint supports query parameters:
 - `result=pass|fail`

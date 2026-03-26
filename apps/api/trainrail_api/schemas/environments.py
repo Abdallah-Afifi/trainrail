@@ -71,3 +71,14 @@ class EnvironmentValidationRecordListResponse(BaseModel):
     limit: int | None = None
     offset: int
     next_offset: int | None = None
+
+
+class EnvironmentValidationSummaryResponse(BaseModel):
+    environment_profile_version_id: str
+    total_validations: int
+    pass_count: int
+    fail_count: int
+    latest_result: str | None = None
+    latest_validated_at: datetime | None = None
+    average_score: float | None = None
+    median_score: float | None = None
