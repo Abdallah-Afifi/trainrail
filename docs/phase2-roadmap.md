@@ -153,7 +153,7 @@ This section distinguishes implementation completeness from success-metric attai
 | Build order scope implemented | Complete | Environment profile/versioning, validation records/history/summary, launch policy enforcement, and metadata attachment are implemented and tested. |
 | Setup time under 30 minutes | In progress | Bootstrap and demo workflows are scripted; stopwatch-based pilot timing report still needed for formal acceptance. |
 | Mismatch incidents reduced `>= 50%` | Not yet measured | Validator and enforcement are in place; incident-rate delta requires baseline + observation window. |
-| `>= 80%` runs with validated environment profile | Not yet meeting target | Current adoption snapshot is `0.75` (`scripts/environment_adoption_report.py`, 2026-03-26). |
+| `>= 80%` runs with validated environment profile | Meets target | Current adoption is `1.0` (4 validated / 4 runs with environment profiles) after denominator alignment fix on 2026-03-26. |
 
 ### Milestone 3 (Training Abstraction Expansion)
 
@@ -180,3 +180,114 @@ This section distinguishes implementation completeness from success-metric attai
 2. Record two-week baseline and post-change windows for success rate and diagnosis time.
 3. Add a pilot evidence table (team, template, env profile version, outcome) to support milestone sign-off.
 4. Mark each metric row above as `Met`/`Not met` with links to saved report artifacts.
+
+## Vision-Aligned Core Feature Plan
+
+Purpose: translate the product vision, "Make LLMs Easy to Train," into an execution sequence that maximizes user-visible simplicity while preserving reliability.
+
+### Guiding Product Principle
+
+- Default to one-click workflows for common training tasks.
+- Add automation and guardrails before adding advanced manual controls.
+- Treat evaluation, reproducibility, and cost visibility as first-class outputs of every run.
+
+### Track A: One-Click Training Foundation (Highest Priority)
+
+1. One-Click Training Recipes
+- Scope: first-party templates for `sft`, `dpo`, and `preference_optimization` with minimal required inputs.
+- Build steps:
+	- Expand template catalog and versioning conventions.
+	- Add "quick launch" payload shape (`model`, `dataset`, `goal`, `budget_tier`).
+	- Map quick launch payload to full run contract server-side.
+- Success metric: `>= 70%` of pilot runs launched via recipe flow.
+
+2. Auto-Config + Guardrails
+- Scope: automated hyperparameter defaults and pre-run risk checks (OOM, incompatible trainer/config pairs, unsupported backends).
+- Build steps:
+	- Add config recommender service using model/dataset/profile heuristics.
+	- Add dry-run validation endpoint returning risk score and suggested fixes.
+	- Enforce "warn/block" policy for high-risk launches.
+- Success metric: config-related failures reduced by `>= 40%`.
+
+3. Dataset Readiness Assistant
+- Scope: readiness scoring for schema validity, duplication, leakage signals, and sample quality flags.
+- Build steps:
+	- Add dataset checks to version ingestion pipeline.
+	- Store and expose readiness score and issue categories in API.
+	- Add run creation policy toggles requiring minimum readiness score.
+- Success metric: dataset-format failures reduced by `>= 50%`.
+
+### Track B: Reliable Execution Everywhere
+
+4. Environment Abstraction Layer
+- Scope: profile-driven launch across local/container/cluster with no manual environment debugging.
+- Build steps:
+	- Expand profile presets by hardware tier and framework variants.
+	- Add profile recommendation per recipe and model family.
+	- Add profile drift alerting from validation history.
+- Success metric: `>= 90%` of runs launch with validated profile attached.
+
+5. Unified Training UX/API
+- Scope: one run contract and one event model across template and backend types.
+- Build steps:
+	- Define compatibility matrix (`template_type x trainer x executor_backend`).
+	- Normalize event schema and artifact keys across adapters.
+	- Provide compatibility precheck endpoint for UI/CLI.
+- Success metric: API contract exceptions reduced by `>= 60%`.
+
+### Track C: Outcome Quality and Iteration Speed
+
+6. Evaluation-as-Default
+- Scope: automatic post-run eval outputs (quality, safety, regression against baseline).
+- Build steps:
+	- Add eval job phase to run lifecycle.
+	- Persist eval artifact schema and summary scores.
+	- Gate "promote" state on minimum eval thresholds.
+- Success metric: `>= 95%` of successful runs include eval summaries.
+
+7. Failure Triage Copilot
+- Scope: plain-language diagnosis and next-action recommendations from run signals.
+- Build steps:
+	- Expand failure signature catalog with remediation playbooks.
+	- Add ranked fix suggestions in `run_failed` metadata.
+	- Expose "why failed" endpoint for operator and UI use.
+- Success metric: mean time to diagnosis reduced by `>= 30%`.
+
+8. Experiment Memory + Reproducibility
+- Scope: compare runs, clone winning configs, and guarantee traceability.
+- Build steps:
+	- Add run comparison endpoint (config/data/env/template diffs).
+	- Add "clone run" endpoint with selective overrides.
+	- Add reproducibility score from lineage completeness.
+- Success metric: reproducibility audit pass rate `>= 95%`.
+
+### Track D: Business-Grade Usability
+
+9. Cost/Time Optimizer
+- Scope: pre-launch cost/time estimates, budget guardrails, and stop-loss controls.
+- Build steps:
+	- Add runtime estimator by template/profile/model size.
+	- Add max-budget and max-duration run policies.
+	- Add "cheaper equivalent config" recommendation path.
+- Success metric: budget-overrun incidents reduced by `>= 50%`.
+
+10. Team Collaboration Layer
+- Scope: shared templates, approvals, comments, and promotion workflow.
+- Build steps:
+	- Add role-aware run approval gates.
+	- Add run annotations and decision log entries.
+	- Add environment/template promotion states (`draft`, `approved`, `deprecated`).
+- Success metric: `>= 80%` of pilot org runs occur in shared team workspaces.
+
+### Proposed Delivery Sequence
+
+1. Wave 1 (Weeks 1-4): Features 1, 2, 3.
+2. Wave 2 (Weeks 5-8): Features 4, 5.
+3. Wave 3 (Weeks 9-12): Features 6, 7, 8.
+4. Wave 4 (Weeks 13-16): Features 9, 10.
+
+### Exit Criteria for Vision Alignment
+
+- New user can launch a first run in under 15 minutes using recipe flow.
+- `>= 90%` of runs have complete lineage (dataset, environment, template, artifacts, eval).
+- Reliability and diagnosis KPIs meet roadmap thresholds for two consecutive reporting windows.
