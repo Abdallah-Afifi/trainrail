@@ -39,7 +39,24 @@ uvicorn trainrail_api.main:app --reload --app-dir apps/api
 curl http://127.0.0.1:8000/health
 ```
 
-4. Optional queue-backed local development:
+4. Protected endpoints require API key header.
+
+Default local key:
+
+```bash
+export TRAINRAIL_API_KEY=trainrail-local-dev-key
+```
+
+Example authenticated request:
+
+```bash
+curl -X POST http://127.0.0.1:8000/runs \
+	-H "Content-Type: application/json" \
+	-H "X-API-Key: ${TRAINRAIL_API_KEY}" \
+	-d '{"model_name":"meta-llama/Llama-3-8B","dataset_uri":"s3://datasets/alpaca-v1","compute_target":"aws-us-east-1","trainer":"qlora-sft","config":{}}'
+```
+
+5. Optional queue-backed local development:
 
 ```bash
 docker compose -f infra/docker-compose.yml up --build

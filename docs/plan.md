@@ -50,6 +50,7 @@ Exit criteria:
 
 - Queue backend with Redis for run dispatch.
 - Local `api + worker + redis` orchestration via Docker compose.
+- API key auth for protected endpoints.
 - Operational runbook for demo and pilot onboarding.
 
 ## KPIs

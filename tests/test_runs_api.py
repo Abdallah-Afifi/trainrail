@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 from trainrail_api.main import app
 
 
-def test_preflight_returns_score() -> None:
+def test_preflight_returns_score(auth_headers: dict[str, str]) -> None:
     with TestClient(app) as client:
         response = client.post(
             "/preflight",
@@ -13,6 +13,7 @@ def test_preflight_returns_score() -> None:
                 "framework": "pytorch-2.2",
                 "script_path": "train.py",
             },
+            headers=auth_headers,
         )
         assert response.status_code == 200
         payload = response.json()
@@ -20,7 +21,7 @@ def test_preflight_returns_score() -> None:
         assert payload["score"] == 100
 
 
-def test_create_run_and_fetch_status_and_lineage() -> None:
+def test_create_run_and_fetch_status_and_lineage(auth_headers: dict[str, str]) -> None:
     with TestClient(app) as client:
         create_response = client.post(
             "/runs",
@@ -31,16 +32,17 @@ def test_create_run_and_fetch_status_and_lineage() -> None:
                 "trainer": "qlora-sft",
                 "config": {"lr": 1e-4, "epochs": 1},
             },
+            headers=auth_headers,
         )
         assert create_response.status_code == 200
         run_payload = create_response.json()
         run_id = run_payload["run_id"]
 
-        run_response = client.get(f"/runs/{run_id}")
+        run_response = client.get(f"/runs/{run_id}", headers=auth_headers)
         assert run_response.status_code == 200
         assert run_response.json()["status"] == "queued"
 
-        lineage_response = client.get(f"/lineage/{run_id}")
+        lineage_response = client.get(f"/lineage/{run_id}", headers=auth_headers)
         assert lineage_response.status_code == 200
         lineage_payload = lineage_response.json()
         assert lineage_payload["run_id"] == run_id

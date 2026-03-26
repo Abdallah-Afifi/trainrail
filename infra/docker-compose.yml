@@ -13,6 +13,7 @@ services:
     environment:
       TRAINRAIL_DATABASE_URL: sqlite:////app/trainrail.db
       TRAINRAIL_REDIS_URL: redis://redis:6379/0
+      TRAINRAIL_API_KEY: trainrail-local-dev-key
     ports:
       - "8000:8000"
     volumes:
@@ -29,6 +30,7 @@ services:
       TRAINRAIL_DATABASE_URL: sqlite:////app/trainrail.db
       TRAINRAIL_REDIS_URL: redis://redis:6379/0
       TRAINRAIL_WORKER_POLL_INTERVAL: "2"
+      TRAINRAIL_API_KEY: trainrail-local-dev-key
     volumes:
       - ../:/app
     depends_on:
