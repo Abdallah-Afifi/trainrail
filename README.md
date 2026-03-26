@@ -18,6 +18,12 @@ Trainrail v0 focuses on LoRA/QLoRA SFT workflows and includes:
 - `GET /lineage/{run_id}`
 - `GET /metrics`
 
+Failure classifier v2:
+
+- Expanded realistic signatures (NCCL/OOM/CUDA/tokenizer/dataset)
+- Confidence score in failure metadata
+- Source snippet in failure metadata and run status response fields
+
 ## Monorepo Layout
 
 - `apps/api`: FastAPI control plane
@@ -79,6 +85,17 @@ Preflight probe tuning:
 
 - `TRAINRAIL_MIN_DISK_GB` (default `20`)
 - `TRAINRAIL_ARTIFACT_ENDPOINT` (default `https://example.com`)
+
+Ops hardening:
+
+- Structured request logging with correlation IDs (`X-Request-ID`)
+- Basic per-key rate limiting on protected endpoints (`TRAINRAIL_RATE_LIMIT_PER_MIN`)
+- 5xx exception logging with request IDs
+
+Pilot packaging:
+
+- Environment template: `.env.example`
+- One-click deploy guide: `docs/deploy.md`
 
 ## Status
 

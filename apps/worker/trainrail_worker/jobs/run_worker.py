@@ -91,15 +91,20 @@ def _process_run(session: Session, run: Run) -> bool:
             message="Run completed successfully",
         )
     else:
-        fallback_category, fallback_fix = classify_failure([str(category), str(fix)])
-        run.failure_category = category or fallback_category
-        run.suggested_fix = fix or fallback_fix
+        classification = classify_failure([str(category), str(fix)])
+        run.failure_category = category or classification["category"]
+        run.suggested_fix = fix or classification["remediation"]
         record_artifact(
             session,
             run_id=run.id,
             kind="failure_log",
             uri=f"s3://trainrail-artifacts/{run.id}/failure-log.txt",
-            metadata={"category": run.failure_category, "attempt": attempt_number},
+            metadata={
+                "category": run.failure_category,
+                "attempt": attempt_number,
+                "confidence": classification["confidence"],
+                "source_snippet": classification["source_snippet"],
+            },
         )
 
         if attempt_number < max_attempts:
@@ -117,6 +122,8 @@ def _process_run(session: Session, run: Run) -> bool:
                     "attempt": attempt_number,
                     "next_attempt": attempt_number + 1,
                     "max_attempts": max_attempts,
+                    "confidence": classification["confidence"],
+                    "source_snippet": classification["source_snippet"],
                 },
             )
             enqueue_run(run.id)
@@ -133,6 +140,8 @@ def _process_run(session: Session, run: Run) -> bool:
                 "failure_category": run.failure_category,
                 "attempt": attempt_number,
                 "max_attempts": max_attempts,
+                "confidence": classification["confidence"],
+                "source_snippet": classification["source_snippet"],
             },
         )
 

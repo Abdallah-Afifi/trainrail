@@ -4,6 +4,8 @@
 
 This runbook documents how to start Trainrail locally and run an end-to-end demo flow for pilot onboarding.
 
+For fastest setup path, use the deploy quickstart in `docs/deploy.md`.
+
 ## Prerequisites
 
 - Docker and Docker Compose

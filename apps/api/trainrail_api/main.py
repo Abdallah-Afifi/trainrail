@@ -1,51 +1,86 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+import logging
+import time
+import uuid
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from trainrail_api.db import init_db
+from trainrail_api.logging_utils import log_structured, setup_logging
 from trainrail_api.routers import health, lineage, metrics, preflight, runs
 from trainrail_api.schemas.errors import ErrorEnvelope
 
+setup_logging()
+logger = logging.getLogger("trainrail.api")
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-	init_db()
-	yield
+    init_db()
+    yield
 
 
 app = FastAPI(title="Trainrail API", version="0.1.0", lifespan=lifespan)
 
 
+@app.middleware("http")
+async def request_context_middleware(request: Request, call_next):
+    request_id = request.headers.get("X-Request-ID", f"req_{uuid.uuid4().hex[:12]}")
+    request.state.request_id = request_id
+    start = time.perf_counter()
+
+    response = await call_next(request)
+    duration_ms = int((time.perf_counter() - start) * 1000)
+
+    response.headers["X-Request-ID"] = request_id
+    log_structured(
+        logger,
+        "info",
+        "http_request",
+        request_id=request_id,
+        method=request.method,
+        path=request.url.path,
+        status_code=response.status_code,
+        duration_ms=duration_ms,
+    )
+    return response
+
+
 @app.exception_handler(HTTPException)
-async def http_exception_handler(_request: Request, exc: HTTPException) -> JSONResponse:
-	payload = ErrorEnvelope(
-		error="http_error",
-		message=str(exc.detail),
-		details=[{"status_code": exc.status_code}],
-	)
-	return JSONResponse(status_code=exc.status_code, content=payload.model_dump())
+async def http_exception_handler(request: Request, exc: HTTPException) -> JSONResponse:
+    request_id = getattr(request.state, "request_id", "unknown")
+    payload = ErrorEnvelope(
+        error="http_error",
+        message=str(exc.detail),
+        details=[{"status_code": exc.status_code}, {"request_id": request_id}],
+    )
+    return JSONResponse(status_code=exc.status_code, content=payload.model_dump())
 
 
 @app.exception_handler(RequestValidationError)
-async def validation_exception_handler(_request: Request, exc: RequestValidationError) -> JSONResponse:
-	payload = ErrorEnvelope(
-		error="validation_error",
-		message="Invalid request payload",
-		details=exc.errors(),
-	)
-	return JSONResponse(status_code=422, content=payload.model_dump())
+async def validation_exception_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
+    request_id = getattr(request.state, "request_id", "unknown")
+    payload = ErrorEnvelope(
+        error="validation_error",
+        message="Invalid request payload",
+        details=[*exc.errors(), {"request_id": request_id}],
+    )
+    return JSONResponse(status_code=422, content=payload.model_dump())
 
 
 @app.exception_handler(Exception)
-async def unhandled_exception_handler(_request: Request, _exc: Exception) -> JSONResponse:
-	payload = ErrorEnvelope(
-		error="internal_error",
-		message="Unexpected server error",
-		details=[],
-	)
-	return JSONResponse(status_code=500, content=payload.model_dump())
+async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    request_id = getattr(request.state, "request_id", "unknown")
+    logger.exception("Unhandled exception request_id=%s", request_id, exc_info=exc)
+    payload = ErrorEnvelope(
+        error="internal_error",
+        message="Unexpected server error",
+        details=[{"request_id": request_id}],
+    )
+    return JSONResponse(status_code=500, content=payload.model_dump())
 
 
 app.include_router(health.router)

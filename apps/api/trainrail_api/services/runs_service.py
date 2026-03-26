@@ -3,6 +3,7 @@ import json
 from sqlmodel import Session, select
 
 from trainrail_api.models.run import Run
+from trainrail_api.models.run_event import RunEvent
 from trainrail_api.schemas.runs import RunCreateRequest, RunResponse, RunStatusResponse, new_run_id
 from trainrail_api.services.queue_service import enqueue_run
 from trainrail_api.services.run_event_service import list_run_events, record_run_event
@@ -37,11 +38,32 @@ def get_run(session: Session, run_id: str) -> RunStatusResponse | None:
     run = session.exec(select(Run).where(Run.id == run_id)).first()
     if not run:
         return None
+
+    failure_confidence = None
+    failure_source_snippet = None
+    latest_failure_event = (
+        session.exec(
+            select(RunEvent)
+            .where(RunEvent.run_id == run_id)
+            .where(RunEvent.event_type.in_(["retry_scheduled", "run_failed"]))
+            .order_by(RunEvent.created_at.desc())
+        ).first()
+    )
+    if latest_failure_event:
+        try:
+            metadata = json.loads(latest_failure_event.metadata_json)
+        except json.JSONDecodeError:
+            metadata = {}
+        failure_confidence = metadata.get("confidence")
+        failure_source_snippet = metadata.get("source_snippet")
+
     return RunStatusResponse(
         run_id=run_id,
         status=run.status,
         failure_category=run.failure_category,
         suggested_fix=run.suggested_fix,
+        failure_confidence=failure_confidence,
+        failure_source_snippet=failure_source_snippet,
     )
 
 

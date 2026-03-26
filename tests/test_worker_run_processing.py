@@ -1,3 +1,5 @@
+import json
+
 from sqlmodel import Session, delete, select
 
 from trainrail_api.db import engine, init_db
@@ -84,6 +86,11 @@ def test_process_queued_run_failure() -> None:
         assert "provisioning" in statuses
         assert "running" in statuses
         assert "failed" in statuses
+        failed_events = [event for event in events if event.event_type == "run_failed"]
+        assert failed_events
+        metadata = json.loads(failed_events[-1].metadata_json)
+        assert isinstance(metadata.get("confidence"), float)
+        assert metadata.get("source_snippet")
 
 
 def test_process_queued_run_retry_then_fail() -> None:

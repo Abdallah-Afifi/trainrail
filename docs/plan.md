@@ -61,6 +61,12 @@ Exit criteria:
 - Replace stub preflight checks with real host probes. (completed)
 - Execute customer pilot demos with `scripts/demo_e2e.sh` and capture feedback.
 
+### Recently Completed Enhancements
+
+- Failure classifier v2 with realistic signatures, confidence, and source snippets.
+- Structured logging, correlation IDs, rate limiting, and improved 5xx observability.
+- One-click deploy documentation and environment template for pilot onboarding.
+
 ## KPIs
 
 - Preflight catch rate

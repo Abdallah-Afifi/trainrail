@@ -26,6 +26,8 @@ class RunStatusResponse(BaseModel):
     status: RunStatus
     failure_category: str | None = None
     suggested_fix: str | None = None
+    failure_confidence: float | None = None
+    failure_source_snippet: str | None = None
 
 
 def new_run_id() -> str:
