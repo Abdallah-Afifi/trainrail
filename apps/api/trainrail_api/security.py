@@ -23,10 +23,6 @@ TIME_WINDOW = 60       # per 60 seconds
 request_counts = defaultdict(list)
 
 
-violation_counts = defaultdict(int)  # {ip: count}
-VIOLATION_THRESHOLD = 5  # Number of violations before banning
-
-
 def get_expected_api_key() -> str:
     return os.getenv("TRAINRAIL_API_KEY", DEFAULT_API_KEY)
 
@@ -60,9 +56,14 @@ def require_api_key(
     request: Request,
     x_api_key: str | None = Header(default=None, alias=API_KEY_HEADER),
 ) -> None:
+    """Validate API key and enforce rate limits and IP bans."""
     expected = get_expected_api_key()
     if x_api_key != expected:
         raise HTTPException(status_code=401, detail="Unauthorized")
+
+    client_ip = request.client.host if request.client else None
+    if client_ip and is_banned_ip(client_ip):
+        raise HTTPException(status_code=403, detail="Your IP address is banned")
 
     identity = f"{x_api_key}:{request.url.path}"
     _enforce_rate_limit(identity)
@@ -129,7 +130,7 @@ def _log_ban_action(
         ip: The IP address affected.
         action: Action type ('ban', 'unban', 'expire').
         reason: Reason for action ('rate_limit_violations', 'manual', etc.).
-        duration: Ban duration in seconds (if applicable).
+        duration: Ban duration in seconds (if applicable) None = permanently banned.
         actor: Who/what triggered action ('auto-ban', 'manual', 'system').
     """
     timestamp = datetime.now(timezone.utc).isoformat()
@@ -436,9 +437,15 @@ def handle_request(ip: str) -> str:
 
 
 # ============================================================================
-# Initialization (called on application startup)
+# Initialization Function (call from FastAPI startup event)
 # ============================================================================
 
-# Load persisted bans and violations on module import
-load_bans()
-load_violations()
+def initialize_security() -> None:
+    """
+    Initialize security subsystem by loading persisted bans and violations.
+    MUST be called during application startup (e.g., in FastAPI lifespan/startup event).
+    Do NOT call at module import time to avoid side effects with relative paths.
+    """
+    load_bans()
+    load_violations()
+    logger.info("Security subsystem initialized")

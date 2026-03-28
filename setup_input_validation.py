@@ -1,13 +1,13 @@
 """Setup script to populate input_validation.py"""
 
-code = r"""import re
+code = """import re
 import unicodedata
 from enum import Enum
 from dataclasses import dataclass
 
 
 class InputType(Enum):
-    """Define what kind of input you're validating."""
+    '''Define what kind of input you're validating.'''
     USERNAME        = "username"
     EMAIL           = "email"
     NAME            = "name"
@@ -31,16 +31,16 @@ class ValidationResult:
 
 
 WHITELIST_PATTERNS = {
-    InputType.USERNAME:     r'^[a-zA-Z0-9_\-]{3,32}$',
-    InputType.EMAIL:        r'^[a-zA-Z0-9._%+\-]{1,64}@[a-zA-Z0-9.\-]{1,255}\.[a-zA-Z]{2,10}$',
-    InputType.NAME:         r"^[a-zA-Z\s'\-]{2,64}$",
-    InputType.PLAIN_TEXT:   r"^[a-zA-Z0-9\s.,!?'\-@#&()]{1,500}$",
-    InputType.NUMERIC:      r'^-?\d+(\.\d+)?$',
+    InputType.USERNAME:     r'^[a-zA-Z0-9_\\-]{3,32}$',
+    InputType.EMAIL:        r'^[a-zA-Z0-9._%+\\-]{1,64}@[a-zA-Z0-9.\\-]{1,255}\\.[a-zA-Z]{2,10}$',
+    InputType.NAME:         r"^[a-zA-Z\\s'\\-]{2,64}$",
+    InputType.PLAIN_TEXT:   r"^[a-zA-Z0-9\\s.,!?'\\-@#&()]{1,500}$",
+    InputType.NUMERIC:      r'^-?\\d+(\\.\\d+)?$',
     InputType.ALPHANUMERIC: r'^[a-zA-Z0-9]{1,128}$',
-    InputType.PHONE:        r'^\+?[\d\s\-()]{7,20}$',
-    InputType.URL:          r'^https?://[a-zA-Z0-9\-._~:/?#\[\]@!$&\'()*+,;=%]{1,2048}$',
-    InputType.DATE:         r'^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$',
-    InputType.ADDRESS:      r'^[a-zA-Z0-9\s.,\-#/]{5,200}$',
+    InputType.PHONE:        r'^\\+?[\\d\\s\\-()]{7,20}$',
+    InputType.URL:          r'^https?://[a-zA-Z0-9\\-.~:/?#\\[\\]@!$&\'()*+,;=%]{1,2048}$',
+    InputType.DATE:         r'^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$',
+    InputType.ADDRESS:      r'^[a-zA-Z0-9\\s.,\\-#/]{5,200}$',
 }
 
 LENGTH_LIMITS = {
@@ -72,7 +72,7 @@ def validate_input(value: str, input_type: InputType) -> ValidationResult:
         return ValidationResult(False, error=f"Input too short (min {min_len} characters).")
     if len(value) > max_len:
         return ValidationResult(False, error=f"Input too long (max {max_len} characters).")
-    if '\x00' in value:
+    if '\\x00' in value:
         return ValidationResult(False, error="Null bytes are not allowed.")
     if any(unicodedata.category(c) in ('Cc', 'Cf', 'Cs', 'Co', 'Cn') for c in value):
         return ValidationResult(False, error="Input contains disallowed control characters.")

@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 
 from trainrail_api.db import init_db
 from trainrail_api.logging_utils import log_structured, setup_logging
+from trainrail_api.security import initialize_security
 from trainrail_api.routers import (
     datasets,
     environments,
@@ -29,6 +30,7 @@ logger = logging.getLogger("trainrail.api")
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     init_db()
+    initialize_security()
     yield
 
 

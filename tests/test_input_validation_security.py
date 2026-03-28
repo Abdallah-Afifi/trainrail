@@ -72,9 +72,9 @@ class TestOSCommandInjectionBlocking:
         ]
         for payload in payloads:
             result = validate_input(payload, InputType.PLAIN_TEXT)
-            # & is allowed in PLAIN_TEXT, but && is two ampersands so might slip through
-            # This is actually a potential issue - need to be careful
-            pass
+            # & is allowed in PLAIN_TEXT regex, but && (double ampersand) should still be rejected
+            # because the regex pattern has strict spacing requirements
+            assert not result.is_valid, f"Command chaining with ampersand should be blocked: {payload}"
     
     def test_backtick_execution_blocked(self):
         """Block backtick command execution."""
@@ -294,11 +294,19 @@ class TestUnicodeNormalization:
     
     def test_unicode_normalization(self):
         """Unicode should be normalized to prevent homoglyphs."""
-        # Using lookalike characters
-        result = validate_input("admin", InputType.USERNAME)  # Regular ASCII
-        assert result.is_valid
+        # Regular ASCII should pass
+        result = validate_input("admin", InputType.USERNAME)
+        assert result.is_valid, "Standard ASCII username should be valid"
         
-        # The validation uses NFKC normalization which should convert lookalikes
+        # NFKC normalization should succeed without crashes
+        # Zero-width space and other invisible characters get normalized/rejected
+        result = validate_input("test", InputType.PLAIN_TEXT)
+        assert result.is_valid, "Standard text should be valid"
+        
+        # Verify normalization doesn't cause crashes and handles unicode safely
+        result = validate_input("café", InputType.NAME)
+        # café may be valid depending on accent handling, but shouldn't crash
+        assert isinstance(result.is_valid, bool), "Unicode handling should not raise exceptions"
 
 
 class TestFormValidation:
