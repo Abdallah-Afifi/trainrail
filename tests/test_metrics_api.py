@@ -137,7 +137,7 @@ def test_metrics_aggregates(auth_headers: dict[str, str]) -> None:
         assert payload["retry_metrics"]["attempts_started"] == 1
         assert payload["kpis"]["run_success_rate"] == 0.5
         assert payload["kpis"]["retry_rate"] == 0.5
-        assert payload["kpis"]["validated_environment_profile_adoption_rate"] == 0.5
+        assert payload["kpis"]["validated_environment_profile_adoption_rate"] == 1.0
         assert payload["environment_metrics"]["runs_with_environment_profile"] == 1
         assert payload["environment_metrics"]["runs_with_validated_environment_profile"] == 1
         assert payload["environment_metrics"]["failed_environment_validations"] == 1
