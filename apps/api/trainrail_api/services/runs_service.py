@@ -41,6 +41,7 @@ _DEFAULT_TRAINER_BY_TEMPLATE = {
     "dpo": "dpo",
     "preference_optimization": "preference-optimization",
 }
+_PREFERENCE_OPTIMIZATION_TRAINERS = {"preference-optimization", "orpo"}
 
 _DEFAULT_CONFIGS = {
     "small": {
@@ -286,6 +287,7 @@ def dry_validate_run(
     issues: list[str] = []
     actions: list[str] = []
     risk_score = 0
+    config = payload.config or {}
 
     dataset_version = session.exec(
         select(DatasetVersion).where(DatasetVersion.id == payload.dataset_version_id)
@@ -317,33 +319,35 @@ def dry_validate_run(
         actions.append("Attach validated environment profile version")
         risk_score += 30
 
-    if payload.config.get("executor_backend") not in {None, "container", "synthetic"}:
+    if config.get("executor_backend") not in {None, "container", "synthetic"}:
         issues.append("Unsupported executor backend")
         actions.append("Use executor_backend=container or synthetic")
         risk_score += 45
 
-    if int(payload.config.get("batch_size", 0) or 0) > 16:
+    if int(config.get("batch_size", 0) or 0) > 16:
         issues.append("Batch size too high; OOM risk")
         actions.append("Reduce batch_size or enable gradient checkpointing")
         risk_score += 35
 
     if payload.template_type == "dpo":
         required = ["epochs", "beta", "reference_model"]
-        missing = [key for key in required if key not in payload.config]
+        missing = [key for key in required if key not in config]
         if missing:
             issues.append("Missing DPO config: " + ", ".join(missing))
             actions.append("Provide all required DPO config keys")
             risk_score += 30
 
     if payload.template_type == "preference_optimization":
-        if payload.trainer not in {"preference-optimization", "orpo"}:
+        if payload.trainer not in _PREFERENCE_OPTIMIZATION_TRAINERS:
             issues.append("Trainer incompatible with preference optimization template")
-            actions.append("Use trainer=preference-optimization or trainer=orpo")
+            actions.append(
+                "Use trainer=" + " or trainer=".join(sorted(_PREFERENCE_OPTIMIZATION_TRAINERS))
+            )
             risk_score += 30
-        if "preference_weight" not in payload.config:
+        if "preference_weight" not in config:
             issues.append("Missing preference optimization config: preference_weight")
             actions.append("Provide preference_weight in config")
-            risk_score += 25
+            risk_score += 40
 
     readiness = _latest_readiness_score(session, payload.dataset_version_id)
     if readiness is not None and readiness < 60:

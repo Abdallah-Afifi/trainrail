@@ -211,7 +211,7 @@ def test_quick_launch_requires_environment_profile_version_id(
         version_id = _create_dataset_version(
             client,
             auth_headers,
-            name="track-a-missing-env-profile",
+            name="track-a-env-profile-validation",
             columns=["prompt", "response"],
             row_count=12000,
         )
@@ -228,13 +228,15 @@ def test_quick_launch_requires_environment_profile_version_id(
             headers=auth_headers,
         )
         assert blocked_response.status_code == 422
+        details = blocked_response.json().get("details")
+        assert isinstance(details, list)
         assert any(
             issue.get("loc") == ["body", "environment_profile_version_id"]
-            for issue in blocked_response.json().get("details", [])
+            for issue in details
         )
 
 
-def test_preference_optimization_dry_run_requires_preference_weight(
+def test_preference_optimization_dry_run_detects_missing_preference_weight(
     auth_headers: dict[str, str],
 ) -> None:
     with TestClient(app) as client:
@@ -264,5 +266,5 @@ def test_preference_optimization_dry_run_requires_preference_weight(
         )
         assert dry_run_response.status_code == 200
         payload = dry_run_response.json()
-        assert payload["result"] == "pass"
-        assert any("preference_weight" in issue for issue in payload["issues"])
+        assert payload["result"] == "warn"
+        assert "Missing preference optimization config: preference_weight" in payload["issues"]
