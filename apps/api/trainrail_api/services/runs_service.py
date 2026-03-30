@@ -73,6 +73,10 @@ _DEFAULT_CONFIGS = {
 }
 
 
+def _resolve_default_compute_target() -> str:
+    return os.getenv("TRAINRAIL_DEFAULT_COMPUTE_TARGET", "aws-us-east-1")
+
+
 def create_run(session: Session, payload: RunCreateRequest) -> RunResponse:
     dataset_version = session.exec(
         select(DatasetVersion).where(DatasetVersion.id == payload.dataset_version_id)
@@ -331,6 +335,16 @@ def dry_validate_run(
             actions.append("Provide all required DPO config keys")
             risk_score += 30
 
+    if payload.template_type == "preference_optimization":
+        if payload.trainer not in {"preference-optimization", "orpo"}:
+            issues.append("Trainer incompatible with preference optimization template")
+            actions.append("Use trainer=preference-optimization or trainer=orpo")
+            risk_score += 30
+        if "preference_weight" not in payload.config:
+            issues.append("Missing preference optimization config: preference_weight")
+            actions.append("Provide preference_weight in config")
+            risk_score += 25
+
     readiness = _latest_readiness_score(session, payload.dataset_version_id)
     if readiness is not None and readiness < 60:
         issues.append(f"Dataset readiness score low ({readiness})")
@@ -392,7 +406,7 @@ def quick_launch_run(session: Session, payload: QuickLaunchRequest) -> QuickLaun
         RunCreateRequest(
             model_name=payload.model_name,
             dataset_version_id=payload.dataset_version_id,
-            compute_target=payload.compute_target or "aws-us-east-1",
+            compute_target=payload.compute_target or _resolve_default_compute_target(),
             trainer=recommendation.trainer,
             config=merged_config,
             environment_profile_version_id=payload.environment_profile_version_id,

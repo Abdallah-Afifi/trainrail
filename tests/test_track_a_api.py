@@ -202,3 +202,67 @@ def test_quick_launch_recipe_success_and_block(auth_headers: dict[str, str]) -> 
         )
         assert blocked_response.status_code == 400
         assert "Quick launch blocked by guardrails" in blocked_response.json()["message"]
+
+
+def test_quick_launch_requires_environment_profile_version_id(
+    auth_headers: dict[str, str],
+) -> None:
+    with TestClient(app) as client:
+        version_id = _create_dataset_version(
+            client,
+            auth_headers,
+            name="track-a-missing-env-profile",
+            columns=["prompt", "response"],
+            row_count=12000,
+        )
+
+        blocked_response = client.post(
+            "/runs/quick-launch",
+            json={
+                "model_name": "meta-llama/Llama-3-8B",
+                "dataset_version_id": version_id,
+                "goal": "chat_sft",
+                "budget_tier": "small",
+                "guardrail_mode": "block",
+            },
+            headers=auth_headers,
+        )
+        assert blocked_response.status_code == 422
+        assert any(
+            issue.get("loc") == ["body", "environment_profile_version_id"]
+            for issue in blocked_response.json().get("details", [])
+        )
+
+
+def test_preference_optimization_dry_run_requires_preference_weight(
+    auth_headers: dict[str, str],
+) -> None:
+    with TestClient(app) as client:
+        version_id = _create_dataset_version(
+            client,
+            auth_headers,
+            name="track-a-pref-opt-guardrails",
+            columns=["prompt", "chosen", "rejected"],
+            row_count=6000,
+        )
+        env_version_id = _create_validated_environment_profile(client, auth_headers)
+
+        dry_run_response = client.post(
+            "/runs/dry-run-validation",
+            json={
+                "dataset_version_id": version_id,
+                "template_type": "preference_optimization",
+                "trainer": "preference-optimization",
+                "environment_profile_version_id": env_version_id,
+                "guardrail_mode": "block",
+                "config": {
+                    "epochs": 1,
+                    "executor_backend": "container",
+                },
+            },
+            headers=auth_headers,
+        )
+        assert dry_run_response.status_code == 200
+        payload = dry_run_response.json()
+        assert payload["result"] == "pass"
+        assert any("preference_weight" in issue for issue in payload["issues"])
