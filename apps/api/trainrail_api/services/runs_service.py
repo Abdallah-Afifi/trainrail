@@ -41,6 +41,13 @@ _DEFAULT_TRAINER_BY_TEMPLATE = {
     "dpo": "dpo",
     "preference_optimization": "preference-optimization",
 }
+_TEMPLATE_BY_TRAINER = {
+    "qlora-sft": "sft",
+    "sft": "sft",
+    "dpo": "dpo",
+    "preference-optimization": "preference_optimization",
+    "orpo": "preference_optimization",
+}
 
 _DEFAULT_CONFIGS = {
     "small": {
@@ -113,12 +120,18 @@ def create_run(session: Session, payload: RunCreateRequest) -> RunResponse:
         if not template_contract_result or template_contract_result.result != "pass":
             raise ValueError("Run payload does not satisfy training template contract")
 
+    inferred_template_type = (
+        training_template.template_type
+        if training_template
+        else _TEMPLATE_BY_TRAINER.get(payload.trainer, "sft")
+    )
+
     guardrail_mode = os.getenv("TRAINRAIL_GUARDRAIL_MODE", "warn").lower()
     guardrail_result = dry_validate_run(
         session,
         RunDryValidationRequest(
             dataset_version_id=dataset_version.id,
-            template_type=training_template.template_type if training_template else "sft",
+            template_type=inferred_template_type,
             trainer=payload.trainer,
             config=payload.config,
             environment_profile_version_id=payload.environment_profile_version_id,
@@ -282,6 +295,7 @@ def dry_validate_run(
     issues: list[str] = []
     actions: list[str] = []
     risk_score = 0
+    config = payload.config or {}
 
     dataset_version = session.exec(
         select(DatasetVersion).where(DatasetVersion.id == payload.dataset_version_id)
@@ -313,23 +327,40 @@ def dry_validate_run(
         actions.append("Attach validated environment profile version")
         risk_score += 30
 
-    if payload.config.get("executor_backend") not in {None, "container", "synthetic"}:
+    if config.get("executor_backend") not in {None, "container", "synthetic"}:
         issues.append("Unsupported executor backend")
         actions.append("Use executor_backend=container or synthetic")
         risk_score += 45
 
-    if int(payload.config.get("batch_size", 0) or 0) > 16:
-        issues.append("Batch size too high; OOM risk")
-        actions.append("Reduce batch_size or enable gradient checkpointing")
-        risk_score += 35
+    batch_size_raw = config.get("batch_size", 0)
+    try:
+        batch_size = int(batch_size_raw or 0)
+        if batch_size > 16:
+            issues.append("Batch size too high; OOM risk")
+            actions.append("Reduce batch_size or enable gradient checkpointing")
+            risk_score += 35
+    except (TypeError, ValueError):
+        issues.append("Invalid batch_size value; must be an integer")
+        actions.append("Set batch_size to a valid integer value (e.g. 1-16)")
+        risk_score += 20
 
     if payload.template_type == "dpo":
         required = ["epochs", "beta", "reference_model"]
-        missing = [key for key in required if key not in payload.config]
+        missing = [key for key in required if key not in config]
         if missing:
             issues.append("Missing DPO config: " + ", ".join(missing))
             actions.append("Provide all required DPO config keys")
             risk_score += 30
+
+    if payload.template_type == "preference_optimization":
+        if payload.trainer not in {"preference-optimization", "orpo"}:
+            issues.append("Trainer incompatible with preference optimization template")
+            actions.append("Use trainer=orpo or trainer=preference-optimization")
+            risk_score += 30
+        if "preference_weight" not in config:
+            issues.append("Missing preference optimization config: preference_weight")
+            actions.append("Provide preference_weight in config")
+            risk_score += 40
 
     readiness = _latest_readiness_score(session, payload.dataset_version_id)
     if readiness is not None and readiness < 60:
@@ -428,7 +459,12 @@ def _latest_readiness_score(session: Session, dataset_version_id: str) -> int | 
         summary = json.loads(report.summary_json)
     except json.JSONDecodeError:
         return report.quality_score
-    return int(summary.get("readiness_score", report.quality_score))
+
+    readiness_raw = summary.get("readiness_score", report.quality_score) if isinstance(summary, dict) else report.quality_score
+    try:
+        return int(readiness_raw) if readiness_raw is not None else report.quality_score
+    except (TypeError, ValueError):
+        return report.quality_score
 
 
 def _enforce_dataset_readiness_policy(session: Session, dataset_version_id: str) -> None:

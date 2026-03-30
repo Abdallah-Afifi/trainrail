@@ -1,5 +1,6 @@
 import json
 
+from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
 from trainrail_api.models.training_template import TrainingTemplate
@@ -45,6 +46,14 @@ def create_training_template(
     session: Session,
     payload: TrainingTemplateCreateRequest,
 ) -> TrainingTemplateResponse:
+    existing = session.exec(
+        select(TrainingTemplate)
+        .where(TrainingTemplate.name == payload.name)
+        .where(TrainingTemplate.template_type == payload.template_type)
+    ).first()
+    if existing:
+        return _to_template_response(existing)
+
     default_contract = _DEFAULT_CONTRACTS[payload.template_type]
     required_config_keys = payload.required_config_keys or default_contract["required_config_keys"]
     allowed_trainers = payload.allowed_trainers or default_contract["allowed_trainers"]
@@ -134,21 +143,35 @@ def ensure_default_recipe_templates(session: Session) -> list[TrainingTemplateRe
     templates: list[TrainingTemplateResponse] = []
     for template_type, recipe_spec in _DEFAULT_RECIPE_TEMPLATES.items():
         existing = session.exec(
-            select(TrainingTemplate).where(TrainingTemplate.name == recipe_spec["name"])
+            select(TrainingTemplate)
+            .where(TrainingTemplate.name == recipe_spec["name"])
+            .where(TrainingTemplate.template_type == template_type)
         ).first()
         if existing:
             templates.append(_to_template_response(existing))
             continue
 
-        created = create_training_template(
-            session,
-            TrainingTemplateCreateRequest(
-                name=recipe_spec["name"],
-                template_type=template_type,  # type: ignore[arg-type]
-                description=recipe_spec["description"],
-            ),
-        )
-        templates.append(created)
+        try:
+            created = create_training_template(
+                session,
+                TrainingTemplateCreateRequest(
+                    name=recipe_spec["name"],
+                    template_type=template_type,  # type: ignore[arg-type]
+                    description=recipe_spec["description"],
+                ),
+            )
+            templates.append(created)
+        except IntegrityError:
+            # Another request may have created this template concurrently.
+            session.rollback()
+            existing_after_race = session.exec(
+                select(TrainingTemplate)
+                .where(TrainingTemplate.name == recipe_spec["name"])
+                .where(TrainingTemplate.template_type == template_type)
+            ).first()
+            if not existing_after_race:
+                raise
+            templates.append(_to_template_response(existing_after_race))
     return templates
 
 

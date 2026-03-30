@@ -202,3 +202,156 @@ def test_quick_launch_recipe_success_and_block(auth_headers: dict[str, str]) -> 
         )
         assert blocked_response.status_code == 400
         assert "Quick launch blocked by guardrails" in blocked_response.json()["message"]
+
+
+def test_quick_launch_uses_correct_template_type_when_name_collides(
+    auth_headers: dict[str, str],
+) -> None:
+    with TestClient(app) as client:
+        version_id = _create_dataset_version(
+            client,
+            auth_headers,
+            name="track-a-template-collision",
+            columns=["prompt", "response"],
+            row_count=12000,
+        )
+        env_version_id = _create_validated_environment_profile(client, auth_headers)
+
+        collision_response = client.post(
+            "/templates",
+            json={
+                "name": "sft-recipe-v1",
+                "template_type": "dpo",
+                "description": "User-created conflicting name",
+            },
+            headers=auth_headers,
+        )
+        assert collision_response.status_code == 200
+
+        launch_response = client.post(
+            "/runs/quick-launch",
+            json={
+                "model_name": "meta-llama/Llama-3-8B",
+                "dataset_version_id": version_id,
+                "goal": "chat_sft",
+                "budget_tier": "small",
+                "environment_profile_version_id": env_version_id,
+                "guardrail_mode": "block",
+            },
+            headers=auth_headers,
+        )
+        assert launch_response.status_code == 200
+        launch_payload = launch_response.json()
+        assert launch_payload["template_type"] == "sft"
+
+        template_response = client.get(
+            f"/templates/{launch_payload['training_template_id']}",
+            headers=auth_headers,
+        )
+        assert template_response.status_code == 200
+        assert template_response.json()["template_type"] == "sft"
+
+
+def test_dry_run_handles_invalid_batch_size_type(auth_headers: dict[str, str]) -> None:
+    with TestClient(app) as client:
+        version_id = _create_dataset_version(
+            client,
+            auth_headers,
+            name="track-a-invalid-batch-size",
+            columns=["prompt", "response"],
+            row_count=8000,
+        )
+        env_version_id = _create_validated_environment_profile(client, auth_headers)
+
+        dry_run_response = client.post(
+            "/runs/dry-run-validation",
+            json={
+                "dataset_version_id": version_id,
+                "template_type": "sft",
+                "trainer": "qlora-sft",
+                "environment_profile_version_id": env_version_id,
+                "guardrail_mode": "warn",
+                "config": {
+                    "epochs": 1,
+                    "executor_backend": "container",
+                    "batch_size": "large",
+                },
+            },
+            headers=auth_headers,
+        )
+        assert dry_run_response.status_code == 200
+        payload = dry_run_response.json()
+        assert any("Invalid batch_size value" in issue for issue in payload["issues"])
+
+
+def test_dataset_readiness_handles_malformed_readiness_score(auth_headers: dict[str, str]) -> None:
+    with TestClient(app) as client:
+        version_id = _create_dataset_version(
+            client,
+            auth_headers,
+            name="track-a-malformed-readiness",
+            columns=["prompt", "response"],
+            row_count=12000,
+        )
+
+        quality_response = client.post(
+            f"/datasets/versions/{version_id}/quality-report",
+            json={
+                "null_rate": 0.01,
+                "schema_mismatch_count": 0,
+                "duplicate_rate": 0.01,
+                "quality_score": 91,
+                "summary": {
+                    "readiness_score": "not-a-number",
+                    "issue_categories": ["test"],
+                    "checks": [{"name": "shape", "result": "pass"}],
+                },
+            },
+            headers=auth_headers,
+        )
+        assert quality_response.status_code == 200
+
+        readiness_response = client.get(
+            f"/datasets/versions/{version_id}/readiness",
+            headers=auth_headers,
+        )
+        assert readiness_response.status_code == 200
+        readiness_payload = readiness_response.json()
+        assert readiness_payload["readiness_score"] == 91
+
+
+def test_create_run_infers_dpo_guardrails_from_trainer(
+    auth_headers: dict[str, str],
+    monkeypatch,
+) -> None:
+    monkeypatch.setenv("TRAINRAIL_GUARDRAIL_MODE", "block")
+
+    with TestClient(app) as client:
+        version_id = _create_dataset_version(
+            client,
+            auth_headers,
+            name="track-a-infer-dpo-template",
+            columns=["prompt", "chosen", "rejected"],
+            row_count=9000,
+        )
+        env_version_id = _create_validated_environment_profile(client, auth_headers)
+
+        create_response = client.post(
+            "/runs",
+            json={
+                "model_name": "meta-llama/Llama-3-8B",
+                "dataset_version_id": version_id,
+                "compute_target": "aws-us-east-1",
+                "trainer": "dpo",
+                "config": {
+                    "epochs": 1,
+                    "executor_backend": "cluster",
+                },
+                "environment_profile_version_id": env_version_id,
+            },
+            headers=auth_headers,
+        )
+        assert create_response.status_code == 400
+        error_message = create_response.json()["message"]
+        assert "Run blocked by guardrails" in error_message
+        assert "Missing DPO config" in error_message

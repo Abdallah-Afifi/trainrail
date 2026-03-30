@@ -191,7 +191,14 @@ def get_dataset_readiness(session: Session, version_id: str) -> DatasetReadiness
     summary = latest_report.summary or {}
     issue_categories = summary.get("issue_categories", [])
     checks = summary.get("checks", [])
-    readiness_score = int(summary.get("readiness_score", latest_report.quality_score))
+    raw_readiness_score = summary.get("readiness_score") if isinstance(summary, dict) else None
+    if raw_readiness_score is None:
+        readiness_score = int(latest_report.quality_score)
+    else:
+        try:
+            readiness_score = int(raw_readiness_score)
+        except (TypeError, ValueError):
+            readiness_score = int(latest_report.quality_score)
     recommendation = _recommendation_for_score(readiness_score)
 
     return DatasetReadinessResponse(
