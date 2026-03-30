@@ -47,3 +47,12 @@ class DatasetQualityReportResponse(BaseModel):
     quality_score: int
     summary: dict
     created_at: datetime
+
+
+class DatasetReadinessResponse(BaseModel):
+    dataset_version_id: str
+    readiness_score: int = Field(..., ge=0, le=100)
+    issue_categories: list[str] = Field(default_factory=list)
+    checks: list[dict] = Field(default_factory=list)
+    recommendation: str
+    quality_report_id: str | None = None
