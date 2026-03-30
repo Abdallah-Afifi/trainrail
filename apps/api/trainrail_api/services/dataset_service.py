@@ -8,6 +8,7 @@ from trainrail_api.models.dataset_quality_report import DatasetQualityReport
 from trainrail_api.models.dataset_version import DatasetVersion
 from trainrail_api.schemas.datasets import (
     DatasetCreateRequest,
+    DatasetReadinessResponse,
     DatasetQualityReportCreateRequest,
     DatasetQualityReportResponse,
     DatasetResponse,
@@ -66,6 +67,20 @@ def create_dataset_version(
     session.add(version)
     session.commit()
     session.refresh(version)
+
+    # Auto-generate readiness report so every dataset version has baseline quality signals.
+    auto_report = _build_readiness_report(payload)
+    create_quality_report(
+        session,
+        version.id,
+        DatasetQualityReportCreateRequest(
+            null_rate=auto_report["null_rate"],
+            schema_mismatch_count=auto_report["schema_mismatch_count"],
+            duplicate_rate=auto_report["duplicate_rate"],
+            quality_score=auto_report["quality_score"],
+            summary=auto_report["summary"],
+        ),
+    )
 
     return DatasetVersionResponse(
         dataset_version_id=version.id,
@@ -166,3 +181,84 @@ def get_latest_quality_report(session: Session, version_id: str) -> DatasetQuali
         summary=json.loads(report.summary_json),
         created_at=report.created_at,
     )
+
+
+def get_dataset_readiness(session: Session, version_id: str) -> DatasetReadinessResponse | None:
+    latest_report = get_latest_quality_report(session, version_id)
+    if not latest_report:
+        return None
+
+    summary = latest_report.summary or {}
+    issue_categories = summary.get("issue_categories", [])
+    checks = summary.get("checks", [])
+    readiness_score = int(summary.get("readiness_score", latest_report.quality_score))
+    recommendation = _recommendation_for_score(readiness_score)
+
+    return DatasetReadinessResponse(
+        dataset_version_id=version_id,
+        readiness_score=readiness_score,
+        issue_categories=issue_categories,
+        checks=checks,
+        recommendation=recommendation,
+        quality_report_id=latest_report.report_id,
+    )
+
+
+def _build_readiness_report(payload: DatasetVersionCreateRequest) -> dict:
+    schema_columns = payload.schema_definition.get("columns", []) if payload.schema_definition else []
+    issue_categories: list[str] = []
+    checks: list[dict] = []
+    score = 100
+
+    if not schema_columns:
+        score -= 35
+        issue_categories.append("schema_missing_columns")
+        checks.append({"name": "schema_columns_present", "result": "fail"})
+    else:
+        checks.append({"name": "schema_columns_present", "result": "pass", "count": len(schema_columns)})
+
+    if payload.row_count < 1000:
+        score -= 20
+        issue_categories.append("low_row_count")
+        checks.append({"name": "minimum_row_count", "result": "warn", "row_count": payload.row_count})
+    else:
+        checks.append({"name": "minimum_row_count", "result": "pass", "row_count": payload.row_count})
+
+    if not payload.source_uri.startswith(("s3://", "gs://", "https://", "http://")):
+        score -= 10
+        issue_categories.append("non_standard_source_uri")
+        checks.append({"name": "source_uri_format", "result": "warn"})
+    else:
+        checks.append({"name": "source_uri_format", "result": "pass"})
+
+    if "prompt" not in schema_columns:
+        score -= 15
+        issue_categories.append("missing_prompt_column")
+    if not ({"response", "chosen", "rejected"} & set(schema_columns)):
+        score -= 15
+        issue_categories.append("missing_target_columns")
+
+    score = max(0, min(100, score))
+    duplicate_rate = 0.08 if payload.row_count < 500 else 0.02
+    null_rate = 0.05 if not schema_columns else 0.01
+    schema_mismatch_count = 0 if schema_columns else 1
+
+    return {
+        "null_rate": null_rate,
+        "schema_mismatch_count": schema_mismatch_count,
+        "duplicate_rate": duplicate_rate,
+        "quality_score": score,
+        "summary": {
+            "readiness_score": score,
+            "issue_categories": issue_categories,
+            "checks": checks,
+        },
+    }
+
+
+def _recommendation_for_score(score: int) -> str:
+    if score >= 85:
+        return "Ready for training"
+    if score >= 60:
+        return "Usable with caution; address warnings before large runs"
+    return "Not ready; fix dataset readiness issues before launch"

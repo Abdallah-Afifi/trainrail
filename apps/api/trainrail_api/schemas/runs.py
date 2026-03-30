@@ -5,6 +5,9 @@ from uuid import uuid4
 from pydantic import BaseModel, Field
 
 RunStatus = Literal["queued", "provisioning", "running", "succeeded", "failed"]
+TemplateType = Literal["sft", "dpo", "preference_optimization"]
+BudgetTier = Literal["small", "medium", "large"]
+GuardrailResult = Literal["pass", "warn", "block"]
 
 
 class RunCreateRequest(BaseModel):
@@ -36,6 +39,61 @@ class RunStatusResponse(BaseModel):
     suggested_fix: str | None = None
     failure_confidence: float | None = None
     failure_source_snippet: str | None = None
+
+
+class RunConfigRecommendationRequest(BaseModel):
+    model_name: str
+    dataset_version_id: str
+    template_type: TemplateType
+    budget_tier: BudgetTier = "medium"
+    trainer: str | None = None
+
+
+class RunConfigRecommendationResponse(BaseModel):
+    template_type: TemplateType
+    trainer: str
+    recommended_config: dict = Field(default_factory=dict)
+    rationale: list[str] = Field(default_factory=list)
+
+
+class RunDryValidationRequest(BaseModel):
+    dataset_version_id: str
+    template_type: TemplateType
+    trainer: str
+    config: dict = Field(default_factory=dict)
+    environment_profile_version_id: str | None = None
+    guardrail_mode: Literal["warn", "block"] = "warn"
+
+
+class RunDryValidationResponse(BaseModel):
+    result: GuardrailResult
+    risk_score: int = Field(ge=0, le=100)
+    issues: list[str] = Field(default_factory=list)
+    recommended_actions: list[str] = Field(default_factory=list)
+
+
+class QuickLaunchRequest(BaseModel):
+    model_name: str
+    dataset_version_id: str
+    goal: Literal["chat_sft", "alignment_dpo", "preference_optimization"]
+    budget_tier: BudgetTier = "medium"
+    environment_profile_version_id: str
+    compute_target: str | None = None
+    config_overrides: dict = Field(default_factory=dict)
+    guardrail_mode: Literal["warn", "block"] = "block"
+
+
+class QuickLaunchResponse(BaseModel):
+    run_id: str
+    status: RunStatus
+    created_at: datetime
+    training_template_id: str
+    template_type: TemplateType
+    trainer: str
+    recommended_config: dict = Field(default_factory=dict)
+    guardrail_result: GuardrailResult
+    risk_score: int = Field(ge=0, le=100)
+    issues: list[str] = Field(default_factory=list)
 
 
 def new_run_id() -> str:

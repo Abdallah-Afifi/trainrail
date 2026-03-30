@@ -11,6 +11,7 @@ from trainrail_api.schemas.templates import (
 from trainrail_api.security import require_api_key
 from trainrail_api.services.template_service import (
     create_training_template,
+    ensure_default_recipe_templates,
     get_training_template,
     list_training_templates,
     validate_run_contract,
@@ -30,6 +31,13 @@ def create_training_template_endpoint(
 @router.get("", response_model=list[TrainingTemplateResponse])
 def list_training_templates_endpoint(session: Session = Depends(get_session)) -> list[TrainingTemplateResponse]:
     return list_training_templates(session)
+
+
+@router.post("/bootstrap-default-recipes", response_model=list[TrainingTemplateResponse])
+def bootstrap_default_recipes_endpoint(
+    session: Session = Depends(get_session),
+) -> list[TrainingTemplateResponse]:
+    return ensure_default_recipe_templates(session)
 
 
 @router.get("/{template_id}", response_model=TrainingTemplateResponse)

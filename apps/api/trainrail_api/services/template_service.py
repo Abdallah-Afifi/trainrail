@@ -25,6 +25,21 @@ _DEFAULT_CONTRACTS: dict[str, dict] = {
     },
 }
 
+_DEFAULT_RECIPE_TEMPLATES: dict[str, dict] = {
+    "sft": {
+        "name": "sft-recipe-v1",
+        "description": "One-click SFT baseline recipe",
+    },
+    "dpo": {
+        "name": "dpo-recipe-v1",
+        "description": "One-click DPO alignment recipe",
+    },
+    "preference_optimization": {
+        "name": "preference-optimization-recipe-v1",
+        "description": "One-click preference optimization recipe",
+    },
+}
+
 
 def create_training_template(
     session: Session,
@@ -113,3 +128,36 @@ def _to_template_response(template: TrainingTemplate) -> TrainingTemplateRespons
         description=spec.get("description"),
         created_at=template.created_at,
     )
+
+
+def ensure_default_recipe_templates(session: Session) -> list[TrainingTemplateResponse]:
+    templates: list[TrainingTemplateResponse] = []
+    for template_type, recipe_spec in _DEFAULT_RECIPE_TEMPLATES.items():
+        existing = session.exec(
+            select(TrainingTemplate).where(TrainingTemplate.name == recipe_spec["name"])
+        ).first()
+        if existing:
+            templates.append(_to_template_response(existing))
+            continue
+
+        created = create_training_template(
+            session,
+            TrainingTemplateCreateRequest(
+                name=recipe_spec["name"],
+                template_type=template_type,  # type: ignore[arg-type]
+                description=recipe_spec["description"],
+            ),
+        )
+        templates.append(created)
+    return templates
+
+
+def get_default_recipe_template(
+    session: Session,
+    template_type: str,
+) -> TrainingTemplateResponse:
+    ensured = ensure_default_recipe_templates(session)
+    for template in ensured:
+        if template.template_type == template_type:
+            return template
+    raise ValueError(f"No default recipe template found for type: {template_type}")
