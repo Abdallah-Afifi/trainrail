@@ -6,7 +6,7 @@ from trainrail_api.services.failure_classifier import classify_failure
 from trainrail_api.models.run import Run
 from trainrail_api.models.run_template_link import RunTemplateLink
 from trainrail_api.models.training_template import TrainingTemplate
-from trainrail_api.services.artifact_service import record_artifact
+from trainrail_api.services.artifact_service import get_latest_artifact_by_kind, record_artifact
 from trainrail_api.services.queue_service import enqueue_run
 from trainrail_api.services.run_event_service import list_run_events
 from trainrail_api.services.run_event_service import record_run_event
@@ -76,6 +76,34 @@ def _process_run(session: Session, run: Run) -> bool:
 
     ok, category, fix = execute_training(run, template_type=template_type)
     if ok:
+        transition_run(run, "evaluating")
+        session.add(run)
+        session.commit()
+        record_run_event(
+            session,
+            run_id=run.id,
+            event_type="status_transition",
+            status=run.status,
+            message="Run moved to evaluating",
+        )
+
+        eval_summary = _build_eval_summary(session, run, template_type=template_type)
+        record_artifact(
+            session,
+            run_id=run.id,
+            kind="eval_summary",
+            uri=f"s3://trainrail-artifacts/{run.id}/eval-summary.json",
+            metadata=eval_summary,
+        )
+        record_run_event(
+            session,
+            run_id=run.id,
+            event_type="run_evaluated",
+            status=run.status,
+            message="Post-run evaluation completed",
+            metadata=eval_summary,
+        )
+
         transition_run(run, "succeeded")
         run.failure_category = None
         run.suggested_fix = None
@@ -106,6 +134,7 @@ def _process_run(session: Session, run: Run) -> bool:
             metadata={
                 "training_template_id": template_id,
                 "training_template_type": template_type,
+                "eval_summary_uri": f"s3://trainrail-artifacts/{run.id}/eval-summary.json",
             },
         )
     else:
@@ -143,6 +172,7 @@ def _process_run(session: Session, run: Run) -> bool:
                     "max_attempts": max_attempts,
                     "confidence": classification["confidence"],
                     "source_snippet": classification["source_snippet"],
+                    "ranked_fix_suggestions": classification.get("ranked_suggestions", []),
                     "training_template_id": template_id,
                     "training_template_type": template_type,
                 },
@@ -163,6 +193,7 @@ def _process_run(session: Session, run: Run) -> bool:
                 "max_attempts": max_attempts,
                 "confidence": classification["confidence"],
                 "source_snippet": classification["source_snippet"],
+                "ranked_fix_suggestions": classification.get("ranked_suggestions", []),
                 "training_template_id": template_id,
                 "training_template_type": template_type,
             },
@@ -205,3 +236,84 @@ def _template_type_for_run(session: Session, run_id: str) -> str | None:
         return None
     template = session.exec(select(TrainingTemplate).where(TrainingTemplate.id == template_id)).first()
     return template.template_type if template else None
+
+
+def _build_eval_summary(session: Session, run: Run, template_type: str | None) -> dict:
+    try:
+        cfg = json.loads(run.config_json)
+    except json.JSONDecodeError:
+        cfg = {}
+
+    quality = _bounded_score(cfg.get("eval_quality_score"), default=88.0)
+    safety = _bounded_score(cfg.get("eval_safety_score"), default=92.0)
+
+    baseline_run_id = cfg.get("baseline_run_id")
+    baseline_overall = _baseline_overall_score(session, baseline_run_id)
+    if baseline_overall is None:
+        regression = _bounded_score(cfg.get("eval_regression_score"), default=86.0)
+        baseline_delta = None
+        baseline_status = "not_available"
+    else:
+        base_overall = round((0.6 * quality) + (0.4 * safety), 2)
+        baseline_delta = round(base_overall - baseline_overall, 2)
+        regression = _bounded_score(80.0 + baseline_delta, default=80.0)
+        if baseline_delta < -2.0:
+            baseline_status = "regressed"
+        elif baseline_delta > 2.0:
+            baseline_status = "improved"
+        else:
+            baseline_status = "stable"
+
+    overall = round((0.4 * quality) + (0.3 * safety) + (0.3 * regression), 2)
+
+    return {
+        "schema_version": "1.0",
+        "summary": {
+            "quality": quality,
+            "safety": safety,
+            "regression": regression,
+            "overall": overall,
+        },
+        "training_template_type": template_type,
+        "evaluation_mode": "default_post_run",
+        "baseline": {
+            "baseline_run_id": baseline_run_id,
+            "baseline_overall": baseline_overall,
+            "delta_overall": baseline_delta,
+            "status": baseline_status,
+        },
+    }
+
+
+def _bounded_score(raw_value: object, default: float) -> float:
+    try:
+        parsed = float(raw_value)
+    except (TypeError, ValueError):
+        parsed = default
+    return max(0.0, min(100.0, round(parsed, 2)))
+
+
+def _baseline_overall_score(session: Session, baseline_run_id: object) -> float | None:
+    if not isinstance(baseline_run_id, str) or not baseline_run_id:
+        return None
+
+    artifact = get_latest_artifact_by_kind(session, baseline_run_id, "eval_summary")
+    if not artifact:
+        return None
+
+    try:
+        metadata = json.loads(artifact.metadata_json)
+    except json.JSONDecodeError:
+        return None
+
+    summary = metadata.get("summary") if isinstance(metadata, dict) else None
+    if not isinstance(summary, dict):
+        return None
+    return _safe_float(summary.get("overall"))
+
+
+def _safe_float(value: object) -> float | None:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None

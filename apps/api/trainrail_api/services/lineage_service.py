@@ -44,6 +44,20 @@ def get_lineage(session: Session, run_id: str) -> dict | None:
         ).first()
     artifacts = list_artifacts_for_run(session, run_id)
 
+    reproducibility = calculate_reproducibility_score(
+        dataset_version_id=link.dataset_version_id if link else None,
+        dataset_content_hash=dataset_version.content_hash if dataset_version else None,
+        environment_profile_version_id=(
+            env_link.environment_profile_version_id if env_link else None
+        ),
+        environment_profile_hash=(
+            environment_profile_version.content_hash if environment_profile_version else None
+        ),
+        training_template_id=template_link.training_template_id if template_link else None,
+        training_template_type=training_template.template_type if training_template else None,
+        artifact_count=len(artifacts),
+    )
+
     return {
         "run_id": run_id,
         "dataset_version_id": link.dataset_version_id if link else None,
@@ -69,4 +83,57 @@ def get_lineage(session: Session, run_id: str) -> dict | None:
             }
             for artifact in artifacts
         ],
+        "reproducibility_score": reproducibility["score"],
+        "missing_reproducibility_components": reproducibility["missing_components"],
     }
+
+
+def calculate_reproducibility_score(
+    *,
+    dataset_version_id: str | None,
+    dataset_content_hash: str | None,
+    environment_profile_version_id: str | None,
+    environment_profile_hash: str | None,
+    training_template_id: str | None,
+    training_template_type: str | None,
+    artifact_count: int,
+) -> dict:
+    score = 0
+    missing_components: list[str] = []
+
+    if dataset_version_id:
+        score += 15
+    else:
+        missing_components.append("dataset_version_id")
+
+    if dataset_content_hash:
+        score += 20
+    else:
+        missing_components.append("dataset_content_hash")
+
+    if environment_profile_version_id:
+        score += 15
+    else:
+        missing_components.append("environment_profile_version_id")
+
+    if environment_profile_hash:
+        score += 20
+    else:
+        missing_components.append("environment_profile_hash")
+
+    if training_template_id:
+        score += 10
+    else:
+        missing_components.append("training_template_id")
+
+    if training_template_type:
+        score += 10
+    else:
+        missing_components.append("training_template_type")
+
+    if artifact_count > 0:
+        score += 10
+    else:
+        missing_components.append("artifacts")
+
+    return {"score": score, "missing_components": missing_components}

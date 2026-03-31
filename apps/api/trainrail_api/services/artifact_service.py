@@ -30,3 +30,16 @@ def list_artifacts_for_run(session: Session, run_id: str) -> list[Artifact]:
             select(Artifact).where(Artifact.run_id == run_id).order_by(Artifact.created_at)
         )
     )
+
+
+def get_latest_artifact_by_kind(
+    session: Session,
+    run_id: str,
+    kind: str,
+) -> Artifact | None:
+    return session.exec(
+        select(Artifact)
+        .where(Artifact.run_id == run_id)
+        .where(Artifact.kind == kind)
+        .order_by(Artifact.created_at.desc())
+    ).first()

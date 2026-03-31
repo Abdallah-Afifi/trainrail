@@ -3,9 +3,11 @@ from sqlmodel import Session, delete
 from fastapi.testclient import TestClient
 
 from trainrail_api.db import engine, init_db
+from trainrail_api.models.artifact import Artifact
 from trainrail_api.models.environment_validation_record import EnvironmentValidationRecord
 from trainrail_api.main import app
 from trainrail_api.models.run import Run
+from trainrail_api.models.run_dataset_link import RunDatasetLink
 from trainrail_api.models.run_environment_link import RunEnvironmentLink
 from trainrail_api.models.run_event import RunEvent
 from trainrail_api.models.run_template_link import RunTemplateLink
@@ -14,7 +16,9 @@ from trainrail_api.models.training_template import TrainingTemplate
 
 def _reset_metrics_data() -> None:
     with Session(engine) as session:
+        session.exec(delete(Artifact))
         session.exec(delete(EnvironmentValidationRecord))
+        session.exec(delete(RunDatasetLink))
         session.exec(delete(RunEnvironmentLink))
         session.exec(delete(RunTemplateLink))
         session.exec(delete(TrainingTemplate))
@@ -79,6 +83,12 @@ def test_metrics_aggregates(auth_headers: dict[str, str]) -> None:
         )
         session.add(RunTemplateLink(run_id="run_succeeded", training_template_id="tmpl_sft"))
         session.add(RunTemplateLink(run_id="run_failed", training_template_id="tmpl_dpo"))
+        session.add(RunDatasetLink(run_id="run_succeeded", dataset_version_id="dsv_valid"))
+        session.add(RunEnvironmentLink(run_id="run_succeeded", environment_profile_version_id="epv_valid"))
+        session.add(RunDatasetLink(run_id="run_failed", dataset_version_id="dsv_invalid"))
+        session.add(Artifact(run_id="run_succeeded", kind="eval_summary", uri="s3://a/eval.json", metadata_json='{"summary": {"overall": 90}}'))
+        session.add(Artifact(run_id="run_succeeded", kind="model", uri="s3://a/model", metadata_json="{}"))
+        session.add(Artifact(run_id="run_failed", kind="failure_log", uri="s3://a/failure", metadata_json="{}"))
         session.add(
             RunEvent(
                 run_id="run_failed",
@@ -138,8 +148,14 @@ def test_metrics_aggregates(auth_headers: dict[str, str]) -> None:
         assert payload["kpis"]["run_success_rate"] == 0.5
         assert payload["kpis"]["retry_rate"] == 0.5
         assert payload["kpis"]["validated_environment_profile_adoption_rate"] == 1.0
-        assert payload["environment_metrics"]["runs_with_environment_profile"] == 1
-        assert payload["environment_metrics"]["runs_with_validated_environment_profile"] == 1
+        assert payload["kpis"]["successful_runs_with_eval_summary_rate"] == 1.0
+        assert payload["kpis"]["reproducibility_audit_pass_rate"] == 1.0
+        assert payload["kpis"]["mttd_reduction_rate"] is None
+        assert payload["track_c_alignment"]["eval_summary_coverage_target_met"] is True
+        assert payload["track_c_alignment"]["reproducibility_audit_target_met"] is True
+        assert payload["track_c_alignment"]["diagnosis_reduction_target_met"] is False
+        assert payload["environment_metrics"]["runs_with_environment_profile"] == 2
+        assert payload["environment_metrics"]["runs_with_validated_environment_profile"] == 2
         assert payload["environment_metrics"]["failed_environment_validations"] == 1
         assert payload["template_metrics"]["runs_by_template_type"]["sft"] == 1
         assert payload["template_metrics"]["runs_by_template_type"]["dpo"] == 1
