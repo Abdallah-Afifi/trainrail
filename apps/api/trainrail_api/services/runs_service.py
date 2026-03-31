@@ -513,7 +513,7 @@ def _precheck_run_compatibility(
         template_type=training_template_type,
         trainer=trainer,
         executor_backend=executor_backend,
-        environment_profile_id=environment_profile_version.id,
+        environment_profile_id=environment_profile_version.profile_id,
         run_config=run_config,
     )
     

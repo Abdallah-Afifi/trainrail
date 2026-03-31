@@ -22,6 +22,8 @@ class EnvironmentPreset(SQLModel, table=True):
     python_version: str  # e.g., "3.11"
     
     # Hardware constraints
+    min_cpu_count: int  # Minimum CPU cores required
+    recommended_cpu_count: int  # Recommended CPU cores
     min_ram_gb: int  # Minimum RAM required
     recommended_ram_gb: int  # Recommended RAM
     min_vram_gb: int | None = None  # GPU VRAM (None for CPU-only)

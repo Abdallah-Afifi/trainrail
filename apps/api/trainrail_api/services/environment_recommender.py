@@ -141,13 +141,21 @@ def recommend_environment(
             continue
         
         # Must support the recipe type
-        compatible_templates = json.loads(preset.compatible_templates_json)
+        try:
+            compatible_templates = json.loads(preset.compatible_templates_json)
+        except (json.JSONDecodeError, TypeError):
+            compatible_templates = []
+        
         if request.recipe_type not in compatible_templates:
             continue
         
         # Must support preferred executor if specified
         if request.preferred_executor:
-            compatible_executors = json.loads(preset.compatible_executors_json)
+            try:
+                compatible_executors = json.loads(preset.compatible_executors_json)
+            except (json.JSONDecodeError, TypeError):
+                compatible_executors = []
+            
             if request.preferred_executor not in compatible_executors:
                 continue
         
@@ -240,6 +248,9 @@ def analyze_profile_drift(
     Detects when validation success drops suddenly (indicating environment drift).
     """
     
+    # Import here to avoid circular dependency
+    from trainrail_api.models.environment_profile import EnvironmentProfile
+    
     # Get the profile and its versions
     profile_versions = list(
         session.exec(
@@ -251,6 +262,12 @@ def analyze_profile_drift(
     
     if not profile_versions:
         return None
+    
+    # Fetch the profile to get its human-readable name
+    profile = session.exec(
+        select(EnvironmentProfile).where(EnvironmentProfile.id == profile_id)
+    ).first()
+    profile_name = profile.name if profile else profile_id
     
     # Get all version IDs
     version_ids = [v.id for v in profile_versions]
@@ -269,11 +286,15 @@ def analyze_profile_drift(
     )
     
     if len(validation_records) < 3:  # Need minimum data to assess drift
+        # Calculate actual success rate from available records
+        pass_records = [r for r in validation_records if r.result == "pass"]
+        current_success_rate = len(pass_records) / len(validation_records) if validation_records else 0.0
+        
         return ProfileDriftAnalysisResponse(
             profile_id=profile_id,
-            profile_name=profile_versions[0].profile_id if profile_versions else profile_id,
+            profile_name=profile_name,
             total_validations_7d=len(validation_records),
-            current_success_rate=0.0,
+            current_success_rate=current_success_rate,
             drift_detected=False,
             drift_confidence=0.0,
             validation_records_7d=len(validation_records),
@@ -317,7 +338,7 @@ def analyze_profile_drift(
     
     return ProfileDriftAnalysisResponse(
         profile_id=profile_id,
-        profile_name=profile_versions[0].profile_id if profile_versions else profile_id,
+        profile_name=profile_name,
         total_validations_7d=len(validation_records),
         current_success_rate=current_success_rate,
         previous_success_rate=previous_success_rate,
@@ -343,16 +364,18 @@ def _diagnose_drift_cause(recent_records: list, earlier_records: list) -> str:
             try:
                 checks = json.loads(r.checks_json)
                 recent_checks.extend(checks)
-            except:
-                pass
+            except json.JSONDecodeError:
+                # Malformed JSON in checks - skip this record for cause analysis
+                continue
     
     for r in earlier_records:
         if r.checks_json:
             try:
                 checks = json.loads(r.checks_json)
                 earlier_checks.extend(checks)
-            except:
-                pass
+            except json.JSONDecodeError:
+                # Malformed JSON in checks - skip this record for cause analysis
+                continue
     
     # Check for common drift patterns
     recent_failures = [c for c in recent_checks if not c.get("passed", True)]
