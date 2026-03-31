@@ -488,51 +488,6 @@ def _enforce_dataset_readiness_policy(session: Session, dataset_version_id: str)
         )
 
 
-def _precheck_run_compatibility(
-    training_template_type: str,
-    trainer: str,
-    compute_target: str,
-    environment_profile_version: EnvironmentProfileVersion,
-    run_config: dict,
-) -> None:
-    """
-    Precheck run configuration before creation.
-    
-    Validates compatibility matrix and config requirements.
-    Raises ValueError if incompatibilities are found.
-    """
-    from trainrail_api.schemas.runs import RunPrecheckRequest
-    from trainrail_api.services.precheck_service import PrecheckService
-    
-    # Infer executor backend from compute_target
-    # container is default, can be overridden based on compute_target patterns
-    executor_backend = _infer_executor_from_compute_target(compute_target)
-    
-    # Build precheck request
-    precheck_request = RunPrecheckRequest(
-        template_type=training_template_type,
-        trainer=trainer,
-        executor_backend=executor_backend,
-        environment_profile_id=environment_profile_version.profile_id,
-        run_config=run_config,
-    )
-    
-    # Run precheck
-    precheck_service = PrecheckService()
-    response = precheck_service.precheck(precheck_request)
-    
-    # Raise error if incompatibilities found
-    if not response.is_compatible:
-        error_lines = [
-            "Run configuration failed compatibility precheck:",
-            *response.errors,
-        ]
-        if response.suggested_fixes:
-            error_lines.append("\nSuggested fixes:")
-            error_lines.extend(response.suggested_fixes)
-        raise ValueError("\n".join(error_lines))
-
-
 def _infer_executor_from_compute_target(compute_target: str) -> str:
     """Infer executor backend from compute target string."""
     executor_backend = "container"  # default

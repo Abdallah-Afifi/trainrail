@@ -139,6 +139,34 @@ def get_environment_validation_summary_endpoint(
     return summary
 
 
+@router.post(
+    "/recommend",
+    response_model=EnvironmentRecommendationResponse,
+)
+def recommend_environment_endpoint(
+    payload: EnvironmentRecommendationRequest,
+    session: Session = Depends(get_session),
+) -> EnvironmentRecommendationResponse:
+    """
+    Recommend environment presets based on training requirements.
+    
+    Analyzes model family, recipe type, dataset size, and training strategy 
+    to suggest optimal hardware configurations.
+    
+    Returns ranked list of preset recommendations (best first) with:
+    - Hardware tier (development, testing, production)
+    - VRAM and CPU requirements
+    - Compatibility flags
+    - Reasoning for recommendation
+    """
+    recommendation = recommend_environment(session, payload)
+    
+    if recommendation is None:
+        raise HTTPException(status_code=500, detail="Failed to generate recommendation")
+    
+    return recommendation
+
+
 @router.get(
     "/profiles/{profile_id}/drift-analysis",
     response_model=ProfileDriftAnalysisResponse,
