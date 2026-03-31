@@ -1,5 +1,6 @@
 import json
 
+from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
 from trainrail_api.models.training_template import TrainingTemplate
@@ -25,6 +26,21 @@ _DEFAULT_CONTRACTS: dict[str, dict] = {
     },
 }
 
+_DEFAULT_RECIPE_TEMPLATES: dict[str, dict] = {
+    "sft": {
+        "name": "sft-recipe-v1",
+        "description": "One-click SFT baseline recipe",
+    },
+    "dpo": {
+        "name": "dpo-recipe-v1",
+        "description": "One-click DPO alignment recipe",
+    },
+    "preference_optimization": {
+        "name": "preference-optimization-recipe-v1",
+        "description": "One-click preference optimization recipe",
+    },
+}
+
 
 def create_training_template(
     session: Session,
@@ -33,6 +49,25 @@ def create_training_template(
     default_contract = _DEFAULT_CONTRACTS[payload.template_type]
     required_config_keys = payload.required_config_keys or default_contract["required_config_keys"]
     allowed_trainers = payload.allowed_trainers or default_contract["allowed_trainers"]
+
+    existing = session.exec(
+        select(TrainingTemplate)
+        .where(TrainingTemplate.name == payload.name)
+        .where(TrainingTemplate.template_type == payload.template_type)
+    ).first()
+    if existing:
+        existing.spec_json = json.dumps(
+            {
+                "required_config_keys": required_config_keys,
+                "allowed_trainers": allowed_trainers,
+                "description": payload.description,
+            },
+            sort_keys=True,
+        )
+        session.add(existing)
+        session.commit()
+        session.refresh(existing)
+        return _to_template_response(existing)
 
     template = TrainingTemplate(
         name=payload.name,
@@ -113,3 +148,50 @@ def _to_template_response(template: TrainingTemplate) -> TrainingTemplateRespons
         description=spec.get("description"),
         created_at=template.created_at,
     )
+
+
+def ensure_default_recipe_templates(session: Session) -> list[TrainingTemplateResponse]:
+    templates: list[TrainingTemplateResponse] = []
+    for template_type, recipe_spec in _DEFAULT_RECIPE_TEMPLATES.items():
+        existing = session.exec(
+            select(TrainingTemplate)
+            .where(TrainingTemplate.name == recipe_spec["name"])
+            .where(TrainingTemplate.template_type == template_type)
+        ).first()
+        if existing:
+            templates.append(_to_template_response(existing))
+            continue
+
+        try:
+            created = create_training_template(
+                session,
+                TrainingTemplateCreateRequest(
+                    name=recipe_spec["name"],
+                    template_type=template_type,  # type: ignore[arg-type]
+                    description=recipe_spec["description"],
+                ),
+            )
+            templates.append(created)
+        except IntegrityError:
+            # Another request may have created this template concurrently.
+            session.rollback()
+            existing_after_race = session.exec(
+                select(TrainingTemplate)
+                .where(TrainingTemplate.name == recipe_spec["name"])
+                .where(TrainingTemplate.template_type == template_type)
+            ).first()
+            if not existing_after_race:
+                raise
+            templates.append(_to_template_response(existing_after_race))
+    return templates
+
+
+def get_default_recipe_template(
+    session: Session,
+    template_type: str,
+) -> TrainingTemplateResponse:
+    ensured = ensure_default_recipe_templates(session)
+    for template in ensured:
+        if template.template_type == template_type:
+            return template
+    raise ValueError(f"No default recipe template found for type: {template_type}")

@@ -4,6 +4,7 @@ from sqlmodel import Session
 from trainrail_api.db import get_session
 from trainrail_api.schemas.datasets import (
     DatasetCreateRequest,
+    DatasetReadinessResponse,
     DatasetQualityReportCreateRequest,
     DatasetQualityReportResponse,
     DatasetResponse,
@@ -15,6 +16,7 @@ from trainrail_api.services.dataset_service import (
     create_dataset,
     create_dataset_version,
     create_quality_report,
+    get_dataset_readiness,
     get_dataset_version,
     get_latest_quality_report,
     list_datasets,
@@ -89,3 +91,14 @@ def get_quality_report_endpoint(
     if not report:
         raise HTTPException(status_code=404, detail="Quality report not found")
     return report
+
+
+@router.get("/versions/{version_id}/readiness", response_model=DatasetReadinessResponse)
+def get_dataset_readiness_endpoint(
+    version_id: str,
+    session: Session = Depends(get_session),
+) -> DatasetReadinessResponse:
+    readiness = get_dataset_readiness(session, version_id)
+    if not readiness:
+        raise HTTPException(status_code=404, detail="Dataset readiness not found")
+    return readiness
