@@ -258,3 +258,112 @@ def test_run_creation_requires_validated_environment_profile(auth_headers: dict[
             unvalidated_env_response.json()["message"]
             == "Environment profile version must be validated before run creation"
         )
+
+
+def test_profile_drift_analysis(auth_headers: dict[str, str]) -> None:
+    """Test drift detection by analyzing validation success rate over time."""
+    with TestClient(app) as client:
+        # Create profile
+        create_profile = client.post(
+            "/environments/profiles",
+            json={"name": "drift-detection-test", "description": "Test drift detection"},
+            headers=auth_headers,
+        )
+        assert create_profile.status_code == 200
+        profile_id = create_profile.json()["environment_profile_id"]
+
+        # Create profile version
+        create_version = client.post(
+            f"/environments/profiles/{profile_id}/versions",
+            json={
+                "version_label": "v1.0.0",
+                "framework": "pytorch-2.2",
+                "cuda_version": "12.1",
+                "python_version": "3.11",
+                "toolchain": {"transformers": "4.40"},
+            },
+            headers=auth_headers,
+        )
+        assert create_version.status_code == 200
+        version_id = create_version.json()["environment_profile_version_id"]
+
+        # Create several validation passes (stable state)
+        for i in range(5):
+            validate = client.post(
+                f"/environments/versions/{version_id}/validate",
+                json={
+                    "runtime_cuda_version": "12.1.1",
+                    "runtime_python_version": "3.11.9",
+                    "installed_packages": {
+                        "torch": "2.2.2",
+                        "transformers": "4.40.2",
+                    },
+                },
+                headers=auth_headers,
+            )
+            assert validate.status_code == 200
+            assert validate.json()["result"] == "pass"
+
+        # Create several validation failures (drift state)
+        for i in range(3):
+            validate = client.post(
+                f"/environments/versions/{version_id}/validate",
+                json={
+                    "runtime_cuda_version": "11.8",
+                    "runtime_python_version": "3.10",
+                    "installed_packages": {
+                        "torch": "2.1.0",
+                        "transformers": "4.39.0",
+                    },
+                },
+                headers=auth_headers,
+            )
+            assert validate.status_code == 200
+            assert validate.json()["result"] == "fail"
+
+        # Test drift analysis endpoint
+        drift_response = client.get(
+            f"/environments/profiles/{profile_id}/drift-analysis",
+            headers=auth_headers,
+        )
+        assert drift_response.status_code == 200
+        drift_payload = drift_response.json()
+
+        # Verify response structure
+        assert "profile_id" in drift_payload
+        assert drift_payload["profile_id"] == profile_id
+        assert "profile_name" in drift_payload
+        assert "current_success_rate" in drift_payload
+        assert "drift_detected" in drift_payload
+        assert "drift_confidence" in drift_payload
+        assert "remediation_steps" in drift_payload
+        assert "validation_records_7d" in drift_payload
+        assert "total_validations_7d" in drift_payload
+
+        # Verify data types
+        assert isinstance(drift_payload["current_success_rate"], float)
+        assert isinstance(drift_payload["drift_detected"], bool)
+        assert isinstance(drift_payload["drift_confidence"], float)
+        assert isinstance(drift_payload["likely_cause"], str) or drift_payload["likely_cause"] is None
+        assert isinstance(drift_payload["remediation_steps"], list)
+        assert isinstance(drift_payload["validation_records_7d"], int)
+        assert isinstance(drift_payload["total_validations_7d"], int)
+
+        # Verify drift confidence is in valid range
+        assert 0.0 <= drift_payload["drift_confidence"] <= 1.0
+
+        # Verify success rates are reasonable
+        assert 0.0 <= drift_payload["current_success_rate"] <= 1.0
+
+
+def test_profile_drift_analysis_not_found(auth_headers: dict[str, str]) -> None:
+    """Test drift analysis endpoint with non-existent profile."""
+    with TestClient(app) as client:
+        drift_response = client.get(
+            "/environments/profiles/ep_missing/drift-analysis",
+            headers=auth_headers,
+        )
+        assert drift_response.status_code == 404
+        payload = drift_response.json()
+        assert payload["error"] == "http_error"
+        assert "not found" in payload["message"].lower()
