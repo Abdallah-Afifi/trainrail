@@ -46,17 +46,28 @@ def create_training_template(
     session: Session,
     payload: TrainingTemplateCreateRequest,
 ) -> TrainingTemplateResponse:
+    default_contract = _DEFAULT_CONTRACTS[payload.template_type]
+    required_config_keys = payload.required_config_keys or default_contract["required_config_keys"]
+    allowed_trainers = payload.allowed_trainers or default_contract["allowed_trainers"]
+
     existing = session.exec(
         select(TrainingTemplate)
         .where(TrainingTemplate.name == payload.name)
         .where(TrainingTemplate.template_type == payload.template_type)
     ).first()
     if existing:
+        existing.spec_json = json.dumps(
+            {
+                "required_config_keys": required_config_keys,
+                "allowed_trainers": allowed_trainers,
+                "description": payload.description,
+            },
+            sort_keys=True,
+        )
+        session.add(existing)
+        session.commit()
+        session.refresh(existing)
         return _to_template_response(existing)
-
-    default_contract = _DEFAULT_CONTRACTS[payload.template_type]
-    required_config_keys = payload.required_config_keys or default_contract["required_config_keys"]
-    allowed_trainers = payload.allowed_trainers or default_contract["allowed_trainers"]
 
     template = TrainingTemplate(
         name=payload.name,
