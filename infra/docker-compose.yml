@@ -1,0 +1,39 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: trainrail-redis
+    ports:
+      - "${TRAINRAIL_REDIS_PORT:-6379}:6379"
+
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.api
+    container_name: trainrail-api
+    environment:
+      TRAINRAIL_DATABASE_URL: ${TRAINRAIL_DATABASE_URL:-sqlite:////app/trainrail.db}
+      TRAINRAIL_REDIS_URL: ${TRAINRAIL_REDIS_URL:-redis://redis:6379/0}
+      TRAINRAIL_API_KEY: ${TRAINRAIL_API_KEY:-trainrail-local-dev-key}
+      TRAINRAIL_RATE_LIMIT_PER_MIN: ${TRAINRAIL_RATE_LIMIT_PER_MIN:-120}
+    ports:
+      - "${TRAINRAIL_API_PORT:-8000}:8000"
+    volumes:
+      - ../:/app
+    depends_on:
+      - redis
+
+  worker:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.worker
+    container_name: trainrail-worker
+    environment:
+      TRAINRAIL_DATABASE_URL: ${TRAINRAIL_DATABASE_URL:-sqlite:////app/trainrail.db}
+      TRAINRAIL_REDIS_URL: ${TRAINRAIL_REDIS_URL:-redis://redis:6379/0}
+      TRAINRAIL_WORKER_POLL_INTERVAL: ${TRAINRAIL_WORKER_POLL_INTERVAL:-2}
+      TRAINRAIL_API_KEY: ${TRAINRAIL_API_KEY:-trainrail-local-dev-key}
+    volumes:
+      - ../:/app
+    depends_on:
+      - redis
+      - api
