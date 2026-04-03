@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+
+jobs:
+  test:
+    name: Run Full Test Suite
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python - <<'PY'
+          import subprocess
+          import tomllib
+
+          with open('pyproject.toml', 'rb') as f:
+            data = tomllib.load(f)
+
+          deps = data.get('project', {}).get('dependencies', [])
+          if deps:
+            subprocess.check_call(['python', '-m', 'pip', 'install', *deps])
+          subprocess.check_call(['python', '-m', 'pip', 'install', 'pytest', 'httpx'])
+          PY
+
+      - name: Run tests
+        env:
+          PYTHONPATH: apps/api:apps/worker
+          TRAINRAIL_API_KEY: trainrail-local-dev-key
+          TRAINRAIL_DATABASE_URL: sqlite:///./trainrail_ci.db
+        run: |
+          rm -f trainrail_ci.db trainrail.db
+          pytest -q
