@@ -12,6 +12,8 @@ It provides lookup functions to validate combinations and retrieve requirements.
 from dataclasses import dataclass
 from typing import Literal
 
+from trainrail_api.services.template_contracts import TEMPLATE_REQUIRED_CONFIG_KEYS
+
 TemplateType = Literal["sft", "dpo", "preference_optimization"]
 TrainerType = Literal["qlora-sft", "lora-sft", "full-finetune", "dpo-trainer", "dpo-reference"]
 ExecutorBackend = Literal["container", "local", "distributed"]
@@ -42,17 +44,17 @@ class CompatibilityMatrix:
     # Template requirements mapping
     template_requirements = {
         "sft": TemplateRequirements(
-            required_config_keys=["learning_rate", "epochs"],
+            required_config_keys=list(TEMPLATE_REQUIRED_CONFIG_KEYS["sft"]),
             optional_config_keys=["batch_size", "warmup_steps", "weight_decay"],
             required_model_count=1,
         ),
         "dpo": TemplateRequirements(
-            required_config_keys=["learning_rate", "epochs", "reference_model", "policy_model"],
+            required_config_keys=list(TEMPLATE_REQUIRED_CONFIG_KEYS["dpo"]),
             optional_config_keys=["batch_size", "beta", "label_smoothing"],
             required_model_count=2,
         ),
         "preference_optimization": TemplateRequirements(
-            required_config_keys=["learning_rate", "epochs", "reference_model", "policy_model"],
+            required_config_keys=list(TEMPLATE_REQUIRED_CONFIG_KEYS["preference_optimization"]),
             optional_config_keys=["batch_size", "beta"],
             required_model_count=2,
         ),

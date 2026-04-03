@@ -9,14 +9,15 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 db_path = "trainrail.db"
-models_dir = Path("trainrail-repo/apps/api/trainrail_api/models")
+repo_root = Path(__file__).resolve().parent
+models_dir = repo_root / "apps" / "api" / "trainrail_api" / "models"
 
 # Map DB table names to Python model files
 table_to_model = {
     "artifact": "artifact.py",
     "dataset": "dataset.py",
     "datasetqualityreport": "dataset_quality_report.py",
-    "datasetversion": "dataset_version.py",
+    "dataset_version": "dataset_version.py",
     "environmentpreset": "environment_preset.py",
     "environmentprofile": "environment_profile.py",
     "environmentprofileversion": "environment_profile_version.py",

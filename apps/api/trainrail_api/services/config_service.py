@@ -2,6 +2,8 @@
 
 from typing import Any, Literal
 
+from trainrail_api.services.template_contracts import TEMPLATE_REQUIRED_CONFIG_KEYS
+
 
 # Default configurations per template type
 TEMPLATE_CONFIG_DEFAULTS = {
@@ -87,9 +89,8 @@ VRAM_BASED_ADJUSTMENTS = {
 }
 
 TEMPLATE_REQUIRED_KEYS = {
-    "sft": {"epochs", "batch_size", "learning_rate", "max_seq_len"},
-    "dpo": {"epochs", "batch_size", "learning_rate", "max_seq_len", "beta", "reference_model"},
-    "preference_optimization": {"epochs", "batch_size", "learning_rate", "max_seq_len", "preference_weight"},
+    template_type: set(required_keys)
+    for template_type, required_keys in TEMPLATE_REQUIRED_CONFIG_KEYS.items()
 }
 
 

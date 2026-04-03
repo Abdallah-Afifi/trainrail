@@ -241,7 +241,8 @@ SCHEMA ALIGNMENT:
 
 CONSTRAINT ENFORCEMENT:
   Before: ✗ Defined in Python, not enforced at database
-  After:  ✓ PRAGMA foreign_keys=ON enables full enforcement
+  After:  ✓ PRAGMA foreign_keys=ON enforces foreign key constraints
+          ✓ CHECK and UNIQUE constraints are enforced independently by SQLite
   Impact: Invalid writes now fail at database level
 
 JSON DOCUMENTATION:

@@ -45,7 +45,7 @@ def seed_data():
                 ]
             }
             cursor.execute("""
-                INSERT OR IGNORE INTO datasetversion
+                INSERT OR IGNORE INTO dataset_version
                 (id, dataset_id, source_uri, schema_json, row_count, content_hash, created_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
             """, (
@@ -170,7 +170,7 @@ def seed_data():
                 INSERT OR IGNORE INTO rundatasetlink
                 (run_id, dataset_version_id, created_at)
                 SELECT ?, id, ?
-                FROM datasetversion
+                FROM dataset_version
                 LIMIT 1 OFFSET ?
             """, (run_id, ts, run_idx % 3))
             
@@ -245,7 +245,7 @@ def seed_data():
         print(f"\n📊 Test Data Summary:")
         print(f"   • Datasets: {cursor.fetchone()[0]}")
         
-        cursor.execute("SELECT COUNT(*) FROM datasetversion")
+        cursor.execute("SELECT COUNT(*) FROM dataset_version")
         print(f"   • Dataset Versions: {cursor.fetchone()[0]}")
         
         cursor.execute("SELECT COUNT(*) FROM environmentprofile")

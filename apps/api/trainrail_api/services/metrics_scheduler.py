@@ -1,5 +1,6 @@
 """Metrics collection and snapshot generation service."""
 from datetime import datetime, timedelta
+import json
 from typing import Dict, Optional
 from sqlmodel import Session, select, and_
 import logging
@@ -11,6 +12,8 @@ from ..models import (
     RunStatus,
     RunDatasetLink,
     RunEnvironmentLink,
+    RunTemplateLink,
+    TrainingTemplate,
     RunEvent,
 )
 
@@ -85,7 +88,7 @@ class MetricsScheduler:
         
         # Overall metrics
         success_rate = (
-            len([r for r in runs if r.status == RunStatus.SUCCESS]) / len(runs)
+            len([r for r in runs if r.status == RunStatus.SUCCEEDED.value]) / len(runs)
             if runs
             else 0.0
         )
@@ -149,11 +152,17 @@ class MetricsScheduler:
     
     def _calculate_m3_metrics(self, runs: list) -> Dict[str, float]:
         """Calculate Milestone 3 (Training Abstraction) metrics."""
-        templated_runs = len([r for r in runs if hasattr(r, 'template_id') and r.template_id])
-        template_ids = set(
-            r.template_id for r in runs
-            if hasattr(r, 'template_id') and r.template_id
-        )
+        run_ids = [run.id for run in runs]
+        if not run_ids:
+            return {
+                "m3_total_runs": 0,
+                "m3_template_count": 0,
+            }
+
+        links = self.session.exec(
+            select(RunTemplateLink).where(RunTemplateLink.run_id.in_(run_ids))
+        ).all()
+        template_ids = {link.training_template_id for link in links if link.training_template_id}
         
         return {
             "m3_total_runs": len(runs),
@@ -183,10 +192,34 @@ class MetricsScheduler:
     def _calculate_template_breakdown(self, runs: list) -> Dict[str, int]:
         """Count runs by template type."""
         breakdown: Dict[str, int] = {}
-        
+
+        run_ids = [run.id for run in runs]
+        if not run_ids:
+            return breakdown
+
+        links = self.session.exec(
+            select(RunTemplateLink).where(RunTemplateLink.run_id.in_(run_ids))
+        ).all()
+        template_ids = {link.training_template_id for link in links if link.training_template_id}
+
+        template_type_by_id: Dict[str, str] = {}
+        if template_ids:
+            templates = self.session.exec(
+                select(TrainingTemplate).where(TrainingTemplate.id.in_(template_ids))
+            ).all()
+            template_type_by_id = {template.id: template.template_type for template in templates}
+
+        template_type_by_run_id: Dict[str, str] = {}
+        for link in links:
+            if link.run_id in template_type_by_run_id:
+                continue
+            template_type = template_type_by_id.get(link.training_template_id)
+            if template_type:
+                template_type_by_run_id[link.run_id] = template_type
+
         for run in runs:
-            if hasattr(run, 'template_type') and run.template_type:
-                template_type = run.template_type
+            template_type = template_type_by_run_id.get(run.id)
+            if template_type:
                 breakdown[template_type] = breakdown.get(template_type, 0) + 1
             else:
                 breakdown["untemplated"] = breakdown.get("untemplated", 0) + 1
@@ -198,15 +231,33 @@ class MetricsScheduler:
         breakdown: Dict[str, int] = {}
         
         for run in runs:
-            if run.status == RunStatus.FAILED:
+            if run.status == RunStatus.FAILED.value:
+                if run.failure_category:
+                    failure_class = str(run.failure_category)
+                    breakdown[failure_class] = breakdown.get(failure_class, 0) + 1
+                    continue
+
                 # Try to find failure class from run events
                 events_query = select(RunEvent).where(RunEvent.run_id == run.id)
                 events = self.session.exec(events_query).all()
                 
                 for event in events:
-                    if hasattr(event, 'failure_class') and event.failure_class:
-                        failure_class = event.failure_class
-                        breakdown[failure_class] = breakdown.get(failure_class, 0) + 1
+                    failure_class = None
+                    try:
+                        metadata = json.loads(event.metadata_json or "{}")
+                    except json.JSONDecodeError:
+                        metadata = {}
+
+                    if isinstance(metadata, dict):
+                        failure_class = (
+                            metadata.get("failure_class")
+                            or metadata.get("failure_category")
+                            or metadata.get("error_category")
+                        )
+
+                    if failure_class:
+                        failure_key = str(failure_class)
+                        breakdown[failure_key] = breakdown.get(failure_key, 0) + 1
                         break  # Use first failure event found
         
         return breakdown

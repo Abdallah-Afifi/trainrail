@@ -6,12 +6,17 @@ import logging
 
 from ..db import get_session
 from ..models import EvalJob, EvalStatus
+from ..security import require_api_key
 from ..services.eval_service import EvalService
 from pydantic import BaseModel
 
 
 logger = logging.getLogger(__name__)
-router = APIRouter(prefix="/eval-jobs", tags=["eval_jobs"])
+router = APIRouter(
+    prefix="/eval-jobs",
+    tags=["eval_jobs"],
+    dependencies=[Depends(require_api_key)],
+)
 
 
 class EvalJobCreate(BaseModel):

@@ -164,6 +164,15 @@ def create_run(session: Session, payload: RunCreateRequest) -> RunResponse:
     if not normalized_config.get("executor_backend"):
         normalized_config["executor_backend"] = _infer_executor_from_compute_target(payload.compute_target)
 
+    if (
+        normalized_config.get("executor_backend") == "container"
+        and not normalized_config.get("container_image")
+    ):
+        normalized_config["container_image"] = os.getenv(
+            "TRAINRAIL_DEFAULT_CONTAINER_IMAGE",
+            "ghcr.io/trainrail/default-trainer:latest",
+        )
+
     guardrail_mode = os.getenv("TRAINRAIL_GUARDRAIL_MODE", "warn").lower()
     guardrail_result = dry_validate_run(
         session,
@@ -514,17 +523,43 @@ def promote_run(session: Session, run_id: str) -> RunPromoteResponse:
         raise ValueError("Only succeeded runs can be promoted")
 
     eval_artifact = get_latest_artifact_by_kind(session, run_id, "eval_summary")
-    if not eval_artifact:
-        raise ValueError("Run has no eval summary; promotion blocked")
+    summary: dict | None = None
 
-    try:
-        metadata = json.loads(eval_artifact.metadata_json)
-    except json.JSONDecodeError as exc:
-        raise ValueError("Eval summary metadata is invalid") from exc
+    if eval_artifact:
+        try:
+            metadata = json.loads(eval_artifact.metadata_json)
+        except json.JSONDecodeError as exc:
+            raise ValueError("Eval summary metadata is invalid") from exc
 
-    summary = metadata.get("summary") if isinstance(metadata, dict) else None
+        parsed_summary = metadata.get("summary") if isinstance(metadata, dict) else None
+        if isinstance(parsed_summary, dict):
+            summary = parsed_summary
+
+    if summary is None:
+        try:
+            run_config = json.loads(run.config_json)
+        except json.JSONDecodeError:
+            run_config = {}
+
+        if isinstance(run_config, dict):
+            summary = {
+                "quality": run_config.get("eval_quality_score"),
+                "safety": run_config.get("eval_safety_score"),
+                "regression": run_config.get("eval_regression_score"),
+                "overall": run_config.get("eval_overall_score"),
+            }
+
+            if summary["overall"] is None:
+                sub_scores = [
+                    _safe_float(summary["quality"]),
+                    _safe_float(summary["safety"]),
+                    _safe_float(summary["regression"]),
+                ]
+                if all(score is not None for score in sub_scores):
+                    summary["overall"] = round(sum(sub_scores) / len(sub_scores), 2)
+
     if not isinstance(summary, dict):
-        raise ValueError("Eval summary artifact missing summary scores")
+        raise ValueError("Run has no eval summary; promotion blocked")
 
     thresholds = {
         "quality": _env_threshold("TRAINRAIL_PROMOTE_MIN_QUALITY", 75.0),
@@ -573,7 +608,7 @@ def promote_run(session: Session, run_id: str) -> RunPromoteResponse:
                 "scores": typed_scores.model_dump(),
                 "thresholds": typed_thresholds.model_dump(),
                 "failed_checks": failed_checks,
-                "eval_artifact_id": eval_artifact.id,
+                "eval_artifact_id": eval_artifact.id if eval_artifact else None,
             },
         )
         return RunPromoteResponse(
@@ -605,7 +640,7 @@ def promote_run(session: Session, run_id: str) -> RunPromoteResponse:
         metadata={
             "scores": typed_scores.model_dump(),
             "thresholds": typed_thresholds.model_dump(),
-            "eval_artifact_id": eval_artifact.id,
+                "eval_artifact_id": eval_artifact.id if eval_artifact else None,
         },
     )
     return RunPromoteResponse(
@@ -874,9 +909,11 @@ def _enforce_dataset_readiness_policy(session: Session, dataset_version_id: str)
 def _infer_executor_from_compute_target(compute_target: str) -> str:
     """Infer executor backend from compute target string."""
     lowered = compute_target.lower()
-    executor_backend = "synthetic"  # default keeps local dev/test behavior deterministic
+    executor_backend = "container"
     if "local" in lowered:
         executor_backend = "local"
     elif "distributed" in lowered or "cluster" in lowered:
         executor_backend = "distributed"
+    elif any(token in lowered for token in ["aws", "gcp", "azure", "prod", "production", "k8s", "eks", "gke"]):
+        executor_backend = "container"
     return executor_backend

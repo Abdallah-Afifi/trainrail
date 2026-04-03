@@ -11,14 +11,11 @@ Usage:
 import argparse
 import sys
 import os
-
-# Add parent dir to path for imports
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'apps', 'api'))
+from datetime import datetime, timedelta
 
 from sqlmodel import Session, create_engine
 from trainrail_api.services.metrics_scheduler import MetricsScheduler
 from trainrail_api.models import MetricsSnapshot, WindowType
-from datetime import datetime
 
 
 def main() -> int:
@@ -39,7 +36,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--db-url",
-        default=os.getenv("DATABASE_URL", "sqlite:///./trainrail.db"),
+        default=os.getenv("TRAINRAIL_DATABASE_URL", "sqlite:///./trainrail.db"),
         help="Database URL",
     )
     
@@ -62,7 +59,7 @@ def main() -> int:
                 print(f"Creating MEASUREMENT snapshot ({args.window_days} day window)...")
                 snapshot = scheduler.collect_weekly_snapshot() if args.window_days == 7 else \
                            scheduler.create_snapshot(
-                               datetime.utcnow() - __import__('datetime').timedelta(days=args.window_days),
+                               datetime.utcnow() - timedelta(days=args.window_days),
                                datetime.utcnow(),
                                WindowType.MEASUREMENT,
                            )
