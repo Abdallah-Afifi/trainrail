@@ -96,5 +96,19 @@ class QuickLaunchResponse(BaseModel):
     issues: list[str] = Field(default_factory=list)
 
 
+class RunPrecheckRequest(BaseModel):
+    template_type: TemplateType
+    trainer: str
+    executor_backend: str = Field(..., description="local, container, or distributed")
+    environment_profile_id: str
+    run_config: dict = Field(default_factory=dict)
+
+
+class RunPrecheckResponse(BaseModel):
+    is_compatible: bool
+    errors: list[str] = Field(default_factory=list)
+    suggested_fixes: list[str] = Field(default_factory=list)
+
+
 def new_run_id() -> str:
     return f"run_{uuid4().hex[:12]}"

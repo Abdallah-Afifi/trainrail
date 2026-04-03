@@ -87,9 +87,10 @@ def create_run(session: Session, payload: RunCreateRequest) -> RunResponse:
     if not dataset_version:
         raise ValueError("Dataset version not found")
 
+    # Environment profile version is required for run creation
     if not payload.environment_profile_version_id:
         raise ValueError("Validated environment profile version is required")
-
+    
     environment_profile_version = session.exec(
         select(EnvironmentProfileVersion).where(
             EnvironmentProfileVersion.id == payload.environment_profile_version_id
@@ -485,3 +486,13 @@ def _enforce_dataset_readiness_policy(session: Session, dataset_version_id: str)
         raise ValueError(
             f"Dataset readiness score {readiness} is below required minimum {minimum_score}"
         )
+
+
+def _infer_executor_from_compute_target(compute_target: str) -> str:
+    """Infer executor backend from compute target string."""
+    executor_backend = "container"  # default
+    if "local" in compute_target.lower():
+        executor_backend = "local"
+    elif "distributed" in compute_target.lower():
+        executor_backend = "distributed"
+    return executor_backend

@@ -82,3 +82,71 @@ class EnvironmentValidationSummaryResponse(BaseModel):
     latest_validated_at: datetime | None = None
     average_score: float | None = None
     median_score: float | None = None
+
+
+class EnvironmentPresetResponse(BaseModel):
+    id: str
+    name: str
+    hardware_tier: str
+    min_cpu_count: int
+    recommended_cpu_count: int
+    min_ram_gb: int
+    recommended_ram_gb: int
+    min_vram_gb: int | None
+    recommended_vram_gb: int | None
+    num_gpus: int
+    supports_distributed: bool
+    package_constraints: dict[str, str]
+    compatible_executors: list[str]
+    compatible_templates: list[str]
+    is_active: bool
+    created_at: datetime
+
+
+class EnvironmentRecommendationRequest(BaseModel):
+    model_family: str = Field(..., examples=["llama-2-7b"], description="Model family (e.g., llama-2-7b, mistral-7b)")
+    recipe_type: str = Field(..., examples=["dpo"], description="Recipe type: sft, dpo, preference_optimization")
+    dataset_size: int = Field(..., examples=[50000], description="Number of samples in dataset")
+    training_strategy: str = Field(..., examples=["lora"], description="lora, qlora, or full_finetune")
+    preferred_executor: str | None = Field(default=None, examples=["container"], description="local, container, or cluster")
+
+
+class RecommendedProfileInfo(BaseModel):
+    preset_id: str
+    name: str
+    hardware_tier: str
+    reason: str
+
+
+class EnvironmentRecommendationResponse(BaseModel):
+    model_family: str
+    recipe_type: str
+    training_strategy: str
+    recommended_profiles: list[RecommendedProfileInfo] = Field(
+        ..., description="Ranked list of recommended presets (best first)"
+    )
+    reasoning: str = Field(..., description="Explanation of recommendation strategy")
+    resource_warnings: list[str] = Field(default_factory=list, description="Potential resource constraint warnings")
+    resource_errors: list[str] = Field(default_factory=list, description="Critical resource incompatibilities")
+
+
+class ProfileDriftAlert(BaseModel):
+    profile_version_id: str
+    detected: bool
+    severity: str = Field(..., description="low, medium, critical")  # low, medium, critical
+    current_success_rate: float
+    previous_success_rate: float
+    change_percentage: float
+
+
+class ProfileDriftAnalysisResponse(BaseModel):
+    profile_id: str
+    profile_name: str
+    total_validations_7d: int
+    current_success_rate: float = Field(..., description="0.0-1.0")
+    previous_success_rate: float | None = Field(default=None, description="Success rate from before recent change")
+    drift_detected: bool
+    drift_confidence: float = Field(..., description="0.0-1.0", examples=[0.92])
+    likely_cause: str | None = Field(default=None, description="Root cause analysis if drift detected")
+    remediation_steps: list[str] = Field(default_factory=list, description="Suggested actions to resolve drift")
+    validation_records_7d: int = Field(..., description="Number of validations in last 7 days")
