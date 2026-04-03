@@ -22,8 +22,8 @@ class EnvironmentPreset(SQLModel, table=True):
     python_version: str  # e.g., "3.11"
     
     # Hardware constraints
-    min_cpu_count: int  # Minimum CPU cores required
-    recommended_cpu_count: int  # Recommended CPU cores
+    min_cpu_count: int = 2  # Minimum CPU cores required
+    recommended_cpu_count: int = 4  # Recommended CPU cores
     min_ram_gb: int  # Minimum RAM required
     recommended_ram_gb: int  # Recommended RAM
     min_vram_gb: int | None = None  # GPU VRAM (None for CPU-only)
@@ -33,13 +33,25 @@ class EnvironmentPreset(SQLModel, table=True):
     
     # Package constraints as JSON (major packages and constraints)
     # e.g., {"transformers": ">=4.30,<5.0", "huggingface-hub": ">=0.16"}
-    package_constraints_json: str = Field(default="{}")
+    package_constraints_json: str = Field(
+        default="{}",
+        description="JSON object mapping package names to version constraints. "
+        'Format: {"package_name": "version_spec", ...}'
+    )
     
     # Compatible executors and templates
-    # e.g., ["local", "container"] or ["container", "cluster"]
-    compatible_executors_json: str = Field(default="[]")
+    # e.g., ["local", "container"] or ["container", "distributed"]
+    compatible_executors_json: str = Field(
+        default="[]",
+        description="JSON array of compatible executor backends. "
+        'Values: ["local", "container", "distributed", "synthetic"]'
+    )
     # e.g., ["sft", "dpo"] or ["sft"]
-    compatible_templates_json: str = Field(default="[]")
+    compatible_templates_json: str = Field(
+        default="[]",
+        description="JSON array of compatible training template types. "
+        'Values: ["sft", "dpo", "preference_optimization"]'
+    )
     
     # Metadata
     is_active: bool = Field(default=True, index=True)

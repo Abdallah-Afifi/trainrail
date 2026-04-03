@@ -20,6 +20,7 @@ from trainrail_api.routers import (
     preflight,
     runs,
     templates,
+    workspaces,
 )
 from trainrail_api.schemas.errors import ErrorEnvelope
 
@@ -102,3 +103,4 @@ app.include_router(templates.router)
 app.include_router(runs.router)
 app.include_router(lineage.router)
 app.include_router(metrics.router)
+app.include_router(workspaces.router)

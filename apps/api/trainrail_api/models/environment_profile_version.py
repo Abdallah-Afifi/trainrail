@@ -11,6 +11,11 @@ class EnvironmentProfileVersion(SQLModel, table=True):
     framework: str
     cuda_version: str
     python_version: str
-    toolchain_json: str = Field(default="{}")
+    toolchain_json: str = Field(
+        default="{}",
+        description="JSON containing installed packages and versions. "
+        'Format: {"installed_packages": [{"name": str, "version": str}, ...], '
+        '"environment_variables": {"VAR": str, ...}}'
+    )
     content_hash: str = Field(index=True)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc), index=True)

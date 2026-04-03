@@ -4,11 +4,14 @@ from typing import Literal
 from uuid import uuid4
 
 from pydantic import BaseModel, Field
-
-RunStatus = Literal["queued", "provisioning", "running", "evaluating", "succeeded", "failed"]
-TemplateType = Literal["sft", "dpo", "preference_optimization"]
-BudgetTier = Literal["small", "medium", "large"]
-GuardrailResult = Literal["pass", "warn", "block"]
+from trainrail_api.schemas.common_types import (
+    BudgetTier,
+    ExecutorBackend,
+    GuardrailResult,
+    PromotionDecision,
+    RunStatus,
+    TemplateType,
+)
 
 
 class RunCreateRequest(BaseModel):
@@ -40,7 +43,7 @@ class RunStatusResponse(BaseModel):
     suggested_fix: str | None = None
     failure_confidence: float | None = None
     failure_source_snippet: str | None = None
-    promotion_decision: Literal["promoted", "blocked"] | None = None
+    promotion_decision: PromotionDecision | None = None
     promotion_reason: str | None = None
     promotion_recorded_at: datetime | None = None
 
@@ -190,15 +193,151 @@ class QuickLaunchResponse(BaseModel):
 class RunPrecheckRequest(BaseModel):
     template_type: TemplateType
     trainer: str
-    executor_backend: str = Field(..., description="local, container, or distributed")
+    executor_backend: ExecutorBackend = Field(
+        ...,
+        description="local, container, distributed, or synthetic",
+    )
     environment_profile_id: str
     run_config: dict = Field(default_factory=dict)
+    expected_memory_gb: float | None = None
+    expected_vram_gb: float | None = None
 
 
 class RunPrecheckResponse(BaseModel):
     is_compatible: bool
+    is_ready_to_launch: bool = False
+    compatibility_check: dict[str, bool] = Field(default_factory=dict)
     errors: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
     suggested_fixes: list[str] = Field(default_factory=list)
+    compatible_trainers: list[str] = Field(default_factory=list)
+    compatible_executors: list[str] = Field(default_factory=list)
+    missing_required_keys: list[str] = Field(default_factory=list)
+    extra_keys: list[str] = Field(default_factory=list)
+
+
+class RunEstimateRequest(BaseModel):
+    model_name: str
+    dataset_version_id: str
+    template_type: TemplateType
+    trainer: str
+    environment_profile_version_id: str
+    compute_target: str = Field(default="aws-us-east-1")
+    org_id: str = Field(default="default")
+
+
+class CheaperEquivalentConfig(BaseModel):
+    label: str
+    config_overrides: dict = Field(default_factory=dict)
+    estimated_minutes: float
+    estimated_cost_usd: float
+    savings_percent: float
+    tradeoff_note: str
+
+
+class RunEstimateResponse(BaseModel):
+    model_family: str
+    template_type: TemplateType
+    hardware_tier: str
+    estimated_minutes: float
+    estimated_cost_usd: float
+    confidence: float
+    cheaper_equivalents: list[CheaperEquivalentConfig] = Field(default_factory=list)
+
+
+class RunBudgetPolicyUpsertRequest(BaseModel):
+    org_id: str = Field(default="default")
+    max_cost_usd: float | None = None
+    max_duration_minutes: int | None = None
+    enforcement_mode: Literal["warn", "block"] = "warn"
+
+
+class RunBudgetPolicyResponse(BaseModel):
+    policy_id: str
+    org_id: str
+    max_cost_usd: float | None = None
+    max_duration_minutes: int | None = None
+    enforcement_mode: Literal["warn", "block"]
+    updated_at: datetime
+
+
+class RunGuardrailCheckRequest(BaseModel):
+    estimate_request: RunEstimateRequest
+
+
+class RunGuardrailCheckResponse(BaseModel):
+    result: GuardrailResult
+    reasons: list[str] = Field(default_factory=list)
+    estimate: RunEstimateResponse
+
+
+class RunStopLossRequest(BaseModel):
+    reason: str = Field(default="manual stop-loss")
+    threshold_exceeded: Literal["manual", "budget", "duration"] = "manual"
+    actor_role: str = Field(default="admin")
+
+
+class RunStopLossResponse(BaseModel):
+    run_id: str
+    stopped: bool
+    stop_reason: str
+    threshold_exceeded: str
+    actual_cost_usd: float | None = None
+    actual_duration_minutes: float | None = None
+
+
+class RunApprovalGateRequest(BaseModel):
+    required_roles: list[str] = Field(default_factory=lambda: ["approver"])
+    actor_role: str = Field(default="admin")
+    notes: str | None = None
+
+
+class RunApprovalDecisionRequest(BaseModel):
+    decision: Literal["approved", "rejected"]
+    actor_role: str
+    comment: str | None = None
+
+
+class RunApproveRequest(BaseModel):
+    actor_role: str = Field(default="approver")
+    comment: str | None = None
+
+
+class RunRejectRequest(BaseModel):
+    actor_role: str = Field(default="approver")
+    comment: str | None = None
+
+
+class RunApprovalGateResponse(BaseModel):
+    run_id: str
+    status: Literal["pending", "approved", "rejected"]
+    required_roles: list[str] = Field(default_factory=list)
+    decided_by_role: str | None = None
+    decision_comment: str | None = None
+    decided_at: datetime | None = None
+
+
+class RunAnnotationCreateRequest(BaseModel):
+    message: str
+    author_role: str = Field(default="editor")
+
+
+class RunAnnotationResponse(BaseModel):
+    annotation_id: str
+    run_id: str
+    message: str
+    author_role: str
+    created_at: datetime
+
+
+class DecisionLogEntryResponse(BaseModel):
+    entry_id: str
+    entity_type: str
+    entity_id: str
+    action: str
+    actor_role: str
+    notes: str | None = None
+    created_at: datetime
 
 
 def new_run_id() -> str:

@@ -11,5 +11,10 @@ class DatasetQualityReport(SQLModel, table=True):
     schema_mismatch_count: int
     duplicate_rate: float
     quality_score: int
-    summary_json: str = Field(default="{}")
+    summary_json: str = Field(
+        default="{}",
+        description="JSON summary of quality issues. "
+        'Format: {"issues": [{"column": str, "issue_type": str, "count": int}, ...], '
+        '"recommendations": [str, ...]}'
+    )
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc), index=True)

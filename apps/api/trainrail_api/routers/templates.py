@@ -5,15 +5,20 @@ from trainrail_api.db import get_session
 from trainrail_api.schemas.templates import (
     RunContractValidationRequest,
     RunContractValidationResponse,
+    TemplatePromotionActionRequest,
+    TemplatePromotionUpdateRequest,
     TrainingTemplateCreateRequest,
     TrainingTemplateResponse,
 )
 from trainrail_api.security import require_api_key
 from trainrail_api.services.template_service import (
     create_training_template,
+    deprecate_template,
     ensure_default_recipe_templates,
     get_training_template,
     list_training_templates,
+    promote_template,
+    update_template_promotion_state,
     validate_run_contract,
 )
 
@@ -61,3 +66,45 @@ def validate_run_contract_endpoint(
     if not result:
         raise HTTPException(status_code=404, detail="Training template not found")
     return result
+
+
+@router.post("/{template_id}/promotion-state", response_model=TrainingTemplateResponse)
+def update_template_promotion_state_endpoint(
+    template_id: str,
+    payload: TemplatePromotionUpdateRequest,
+    session: Session = Depends(get_session),
+) -> TrainingTemplateResponse:
+    template = update_template_promotion_state(session, template_id, payload.state)
+    if not template:
+        raise HTTPException(status_code=404, detail="Training template not found")
+    return template
+
+
+@router.post("/{template_id}/promote", response_model=TrainingTemplateResponse)
+def promote_template_endpoint(
+    template_id: str,
+    payload: TemplatePromotionActionRequest,
+    session: Session = Depends(get_session),
+) -> TrainingTemplateResponse:
+    try:
+        template = promote_template(session, template_id, payload.actor_role, payload.notes)
+    except ValueError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    if not template:
+        raise HTTPException(status_code=404, detail="Training template not found")
+    return template
+
+
+@router.post("/{template_id}/deprecate", response_model=TrainingTemplateResponse)
+def deprecate_template_endpoint(
+    template_id: str,
+    payload: TemplatePromotionActionRequest,
+    session: Session = Depends(get_session),
+) -> TrainingTemplateResponse:
+    try:
+        template = deprecate_template(session, template_id, payload.actor_role, payload.notes)
+    except ValueError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    if not template:
+        raise HTTPException(status_code=404, detail="Training template not found")
+    return template

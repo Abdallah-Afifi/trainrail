@@ -355,3 +355,35 @@ def test_create_run_infers_dpo_guardrails_from_trainer(
         error_message = create_response.json()["message"]
         assert "Run blocked by guardrails" in error_message
         assert "Missing DPO config" in error_message
+
+
+def test_dry_run_accepts_distributed_executor_backend(auth_headers: dict[str, str]) -> None:
+    with TestClient(app) as client:
+        version_id = _create_dataset_version(
+            client,
+            auth_headers,
+            name="track-a-distributed-executor",
+            columns=["prompt", "response"],
+            row_count=5000,
+        )
+        env_version_id = _create_validated_environment_profile(client, auth_headers)
+
+        dry_run_response = client.post(
+            "/runs/dry-run-validation",
+            json={
+                "dataset_version_id": version_id,
+                "template_type": "sft",
+                "trainer": "qlora-sft",
+                "environment_profile_version_id": env_version_id,
+                "guardrail_mode": "warn",
+                "config": {
+                    "epochs": 1,
+                    "batch_size": 2,
+                    "executor_backend": "distributed",
+                },
+            },
+            headers=auth_headers,
+        )
+        assert dry_run_response.status_code == 200
+        payload = dry_run_response.json()
+        assert all("Unsupported executor backend" not in issue for issue in payload["issues"])

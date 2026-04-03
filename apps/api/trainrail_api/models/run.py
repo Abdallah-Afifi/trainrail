@@ -1,16 +1,29 @@
 from datetime import datetime, timezone
 from uuid import uuid4
 
+from sqlalchemy import CheckConstraint
 from sqlmodel import Field, SQLModel
 
 
 class Run(SQLModel, table=True):
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('pending_approval','queued','provisioning','running','evaluating','succeeded','failed')",
+            name="ck_run_status",
+        ),
+    )
+
     id: str = Field(default_factory=lambda: f"run_{uuid4().hex[:12]}", primary_key=True)
     model_name: str
     dataset_uri: str
     compute_target: str
     trainer: str
-    config_json: str
+    config_json: str = Field(
+        description="JSON object with training configuration. "
+        "Expected structure: {"
+        '"epochs": int, "batch_size": int, "learning_rate": float, '
+        '"optimizer": string, "warmup_steps": int}'
+    )
     status: str = Field(default="queued", index=True)
     failure_category: str | None = None
     suggested_fix: str | None = None

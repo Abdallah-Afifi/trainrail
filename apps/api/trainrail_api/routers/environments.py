@@ -6,6 +6,7 @@ from sqlmodel import Session
 
 from trainrail_api.db import get_session
 from trainrail_api.schemas.environments import (
+    EnvironmentPromotionUpdateRequest,
     EnvironmentProfileCreateRequest,
     EnvironmentProfileResponse,
     EnvironmentProfileVersionCreateRequest,
@@ -28,6 +29,7 @@ from trainrail_api.services.environment_service import (
     list_environment_validation_records,
     list_environment_profile_versions,
     list_environment_profiles,
+    update_environment_profile_promotion_state,
     validate_environment_profile_version,
 )
 from trainrail_api.services.environment_recommender import (
@@ -199,3 +201,15 @@ def analyze_profile_drift_endpoint(
         )
     
     return analysis
+
+
+@router.post("/profiles/{profile_id}/promotion-state", response_model=EnvironmentProfileResponse)
+def update_profile_promotion_state_endpoint(
+    profile_id: str,
+    payload: EnvironmentPromotionUpdateRequest,
+    session: Session = Depends(get_session),
+) -> EnvironmentProfileResponse:
+    profile = update_environment_profile_promotion_state(session, profile_id, payload.state)
+    if not profile:
+        raise HTTPException(status_code=404, detail="Environment profile not found")
+    return profile

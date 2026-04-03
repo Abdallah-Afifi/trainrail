@@ -26,7 +26,12 @@ def create_environment_profile(
     session: Session,
     payload: EnvironmentProfileCreateRequest,
 ) -> EnvironmentProfileResponse:
-    profile = EnvironmentProfile(name=payload.name, description=payload.description)
+    profile = EnvironmentProfile(
+        name=payload.name,
+        description=payload.description,
+        promotion_state="draft",
+        updated_at=datetime.now(timezone.utc),
+    )
     session.add(profile)
     session.commit()
     session.refresh(profile)
@@ -34,6 +39,7 @@ def create_environment_profile(
         environment_profile_id=profile.id,
         name=profile.name,
         description=profile.description,
+        promotion_state=profile.promotion_state,
         created_at=profile.created_at,
     )
 
@@ -45,10 +51,33 @@ def list_environment_profiles(session: Session) -> list[EnvironmentProfileRespon
             environment_profile_id=item.id,
             name=item.name,
             description=item.description,
+            promotion_state=item.promotion_state,
             created_at=item.created_at,
         )
         for item in profiles
     ]
+
+
+def update_environment_profile_promotion_state(
+    session: Session,
+    profile_id: str,
+    state: str,
+) -> EnvironmentProfileResponse | None:
+    profile = session.exec(select(EnvironmentProfile).where(EnvironmentProfile.id == profile_id)).first()
+    if not profile:
+        return None
+    profile.promotion_state = state
+    profile.updated_at = datetime.now(timezone.utc)
+    session.add(profile)
+    session.commit()
+    session.refresh(profile)
+    return EnvironmentProfileResponse(
+        environment_profile_id=profile.id,
+        name=profile.name,
+        description=profile.description,
+        promotion_state=profile.promotion_state,
+        created_at=profile.created_at,
+    )
 
 
 def create_environment_profile_version(

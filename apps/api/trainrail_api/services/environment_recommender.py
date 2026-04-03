@@ -5,8 +5,10 @@ Implements profile drift detection from validation history.
 """
 
 import json
+import os
 from datetime import datetime, timedelta, timezone
 from statistics import mean, median
+from zipfile import BadZipFile, ZipFile
 
 from sqlmodel import Session, select, func
 
@@ -107,11 +109,14 @@ def recommend_environment(
     """
     
     # Calculate resource requirements
+    dataset_size = _resolve_dataset_size(request)
     required_vram = _calculate_required_vram(
         request.model_family,
         request.recipe_type,
         request.training_strategy,
     )
+    required_ram_gb = _required_ram_gb(request.recipe_type, request.training_strategy, dataset_size)
+    required_cpu_count = _required_cpu_count(dataset_size)
     min_tier = _get_min_hardware_tier(request.model_family)
     
     # Tier ranking (higher is more powerful)
@@ -177,6 +182,32 @@ def recommend_environment(
             else:
                 score += 0  # Poor fit, but include with warning
                 warnings.append(f"Insufficient VRAM: {preset.recommended_vram_gb}GB available, {required_vram:.1f}GB needed")
+
+        # Check RAM fit
+        if preset.recommended_ram_gb >= required_ram_gb:
+            score += 30
+        elif preset.min_ram_gb >= required_ram_gb:
+            score += 15
+            warnings.append(
+                f"RAM is minimum-fit: required {required_ram_gb}GB, recommended {preset.recommended_ram_gb}GB"
+            )
+        else:
+            errors.append(
+                f"Insufficient RAM: required {required_ram_gb}GB, preset minimum is {preset.min_ram_gb}GB"
+            )
+
+        # Check CPU fit
+        if preset.recommended_cpu_count >= required_cpu_count:
+            score += 20
+        elif preset.min_cpu_count >= required_cpu_count:
+            score += 10
+            warnings.append(
+                f"CPU is minimum-fit: required {required_cpu_count}, recommended {preset.recommended_cpu_count}"
+            )
+        else:
+            errors.append(
+                f"Insufficient CPU: required {required_cpu_count}, preset minimum is {preset.min_cpu_count}"
+            )
         
         # Rank by tier preference
         score += (100 - preset_rank * 20)  # Prefer lower tier if it fits
@@ -225,7 +256,8 @@ def recommend_environment(
     reasoning = (
         f"Recommendation based on {request.model_family} ({required_vram:.1f}GB VRAM required) "
         f"with {request.recipe_type} recipe using {request.training_strategy} strategy. "
-        f"Minimum hardware tier: {min_tier}"
+        f"Minimum hardware tier: {min_tier}. "
+        f"Dataset size used for sizing: {dataset_size if dataset_size is not None else 'not provided'}"
     )
     
     return EnvironmentRecommendationResponse(
@@ -237,6 +269,55 @@ def recommend_environment(
         resource_warnings=all_warnings,
         resource_errors=all_errors,
     )
+
+
+def _resolve_dataset_size(request: EnvironmentRecommendationRequest) -> int | None:
+    if request.dataset_size is not None:
+        return max(1, request.dataset_size)
+
+    if not request.dataset_file_path:
+        return None
+
+    try:
+        bytes_size = _dataset_bytes_from_path(request.dataset_file_path)
+    except OSError:
+        return None
+
+    # Coarse estimate: assume ~1KB/sample for text-oriented training corpora.
+    return max(1, int(bytes_size / 1024))
+
+
+def _dataset_bytes_from_path(path: str) -> int:
+    lowered = path.lower()
+    if lowered.endswith(".zip"):
+        try:
+            with ZipFile(path, "r") as zf:
+                return sum(item.file_size for item in zf.infolist())
+        except BadZipFile as exc:
+            raise OSError("Invalid zip file") from exc
+
+    return os.path.getsize(path)
+
+
+def _required_ram_gb(recipe_type: str, training_strategy: str, dataset_size: int | None) -> int:
+    base = 16
+    if recipe_type in {"dpo", "preference_optimization"}:
+        base += 8
+    if training_strategy == "full_finetune":
+        base += 8
+    if dataset_size is not None and dataset_size >= 100_000:
+        base += 8
+    return base
+
+
+def _required_cpu_count(dataset_size: int | None) -> int:
+    if dataset_size is None:
+        return 4
+    if dataset_size >= 200_000:
+        return 12
+    if dataset_size >= 50_000:
+        return 8
+    return 4
 
 
 def analyze_profile_drift(

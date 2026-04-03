@@ -6,7 +6,7 @@ from trainrail_worker.executors.container_executor import execute_training as ex
 from trainrail_worker.executors.synthetic_executor import execute_training as execute_synthetic_training
 
 
-_ALLOWED_BACKENDS = {"synthetic", "container"}
+_ALLOWED_BACKENDS = {"synthetic", "container", "local", "distributed"}
 
 
 def execute_training(run: Run, template_type: str | None = None) -> tuple[bool, str | None, str | None]:
@@ -23,7 +23,7 @@ def execute_training(run: Run, template_type: str | None = None) -> tuple[bool, 
             f"Use one of supported backends: {', '.join(sorted(_ALLOWED_BACKENDS))}",
         )
 
-    if backend == "container":
+    if backend in {"container", "distributed"}:
         return execute_container_training(run, cfg, template_type=template_type)
 
     return execute_synthetic_training(run, cfg, template_type=template_type)

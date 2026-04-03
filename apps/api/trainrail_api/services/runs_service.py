@@ -31,6 +31,7 @@ from trainrail_api.schemas.runs import (
     RunDiagnosisResponse,
     RunDryValidationRequest,
     RunDryValidationResponse,
+    RunEstimateRequest,
     RunPromoteResponse,
     RunResponse,
     RunStatusResponse,
@@ -41,6 +42,8 @@ from trainrail_api.services.artifact_service import get_latest_artifact_by_kind
 from trainrail_api.services.environment_service import has_passing_validation_for_version
 from trainrail_api.services.queue_service import enqueue_run
 from trainrail_api.services.run_event_service import list_run_events, record_run_event
+from trainrail_api.services.business_usability_service import check_budget_guardrails
+from trainrail_api.services.template_contracts import TEMPLATE_REQUIRED_CONFIG_KEYS
 from trainrail_api.services.template_service import get_default_recipe_template, validate_run_contract
 
 _GOAL_TO_TEMPLATE_TYPE = {
@@ -92,6 +95,8 @@ _DEFAULT_CONFIGS = {
     },
 }
 
+_SUPPORTED_EXECUTOR_BACKENDS = {"container", "synthetic", "local", "distributed"}
+
 
 def create_run(session: Session, payload: RunCreateRequest) -> RunResponse:
     dataset_version = session.exec(
@@ -140,6 +145,25 @@ def create_run(session: Session, payload: RunCreateRequest) -> RunResponse:
         else _TEMPLATE_BY_TRAINER.get(payload.trainer, "sft")
     )
 
+    budget_guardrail = check_budget_guardrails(
+        session,
+        RunEstimateRequest(
+            model_name=payload.model_name,
+            dataset_version_id=payload.dataset_version_id,
+            template_type=inferred_template_type,
+            trainer=payload.trainer,
+            environment_profile_version_id=payload.environment_profile_version_id,
+            compute_target=payload.compute_target,
+            org_id="default",
+        ),
+    )
+    if budget_guardrail.result == "block":
+        raise ValueError("Run blocked by budget guardrails: " + "; ".join(budget_guardrail.reasons))
+
+    normalized_config = dict(payload.config)
+    if not normalized_config.get("executor_backend"):
+        normalized_config["executor_backend"] = _infer_executor_from_compute_target(payload.compute_target)
+
     guardrail_mode = os.getenv("TRAINRAIL_GUARDRAIL_MODE", "warn").lower()
     guardrail_result = dry_validate_run(
         session,
@@ -147,7 +171,7 @@ def create_run(session: Session, payload: RunCreateRequest) -> RunResponse:
             dataset_version_id=dataset_version.id,
             template_type=inferred_template_type,
             trainer=payload.trainer,
-            config=payload.config,
+            config=normalized_config,
             environment_profile_version_id=payload.environment_profile_version_id,
             guardrail_mode="block" if guardrail_mode == "block" else "warn",
         ),
@@ -163,7 +187,7 @@ def create_run(session: Session, payload: RunCreateRequest) -> RunResponse:
         dataset_uri=dataset_version.source_uri,
         compute_target=payload.compute_target,
         trainer=payload.trainer,
-        config_json=json.dumps(payload.config, sort_keys=True),
+        config_json=json.dumps(normalized_config, sort_keys=True),
         status="queued",
     )
     session.add(run)
@@ -684,9 +708,10 @@ def dry_validate_run(
         actions.append("Attach validated environment profile version")
         risk_score += 30
 
-    if config.get("executor_backend") not in {None, "container", "synthetic"}:
+    backend = config.get("executor_backend")
+    if backend not in {None, *_SUPPORTED_EXECUTOR_BACKENDS}:
         issues.append("Unsupported executor backend")
-        actions.append("Use executor_backend=container or synthetic")
+        actions.append("Use executor_backend=container, synthetic, local, or distributed")
         risk_score += 45
 
     batch_size_raw = config.get("batch_size", 0)
@@ -701,23 +726,25 @@ def dry_validate_run(
         actions.append("Set batch_size to a valid integer value (e.g. 1-16)")
         risk_score += 20
 
-    if payload.template_type == "dpo":
-        required = ["epochs", "beta", "reference_model"]
-        missing = [key for key in required if key not in config]
-        if missing:
+    required_for_template = TEMPLATE_REQUIRED_CONFIG_KEYS.get(payload.template_type, [])
+    missing = [key for key in required_for_template if key not in config]
+    if missing:
+        if payload.template_type == "dpo":
             issues.append("Missing DPO config: " + ", ".join(missing))
-            actions.append("Provide all required DPO config keys")
-            risk_score += 30
+        elif payload.template_type == "preference_optimization":
+            issues.append("Missing preference optimization config: " + ", ".join(missing))
+        else:
+            issues.append(f"Missing {payload.template_type} config: " + ", ".join(missing))
+        actions.append("Provide all required template config keys")
+        risk_score += 30
 
     if payload.template_type == "preference_optimization":
         if payload.trainer not in {"preference-optimization", "orpo"}:
             issues.append("Trainer incompatible with preference optimization template")
             actions.append("Use trainer=orpo or trainer=preference-optimization")
             risk_score += 30
-        if "preference_weight" not in config:
-            issues.append("Missing preference optimization config: preference_weight")
-            actions.append("Provide preference_weight in config")
-            risk_score += 40
+        if "preference_weight" in missing:
+            risk_score += 10
 
     readiness = _latest_readiness_score(session, payload.dataset_version_id)
     if readiness is not None and readiness < 60:
@@ -846,9 +873,10 @@ def _enforce_dataset_readiness_policy(session: Session, dataset_version_id: str)
 
 def _infer_executor_from_compute_target(compute_target: str) -> str:
     """Infer executor backend from compute target string."""
-    executor_backend = "container"  # default
-    if "local" in compute_target.lower():
+    lowered = compute_target.lower()
+    executor_backend = "synthetic"  # default keeps local dev/test behavior deterministic
+    if "local" in lowered:
         executor_backend = "local"
-    elif "distributed" in compute_target.lower():
+    elif "distributed" in lowered or "cluster" in lowered:
         executor_backend = "distributed"
     return executor_backend

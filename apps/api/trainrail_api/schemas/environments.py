@@ -1,6 +1,8 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field
+from trainrail_api.schemas.common_types import ExecutorBackend, PromotionState, TemplateType
 
 
 class EnvironmentProfileCreateRequest(BaseModel):
@@ -12,7 +14,14 @@ class EnvironmentProfileResponse(BaseModel):
     environment_profile_id: str
     name: str
     description: str
+    promotion_state: PromotionState = "draft"
     created_at: datetime
+
+
+class EnvironmentPromotionUpdateRequest(BaseModel):
+    state: PromotionState = Field(..., examples=["approved"])
+    actor_role: str = Field(default="admin", examples=["admin"])
+    notes: str | None = None
 
 
 class EnvironmentProfileVersionCreateRequest(BaseModel):
@@ -105,10 +114,19 @@ class EnvironmentPresetResponse(BaseModel):
 
 class EnvironmentRecommendationRequest(BaseModel):
     model_family: str = Field(..., examples=["llama-2-7b"], description="Model family (e.g., llama-2-7b, mistral-7b)")
-    recipe_type: str = Field(..., examples=["dpo"], description="Recipe type: sft, dpo, preference_optimization")
-    dataset_size: int = Field(..., examples=[50000], description="Number of samples in dataset")
+    recipe_type: TemplateType = Field(..., examples=["dpo"], description="Recipe type: sft, dpo, preference_optimization")
+    dataset_size: int | None = Field(default=None, examples=[50000], description="Number of samples in dataset (optional)")
+    dataset_file_path: str | None = Field(
+        default=None,
+        examples=["data/train.jsonl", "data/train.zip"],
+        description="Optional local dataset file path used to infer dataset_size when omitted",
+    )
     training_strategy: str = Field(..., examples=["lora"], description="lora, qlora, or full_finetune")
-    preferred_executor: str | None = Field(default=None, examples=["container"], description="local, container, or cluster")
+    preferred_executor: ExecutorBackend | None = Field(
+        default=None,
+        examples=["container"],
+        description="local, container, distributed, or synthetic",
+    )
 
 
 class RecommendedProfileInfo(BaseModel):

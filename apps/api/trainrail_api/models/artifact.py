@@ -9,5 +9,10 @@ class Artifact(SQLModel, table=True):
     run_id: str = Field(index=True)
     kind: str = Field(index=True)
     uri: str
-    metadata_json: str = Field(default="{}")
+    metadata_json: str = Field(
+        default="{}",
+        description="JSON metadata specific to artifact type. "
+        "For model: {\"model_id\": str, \"checkpoint\": int, \"loss\": float}. "
+        "For metrics: {\"name\": str, \"value\": float, \"step\": int}"
+    )
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc), index=True)
