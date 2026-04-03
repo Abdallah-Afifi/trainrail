@@ -1,6 +1,7 @@
 """Evaluation job models for post-run evaluation with gating."""
 from datetime import datetime
 from sqlmodel import SQLModel, Field, Column, DateTime, ForeignKey
+from sqlalchemy import JSON
 from typing import Optional
 from enum import Enum
 
@@ -48,6 +49,7 @@ class EvalJob(SQLModel, table=True):
     )
     eval_config_json: dict = Field(
         default_factory=dict,
+        sa_column=Column(JSON),
         description="Evaluation configuration parameters"
     )
     
@@ -62,10 +64,12 @@ class EvalJob(SQLModel, table=True):
     # ==================
     eval_results: dict = Field(
         default_factory=dict,
+        sa_column=Column(JSON),
         description="Evaluation results, e.g. {'accuracy': 0.92, 'f1': 0.88}"
     )
     eval_metrics_json: dict = Field(
         default_factory=dict,
+        sa_column=Column(JSON),
         description="Full evaluation metrics output"
     )
     
@@ -74,6 +78,7 @@ class EvalJob(SQLModel, table=True):
     # ==================
     threshold_config_json: dict = Field(
         default_factory=dict,
+        sa_column=Column(JSON),
         description="Gating thresholds, e.g. {'min_accuracy': 0.90}"
     )
     thresholds_met: bool = Field(

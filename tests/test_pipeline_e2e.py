@@ -641,6 +641,5 @@ class TestPipelineIntegration:
 
             # All components should be working
             all_working = all(components_working.values())
-            assert all_working, f"Failed components: {
-                [k for k, v in components_working.items() if not v]
-            }"
+            failed = [k for k, v in components_working.items() if not v]
+            assert all_working, f"Failed components: {failed}"

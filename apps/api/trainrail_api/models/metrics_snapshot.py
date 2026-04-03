@@ -1,5 +1,6 @@
 from datetime import datetime
 from sqlmodel import SQLModel, Field, Column, DateTime
+from sqlalchemy import JSON
 from typing import Optional
 from enum import Enum
 
@@ -82,10 +83,12 @@ class MetricsSnapshot(SQLModel, table=True):
     overall_success_rate: float = Field(default=0.0)
     template_breakdown: dict = Field(
         default_factory=dict,
+        sa_column=Column(JSON),
         description="Run count by template type, e.g. {'sft': 2, 'dpo': 3}"
     )
     failure_class_breakdown: dict = Field(
         default_factory=dict,
+        sa_column=Column(JSON),
         description="Failure count by class"
     )
     top_failure_class: Optional[str] = Field(
