@@ -2,9 +2,9 @@ from trainrail_api.schemas.common_types import TemplateType
 
 
 TEMPLATE_REQUIRED_CONFIG_KEYS: dict[TemplateType, list[str]] = {
-    "sft": ["epochs"],
-    "dpo": ["epochs", "beta", "reference_model"],
-    "preference_optimization": ["epochs", "preference_weight"],
+    "sft": ["learning_rate", "epochs"],
+    "dpo": ["learning_rate", "epochs", "reference_model", "policy_model"],
+    "preference_optimization": ["learning_rate", "epochs", "reference_model", "policy_model"],
 }
 
 
