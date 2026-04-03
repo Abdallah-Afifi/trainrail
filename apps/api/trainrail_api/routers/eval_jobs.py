@@ -16,10 +16,10 @@ router = APIRouter(prefix="/eval-jobs", tags=["eval_jobs"])
 
 class EvalJobCreate(BaseModel):
     """Create eval job request."""
-    run_id: int
+    run_id: str
     eval_template_type: str = "default"
     eval_config: Optional[dict] = None
-    eval_dataset_version_id: Optional[int] = None
+    eval_dataset_version_id: Optional[str] = None
     threshold_config: Optional[dict] = None
 
 
@@ -33,7 +33,7 @@ class EvalJobUpdate(BaseModel):
 class EvalJobResponse(BaseModel):
     """Evaluation job response."""
     id: int
-    run_id: int
+    run_id: str
     status: EvalStatus
     eval_template_type: str
     thresholds_met: bool
@@ -94,7 +94,7 @@ async def get_eval_job(
 
 @router.get("/run/{run_id}", response_model=Optional[EvalJobResponse])
 async def get_eval_job_for_run(
-    run_id: int,
+    run_id: str,
     session: Session = Depends(get_session),
 ):
     """Get eval job for a specific run.
@@ -151,7 +151,7 @@ async def check_eval_thresholds(
 @router.get("", response_model=List[EvalJobResponse])
 async def list_eval_jobs(
     status: Optional[EvalStatus] = None,
-    run_id: Optional[int] = None,
+    run_id: Optional[str] = None,
     session: Session = Depends(get_session),
     limit: int = Query(100, ge=1, le=500),
     offset: int = Query(0, ge=0),

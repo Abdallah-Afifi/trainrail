@@ -18,14 +18,14 @@ class EvalStatus(str, Enum):
 class EvalJob(SQLModel, table=True):
     """Post-run evaluation job for model quality assessment."""
     
-    __tablename__ = "eval_jobs"
+    __tablename__ = "eval_job"
     
     id: Optional[int] = Field(default=None, primary_key=True)
     
     # ==================
     # Relationship to run
     # ==================
-    run_id: int = Field(
+    run_id: str = Field(
         foreign_key="run.id",
         index=True,
         description="Associated training run"
@@ -53,7 +53,7 @@ class EvalJob(SQLModel, table=True):
         description="Evaluation configuration parameters"
     )
     
-    eval_dataset_version_id: Optional[int] = Field(
+    eval_dataset_version_id: Optional[str] = Field(
         default=None,
         foreign_key="dataset_version.id",
         description="Optional evaluation dataset version"

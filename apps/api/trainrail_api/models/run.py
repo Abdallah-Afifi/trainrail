@@ -41,7 +41,7 @@ class Run(SQLModel, table=True):
     suggested_fix: str | None = None
     
     # Evaluation and promotion gating (Gap 2& 3)
-    eval_job_id: str | None = Field(default=None, foreign_key="eval_job.id", description="Linked evaluation job")
+    eval_job_id: int | None = Field(default=None, foreign_key="eval_job.id", description="Linked evaluation job")
     promotion_blocked: bool = Field(default=False, index=True, description="Whether run is blocked from promotion")
     promotion_blocked_reason: str | None = Field(default=None, description="Reason for promotion block")
     

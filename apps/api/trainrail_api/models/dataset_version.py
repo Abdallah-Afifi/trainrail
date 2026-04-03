@@ -6,6 +6,8 @@ from sqlmodel import Field, SQLModel
 
 
 class DatasetVersion(SQLModel, table=True):
+    __tablename__ = "dataset_version"
+
     id: str = Field(default_factory=lambda: f"dsv_{uuid4().hex[:12]}", primary_key=True)
     dataset_id: str = Field(index=True)
     source_uri: str

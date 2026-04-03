@@ -18,10 +18,10 @@ class EvalService:
     
     def create_eval_job(
         self,
-        run_id: int,
+        run_id: str,
         eval_template_type: str = "default",
         eval_config: Optional[Dict] = None,
-        eval_dataset_version_id: Optional[int] = None,
+        eval_dataset_version_id: Optional[str] = None,
         threshold_config: Optional[Dict] = None,
     ) -> EvalJob:
         """Create evaluation job for successful run.
@@ -196,7 +196,7 @@ class EvalService:
         """Get eval job by ID."""
         return self.session.get(EvalJob, eval_job_id)
     
-    def get_eval_job_for_run(self, run_id: int) -> Optional[EvalJob]:
+    def get_eval_job_for_run(self, run_id: str) -> Optional[EvalJob]:
         """Get eval job for a specific run."""
         query = select(EvalJob).where(EvalJob.run_id == run_id)
         return self.session.exec(query).first()
