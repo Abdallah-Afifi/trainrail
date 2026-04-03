@@ -310,3 +310,24 @@ def list_run_decision_log_endpoint(
     session: Session = Depends(get_session),
 ) -> list[DecisionLogEntryResponse]:
     return list_decision_logs(session, entity_type="run", entity_id=run_id)
+
+
+@router.get("/{run_id}/promotion-readiness")
+def check_promotion_readiness_endpoint(
+    run_id: str,
+    session: Session = Depends(get_session),
+) -> dict:
+    """Check if run can be promoted based on evaluation and approval gates.
+    
+    GET /runs/{run_id}/promotion-readiness
+    
+    Returns dict with:
+    - ready_for_promotion: bool
+    - checks: dict of individual gate results
+    - blockers: list of reasons if not ready
+    """
+    from trainrail_api.services.business_usability_service import (
+        check_run_promotion_readiness,
+    )
+    
+    return check_run_promotion_readiness(session, run_id)

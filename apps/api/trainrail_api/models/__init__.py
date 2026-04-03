@@ -7,6 +7,8 @@ from trainrail_api.models.environment_profile import EnvironmentProfile
 from trainrail_api.models.environment_profile_version import EnvironmentProfileVersion
 from trainrail_api.models.environment_validation_record import EnvironmentValidationRecord
 from trainrail_api.models.decision_log_entry import DecisionLogEntry
+from trainrail_api.models.eval_job import EvalJob, EvalResult, EvalStatus
+from trainrail_api.models.metrics_snapshot import MetricsSnapshot, WindowType
 from trainrail_api.models.run import Run
 from trainrail_api.models.run_annotation import RunAnnotation
 from trainrail_api.models.run_approval_gate import RunApprovalGate
@@ -41,6 +43,11 @@ __all__ = [
     "RunAnnotation",
     "DecisionLogEntry",
     "RunEnvironmentLink",
+    "EvalJob",
+    "EvalResult",
+    "EvalStatus",
+    "MetricsSnapshot",
+    "WindowType",
     "TrainingTemplate",
     "TeamWorkspace",
     "RunTemplateLink",

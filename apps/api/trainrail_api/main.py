@@ -14,6 +14,7 @@ from trainrail_api.security import initialize_security
 from trainrail_api.routers import (
     datasets,
     environments,
+    eval_jobs,
     health,
     lineage,
     metrics,
@@ -101,6 +102,7 @@ app.include_router(datasets.router)
 app.include_router(environments.router)
 app.include_router(templates.router)
 app.include_router(runs.router)
+app.include_router(eval_jobs.router)
 app.include_router(lineage.router)
 app.include_router(metrics.router)
 app.include_router(workspaces.router)

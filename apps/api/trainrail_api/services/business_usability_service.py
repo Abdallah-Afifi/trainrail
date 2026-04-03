@@ -602,3 +602,72 @@ def _cheaper_equivalents(
     )
 
     return results[:3]
+
+
+def check_run_promotion_readiness(session: Session, run_id: str) -> dict:
+    """Check if run can be promoted based on evaluation and approval gates.
+    
+    Args:
+        session: Database session
+        run_id: Run ID to check
+        
+    Returns:
+        Dict with promotion readiness status and blockers
+    """
+    run = session.get(Run, run_id)
+    if not run:
+        return {
+            "run_id": run_id,
+            "ready_for_promotion": False,
+            "checks": {},
+            "blockers": ["Run not found"],
+        }
+    
+    checks = {
+        "eval_passed": not getattr(run, 'promotion_blocked', False),
+        "approval_granted": True,
+        "cost_within_budget": True,
+        "all_gates_passed": True,
+    }
+    
+    blockers = []
+    
+    # Check eval gate
+    if getattr(run, 'promotion_blocked', False):
+        checks["eval_passed"] = False
+        reason = getattr(run, 'promotion_blocked_reason', "Eval thresholds not met")
+        blockers.append(f"Eval gate: {reason}")
+    
+    # Check approval gates
+    approval_gates = session.exec(
+        select(RunApprovalGate).where(RunApprovalGate.run_id == run_id)
+    ).all()
+    
+    if approval_gates:
+        pending_approvals = [g for g in approval_gates if not g.approved]
+        if pending_approvals:
+            checks["approval_granted"] = False
+            blockers.append(f"Pending approvals: {len(pending_approvals)} needed")
+    
+    # Check budget policies
+    budget_policies = session.exec(
+        select(RunBudgetPolicy).where(RunBudgetPolicy.run_id == run_id)
+    ).all()
+    
+    for policy in budget_policies:
+        if policy.max_cost_usd:
+            cost_estimate = session.get(RunCostEstimate, run_id)
+            if cost_estimate and cost_estimate.estimated_cost_usd > policy.max_cost_usd:
+                checks["cost_within_budget"] = False
+                blockers.append(
+                    f"Budget exceeded: ${cost_estimate.estimated_cost_usd} > ${policy.max_cost_usd}"
+                )
+    
+    checks["all_gates_passed"] = all(checks.values())
+    
+    return {
+        "run_id": run_id,
+        "ready_for_promotion": checks["all_gates_passed"],
+        "checks": checks,
+        "blockers": blockers,
+    }
