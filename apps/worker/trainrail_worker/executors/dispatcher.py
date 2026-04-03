@@ -9,7 +9,11 @@ from trainrail_worker.executors.synthetic_executor import execute_training as ex
 _ALLOWED_BACKENDS = {"synthetic", "container", "local", "distributed"}
 
 
-def execute_training(run: Run, template_type: str | None = None) -> tuple[bool, str | None, str | None]:
+def execute_training(
+    run: Run,
+    template_type: str | None = None,
+    required_keys: list[str] | None = None,
+) -> tuple[bool, str | None, str | None]:
     try:
         cfg = json.loads(run.config_json)
     except json.JSONDecodeError:
@@ -24,6 +28,16 @@ def execute_training(run: Run, template_type: str | None = None) -> tuple[bool, 
         )
 
     if backend in {"container", "distributed"}:
-        return execute_container_training(run, cfg, template_type=template_type)
+        return execute_container_training(
+            run,
+            cfg,
+            template_type=template_type,
+            required_keys=required_keys,
+        )
 
-    return execute_synthetic_training(run, cfg, template_type=template_type)
+    return execute_synthetic_training(
+        run,
+        cfg,
+        template_type=template_type,
+        required_keys=required_keys,
+    )

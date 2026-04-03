@@ -43,6 +43,7 @@ def _process_run(session: Session, run: Run) -> bool:
 
     template_type = _template_type_for_run(session, run.id)
     template_id = _template_id_for_run(session, run.id)
+    template_required_keys = _template_required_keys_for_run(session, run.id)
 
     attempt_number = _next_attempt_number(session, run.id)
     max_attempts = _max_attempts_from_config(run)
@@ -82,7 +83,11 @@ def _process_run(session: Session, run: Run) -> bool:
         },
     )
 
-    ok, category, fix = execute_training(run, template_type=template_type)
+    ok, category, fix = execute_training(
+        run,
+        template_type=template_type,
+        required_keys=template_required_keys,
+    )
     actual_duration_minutes = _actual_duration_minutes(run, started_at)
     actual_cost = _actual_cost_usd(run, actual_duration_minutes)
     exceeded_reason = _stop_loss_exceeded_reason(run, actual_duration_minutes, actual_cost)
@@ -307,6 +312,27 @@ def _template_type_for_run(session: Session, run_id: str) -> str | None:
         return None
     template = session.exec(select(TrainingTemplate).where(TrainingTemplate.id == template_id)).first()
     return template.template_type if template else None
+
+
+def _template_required_keys_for_run(session: Session, run_id: str) -> list[str] | None:
+    template_id = _template_id_for_run(session, run_id)
+    if not template_id:
+        return None
+
+    template = session.exec(select(TrainingTemplate).where(TrainingTemplate.id == template_id)).first()
+    if not template:
+        return None
+
+    try:
+        spec = json.loads(template.spec_json or "{}")
+    except json.JSONDecodeError:
+        return None
+
+    keys = spec.get("required_config_keys") if isinstance(spec, dict) else None
+    if not isinstance(keys, list):
+        return None
+
+    return [str(key) for key in keys]
 
 
 def _build_eval_summary(session: Session, run: Run, template_type: str | None) -> dict:
