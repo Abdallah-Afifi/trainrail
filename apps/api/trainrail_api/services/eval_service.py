@@ -45,9 +45,9 @@ class EvalService:
         if not run:
             raise ValueError(f"Run {run_id} not found")
         
-        if run.status != RunStatus.SUCCESS:
+        if run.status != RunStatus.SUCCEEDED.value:
             raise ValueError(
-                f"Can only evaluate successful runs; run status is {run.status.value}"
+                f"Can only evaluate successful runs; run status is {run.status}"
             )
         
         # Create eval job

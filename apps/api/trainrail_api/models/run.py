@@ -1,8 +1,20 @@
 from datetime import datetime, timezone
 from uuid import uuid4
+from enum import Enum
 
 from sqlalchemy import CheckConstraint
 from sqlmodel import Field, SQLModel
+
+
+class RunStatus(str, Enum):
+    """Status values for training runs."""
+    PENDING_APPROVAL = "pending_approval"
+    QUEUED = "queued"
+    PROVISIONING = "provisioning"
+    RUNNING = "running"
+    EVALUATING = "evaluating"
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"
 
 
 class Run(SQLModel, table=True):

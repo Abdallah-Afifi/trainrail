@@ -9,7 +9,7 @@ from trainrail_api.models.environment_validation_record import EnvironmentValida
 from trainrail_api.models.decision_log_entry import DecisionLogEntry
 from trainrail_api.models.eval_job import EvalJob, EvalResult, EvalStatus
 from trainrail_api.models.metrics_snapshot import MetricsSnapshot, WindowType
-from trainrail_api.models.run import Run
+from trainrail_api.models.run import Run, RunStatus
 from trainrail_api.models.run_annotation import RunAnnotation
 from trainrail_api.models.run_approval_gate import RunApprovalGate
 from trainrail_api.models.run_budget_policy import RunBudgetPolicy
@@ -25,6 +25,7 @@ from trainrail_api.models.team_workspace import TeamWorkspace
 
 __all__ = [
     "Run",
+    "RunStatus",
     "Artifact",
     "RunEvent",
     "RunPromotionRecord",
