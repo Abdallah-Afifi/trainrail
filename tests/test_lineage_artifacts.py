@@ -44,3 +44,6 @@ def test_lineage_includes_persisted_artifacts() -> None:
     assert lineage is not None
     assert len(lineage["artifacts"]) == 1
     assert lineage["artifacts"][0]["kind"] == "model"
+    assert isinstance(lineage["reproducibility_score"], int)
+    assert 0 <= lineage["reproducibility_score"] <= 100
+    assert isinstance(lineage["missing_reproducibility_components"], list)

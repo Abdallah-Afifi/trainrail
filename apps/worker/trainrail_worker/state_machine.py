@@ -3,7 +3,8 @@ from trainrail_api.models.run import Run
 ALLOWED_TRANSITIONS: dict[str, set[str]] = {
     "queued": {"provisioning"},
     "provisioning": {"running", "failed"},
-    "running": {"queued", "succeeded", "failed"},
+    "running": {"queued", "evaluating", "failed"},
+    "evaluating": {"succeeded", "failed"},
     "succeeded": set(),
     "failed": set(),
 }

@@ -1,8 +1,11 @@
 from datetime import datetime, timedelta, timezone
+import os
 from sqlmodel import Session, select
 
+from trainrail_api.models.artifact import Artifact
 from trainrail_api.models.environment_validation_record import EnvironmentValidationRecord
 from trainrail_api.models.run import Run
+from trainrail_api.models.run_dataset_link import RunDatasetLink
 from trainrail_api.models.run_environment_link import RunEnvironmentLink
 from trainrail_api.models.run_event import RunEvent
 from trainrail_api.models.run_template_link import RunTemplateLink
@@ -13,8 +16,10 @@ def get_metrics(session: Session, days: int | None = None) -> dict:
     runs = list(session.exec(select(Run)))
     events = list(session.exec(select(RunEvent)))
     run_environment_links = list(session.exec(select(RunEnvironmentLink)))
+    run_dataset_links = list(session.exec(select(RunDatasetLink)))
     run_template_links = list(session.exec(select(RunTemplateLink)))
     training_templates = list(session.exec(select(TrainingTemplate)))
+    artifacts = list(session.exec(select(Artifact)))
     environment_validations = list(session.exec(select(EnvironmentValidationRecord)))
 
     cutoff: datetime | None = None
@@ -26,9 +31,11 @@ def get_metrics(session: Session, days: int | None = None) -> dict:
         run_environment_links = [
             link for link in run_environment_links if link.run_id in run_ids_in_window
         ]
+        run_dataset_links = [link for link in run_dataset_links if link.run_id in run_ids_in_window]
         run_template_links = [
             link for link in run_template_links if link.run_id in run_ids_in_window
         ]
+        artifacts = [artifact for artifact in artifacts if artifact.run_id in run_ids_in_window]
         environment_validations = [
             record
             for record in environment_validations
@@ -107,6 +114,43 @@ def get_metrics(session: Session, days: int | None = None) -> dict:
         [record for record in environment_validations if record.result == "fail"]
     )
 
+    eval_summary_run_ids = {
+        artifact.run_id for artifact in artifacts if artifact.kind == "eval_summary"
+    }
+    successful_runs = [run for run in runs if run.status == "succeeded"]
+    successful_runs_with_eval = [run for run in successful_runs if run.id in eval_summary_run_ids]
+    successful_runs_with_eval_summary_rate = (
+        (len(successful_runs_with_eval) / len(successful_runs))
+        if successful_runs
+        else None
+    )
+
+    dataset_link_run_ids = {link.run_id for link in run_dataset_links}
+    environment_link_run_ids = {link.run_id for link in run_environment_links}
+    template_link_run_ids = {link.run_id for link in run_template_links}
+    artifact_run_ids = {artifact.run_id for artifact in artifacts}
+    reproducibility_audit_samples = successful_runs
+    reproducibility_pass_count = 0
+    for run in reproducibility_audit_samples:
+        if (
+            run.id in dataset_link_run_ids
+            and run.id in environment_link_run_ids
+            and run.id in template_link_run_ids
+            and run.id in artifact_run_ids
+            and run.id in eval_summary_run_ids
+        ):
+            reproducibility_pass_count += 1
+    reproducibility_audit_pass_rate = (
+        (reproducibility_pass_count / len(reproducibility_audit_samples))
+        if reproducibility_audit_samples
+        else None
+    )
+
+    baseline_mttd = _safe_float(os.getenv("TRAINRAIL_BASELINE_MTTD_MS"))
+    mttd_reduction_rate = None
+    if baseline_mttd and baseline_mttd > 0 and mean_time_to_diagnosis_ms is not None:
+        mttd_reduction_rate = (baseline_mttd - mean_time_to_diagnosis_ms) / baseline_mttd
+
     template_type_by_id = {template.id: template.template_type for template in training_templates}
     template_type_by_run_id = {
         link.run_id: template_type_by_id.get(link.training_template_id, "unknown")
@@ -159,6 +203,22 @@ def get_metrics(session: Session, days: int | None = None) -> dict:
             ],
             "mean_time_to_diagnosis_ms": mean_time_to_diagnosis_ms,
             "validated_environment_profile_adoption_rate": validated_environment_profile_adoption_rate,
+            "successful_runs_with_eval_summary_rate": successful_runs_with_eval_summary_rate,
+            "reproducibility_audit_pass_rate": reproducibility_audit_pass_rate,
+            "mttd_reduction_rate": mttd_reduction_rate,
+        },
+        "track_c_alignment": {
+            "eval_summary_coverage_target_met": (
+                successful_runs_with_eval_summary_rate is not None
+                and successful_runs_with_eval_summary_rate >= 0.95
+            ),
+            "reproducibility_audit_target_met": (
+                reproducibility_audit_pass_rate is not None
+                and reproducibility_audit_pass_rate >= 0.95
+            ),
+            "diagnosis_reduction_target_met": (
+                mttd_reduction_rate is not None and mttd_reduction_rate >= 0.30
+            ),
         },
         "retry_metrics": {
             "scheduled_retries": event_counts.get("retry_scheduled", 0),
@@ -181,3 +241,10 @@ def _as_naive_utc(value: datetime) -> datetime:
     if value.tzinfo is None:
         return value
     return value.astimezone(timezone.utc).replace(tzinfo=None)
+
+
+def _safe_float(value: object) -> float | None:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
