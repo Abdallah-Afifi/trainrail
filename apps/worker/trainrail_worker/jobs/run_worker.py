@@ -1,4 +1,5 @@
 import json
+import time
 
 from sqlmodel import Session, select
 
@@ -10,12 +11,14 @@ from trainrail_api.services.artifact_service import get_latest_artifact_by_kind,
 from trainrail_api.services.queue_service import enqueue_run
 from trainrail_api.services.run_event_service import list_run_events
 from trainrail_api.services.run_event_service import record_run_event
+from trainrail_api.services.business_usability_service import is_run_approved_for_execution
 from trainrail_worker.executors.dispatcher import execute_training
 from trainrail_worker.state_machine import transition_run
 
 
 def process_next_queued_run(session: Session) -> bool:
-    run = session.exec(select(Run).where(Run.status == "queued").order_by(Run.created_at)).first()
+    queued_runs = list(session.exec(select(Run).where(Run.status == "queued").order_by(Run.created_at)))
+    run = next((item for item in queued_runs if is_run_approved_for_execution(session, item.id)), None)
     if not run:
         return False
     return _process_run(session, run)
@@ -29,12 +32,18 @@ def process_run_by_id(session: Session, run_id: str) -> bool:
     if run.status != "queued":
         return False
 
+    if not is_run_approved_for_execution(session, run.id):
+        return False
+
     return _process_run(session, run)
 
 
 def _process_run(session: Session, run: Run) -> bool:
+    started_at = time.perf_counter()
+
     template_type = _template_type_for_run(session, run.id)
     template_id = _template_id_for_run(session, run.id)
+    template_required_keys = _template_required_keys_for_run(session, run.id)
 
     attempt_number = _next_attempt_number(session, run.id)
     max_attempts = _max_attempts_from_config(run)
@@ -74,7 +83,18 @@ def _process_run(session: Session, run: Run) -> bool:
         },
     )
 
-    ok, category, fix = execute_training(run, template_type=template_type)
+    ok, category, fix = execute_training(
+        run,
+        template_type=template_type,
+        required_keys=template_required_keys,
+    )
+    actual_duration_minutes = _actual_duration_minutes(run, started_at)
+    actual_cost = _actual_cost_usd(run, actual_duration_minutes)
+    exceeded_reason = _stop_loss_exceeded_reason(run, actual_duration_minutes, actual_cost)
+    if exceeded_reason:
+        ok = False
+        category = "stop_loss"
+        fix = exceeded_reason
     if ok:
         transition_run(run, "evaluating")
         session.add(run)
@@ -152,6 +172,8 @@ def _process_run(session: Session, run: Run) -> bool:
                 "confidence": classification["confidence"],
                 "source_snippet": classification["source_snippet"],
                 "training_template_type": template_type,
+                "actual_duration_minutes": actual_duration_minutes,
+                "actual_cost_usd": actual_cost,
             },
         )
 
@@ -172,6 +194,8 @@ def _process_run(session: Session, run: Run) -> bool:
                     "max_attempts": max_attempts,
                     "confidence": classification["confidence"],
                     "source_snippet": classification["source_snippet"],
+                    "actual_duration_minutes": actual_duration_minutes,
+                    "actual_cost_usd": actual_cost,
                     "ranked_fix_suggestions": classification.get("ranked_suggestions", []),
                     "training_template_id": template_id,
                     "training_template_type": template_type,
@@ -193,6 +217,8 @@ def _process_run(session: Session, run: Run) -> bool:
                 "max_attempts": max_attempts,
                 "confidence": classification["confidence"],
                 "source_snippet": classification["source_snippet"],
+                "actual_duration_minutes": actual_duration_minutes,
+                "actual_cost_usd": actual_cost,
                 "ranked_fix_suggestions": classification.get("ranked_suggestions", []),
                 "training_template_id": template_id,
                 "training_template_type": template_type,
@@ -219,6 +245,56 @@ def _max_attempts_from_config(run: Run) -> int:
     return max(1, parsed)
 
 
+def _actual_duration_minutes(run: Run, started_at: float) -> float:
+    measured = max(0.0, (time.perf_counter() - started_at) / 60.0)
+    try:
+        cfg = json.loads(run.config_json)
+    except json.JSONDecodeError:
+        return round(measured, 4)
+
+    simulated_raw = cfg.get("simulated_runtime_minutes")
+    try:
+        simulated = float(simulated_raw)
+    except (TypeError, ValueError):
+        simulated = 0.0
+    return round(max(measured, simulated), 4)
+
+
+def _actual_cost_usd(run: Run, duration_minutes: float) -> float:
+    target = run.compute_target.lower()
+    if "local" in target or "dev" in target:
+        hourly = 0.8
+    elif "cluster" in target or "distributed" in target or "prod" in target:
+        hourly = 6.5
+    else:
+        hourly = 2.2
+    return round((duration_minutes / 60.0) * hourly, 4)
+
+
+def _stop_loss_exceeded_reason(run: Run, duration_minutes: float, cost_usd: float) -> str | None:
+    try:
+        cfg = json.loads(run.config_json)
+    except json.JSONDecodeError:
+        return None
+
+    duration_limit = cfg.get("max_duration_minutes")
+    budget_limit = cfg.get("max_budget_usd")
+
+    try:
+        if duration_limit is not None and duration_minutes > float(duration_limit):
+            return f"Stop-loss triggered: duration {duration_minutes:.2f}m exceeded max {float(duration_limit):.2f}m"
+    except (TypeError, ValueError):
+        pass
+
+    try:
+        if budget_limit is not None and cost_usd > float(budget_limit):
+            return f"Stop-loss triggered: cost ${cost_usd:.2f} exceeded max ${float(budget_limit):.2f}"
+    except (TypeError, ValueError):
+        pass
+
+    return None
+
+
 def _next_attempt_number(session: Session, run_id: str) -> int:
     events = list_run_events(session, run_id)
     started_count = sum(1 for event in events if event.event_type == "attempt_started")
@@ -236,6 +312,27 @@ def _template_type_for_run(session: Session, run_id: str) -> str | None:
         return None
     template = session.exec(select(TrainingTemplate).where(TrainingTemplate.id == template_id)).first()
     return template.template_type if template else None
+
+
+def _template_required_keys_for_run(session: Session, run_id: str) -> list[str] | None:
+    template_id = _template_id_for_run(session, run_id)
+    if not template_id:
+        return None
+
+    template = session.exec(select(TrainingTemplate).where(TrainingTemplate.id == template_id)).first()
+    if not template:
+        return None
+
+    try:
+        spec = json.loads(template.spec_json or "{}")
+    except json.JSONDecodeError:
+        return None
+
+    keys = spec.get("required_config_keys") if isinstance(spec, dict) else None
+    if not isinstance(keys, list):
+        return None
+
+    return [str(key) for key in keys]
 
 
 def _build_eval_summary(session: Session, run: Run, template_type: str | None) -> dict:
@@ -257,14 +354,17 @@ def _build_eval_summary(session: Session, run: Run, template_type: str | None) -
         base_overall = round((0.6 * quality) + (0.4 * safety), 2)
         baseline_delta = round(base_overall - baseline_overall, 2)
         regression = _bounded_score(80.0 + baseline_delta, default=80.0)
+
+    overall = round((0.4 * quality) + (0.3 * safety) + (0.3 * regression), 2)
+
+    if baseline_overall is not None:
+        baseline_delta = round(overall - baseline_overall, 2)
         if baseline_delta < -2.0:
             baseline_status = "regressed"
         elif baseline_delta > 2.0:
             baseline_status = "improved"
         else:
             baseline_status = "stable"
-
-    overall = round((0.4 * quality) + (0.3 * safety) + (0.3 * regression), 2)
 
     return {
         "schema_version": "1.0",

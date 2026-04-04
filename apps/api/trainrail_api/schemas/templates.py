@@ -1,9 +1,7 @@
 from datetime import datetime
-from typing import Literal
 
 from pydantic import BaseModel, Field
-
-TemplateType = Literal["sft", "dpo", "preference_optimization"]
+from trainrail_api.schemas.common_types import PromotionState, TemplateType
 
 
 class TrainingTemplateCreateRequest(BaseModel):
@@ -21,7 +19,19 @@ class TrainingTemplateResponse(BaseModel):
     required_config_keys: list[str]
     allowed_trainers: list[str]
     description: str | None = None
+    promotion_state: PromotionState = "draft"
     created_at: datetime
+
+
+class TemplatePromotionUpdateRequest(BaseModel):
+    state: PromotionState
+    actor_role: str = Field(default="admin")
+    notes: str | None = None
+
+
+class TemplatePromotionActionRequest(BaseModel):
+    actor_role: str = Field(default="approver")
+    notes: str | None = None
 
 
 class RunContractValidationRequest(BaseModel):

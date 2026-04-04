@@ -361,3 +361,105 @@ def test_process_unsupported_executor_backend_fails() -> None:
         assert saved is not None
         assert saved.status == "failed"
         assert saved.failure_category == "executor_backend_unsupported"
+
+
+def test_process_run_stop_loss_duration_triggered() -> None:
+    init_db()
+    _reset_runs()
+    with Session(engine) as session:
+        run = Run(
+            id="run_stop_loss_duration",
+            model_name="model",
+            dataset_uri="s3://dataset",
+            compute_target="aws",
+            trainer="qlora-sft",
+            config_json='{"epochs": 1, "simulated_runtime_minutes": 15, "max_duration_minutes": 5}',
+            status="queued",
+        )
+        session.add(run)
+        session.commit()
+
+    with Session(engine) as session:
+        processed = process_next_queued_run(session)
+        assert processed is True
+
+    with Session(engine) as session:
+        saved = session.exec(select(Run).where(Run.id == "run_stop_loss_duration")).first()
+        assert saved is not None
+        assert saved.status == "failed"
+        assert saved.failure_category == "stop_loss"
+        assert saved.suggested_fix is not None
+        assert "duration" in saved.suggested_fix.lower()
+
+        failure_log = session.exec(
+            select(Artifact)
+            .where(Artifact.run_id == "run_stop_loss_duration")
+            .where(Artifact.kind == "failure_log")
+        ).first()
+        assert failure_log is not None
+        failure_meta = json.loads(failure_log.metadata_json)
+        assert isinstance(failure_meta.get("actual_duration_minutes"), (int, float))
+        assert isinstance(failure_meta.get("actual_cost_usd"), (int, float))
+
+        failed_event = session.exec(
+            select(RunEvent)
+            .where(RunEvent.run_id == "run_stop_loss_duration")
+            .where(RunEvent.event_type == "run_failed")
+            .order_by(RunEvent.created_at.desc())
+        ).first()
+        assert failed_event is not None
+        event_meta = json.loads(failed_event.metadata_json)
+        assert event_meta.get("failure_category") == "stop_loss"
+        assert isinstance(event_meta.get("actual_duration_minutes"), (int, float))
+        assert isinstance(event_meta.get("actual_cost_usd"), (int, float))
+
+
+def test_process_run_stop_loss_budget_triggered() -> None:
+    init_db()
+    _reset_runs()
+    with Session(engine) as session:
+        run = Run(
+            id="run_stop_loss_budget",
+            model_name="model",
+            dataset_uri="s3://dataset",
+            compute_target="prod-cluster",
+            trainer="qlora-sft",
+            config_json='{"epochs": 1, "simulated_runtime_minutes": 20, "max_budget_usd": 1.0}',
+            status="queued",
+        )
+        session.add(run)
+        session.commit()
+
+    with Session(engine) as session:
+        processed = process_next_queued_run(session)
+        assert processed is True
+
+    with Session(engine) as session:
+        saved = session.exec(select(Run).where(Run.id == "run_stop_loss_budget")).first()
+        assert saved is not None
+        assert saved.status == "failed"
+        assert saved.failure_category == "stop_loss"
+        assert saved.suggested_fix is not None
+        assert "cost" in saved.suggested_fix.lower()
+
+        failure_log = session.exec(
+            select(Artifact)
+            .where(Artifact.run_id == "run_stop_loss_budget")
+            .where(Artifact.kind == "failure_log")
+        ).first()
+        assert failure_log is not None
+        failure_meta = json.loads(failure_log.metadata_json)
+        assert isinstance(failure_meta.get("actual_duration_minutes"), (int, float))
+        assert isinstance(failure_meta.get("actual_cost_usd"), (int, float))
+
+        failed_event = session.exec(
+            select(RunEvent)
+            .where(RunEvent.run_id == "run_stop_loss_budget")
+            .where(RunEvent.event_type == "run_failed")
+            .order_by(RunEvent.created_at.desc())
+        ).first()
+        assert failed_event is not None
+        event_meta = json.loads(failed_event.metadata_json)
+        assert event_meta.get("failure_category") == "stop_loss"
+        assert isinstance(event_meta.get("actual_duration_minutes"), (int, float))
+        assert isinstance(event_meta.get("actual_cost_usd"), (int, float))

@@ -10,5 +10,10 @@ class RunEvent(SQLModel, table=True):
     event_type: str = Field(index=True)
     status: str = Field(index=True)
     message: str
-    metadata_json: str = Field(default="{}")
+    metadata_json: str = Field(
+        default="{}",
+        description="JSON metadata for event context. "
+        "For provision_complete: {\"environment_id\": str, \"instance_id\": str}. "
+        "For training_step: {\"step\": int, \"loss\": float, \"epoch\": int}"
+    )
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc), index=True)

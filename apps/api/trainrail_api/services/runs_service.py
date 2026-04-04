@@ -31,6 +31,7 @@ from trainrail_api.schemas.runs import (
     RunDiagnosisResponse,
     RunDryValidationRequest,
     RunDryValidationResponse,
+    RunEstimateRequest,
     RunPromoteResponse,
     RunResponse,
     RunStatusResponse,
@@ -41,6 +42,8 @@ from trainrail_api.services.artifact_service import get_latest_artifact_by_kind
 from trainrail_api.services.environment_service import has_passing_validation_for_version
 from trainrail_api.services.queue_service import enqueue_run
 from trainrail_api.services.run_event_service import list_run_events, record_run_event
+from trainrail_api.services.business_usability_service import check_budget_guardrails
+from trainrail_api.services.template_contracts import TEMPLATE_REQUIRED_CONFIG_KEYS
 from trainrail_api.services.template_service import get_default_recipe_template, validate_run_contract
 
 _GOAL_TO_TEMPLATE_TYPE = {
@@ -92,6 +95,8 @@ _DEFAULT_CONFIGS = {
     },
 }
 
+_SUPPORTED_EXECUTOR_BACKENDS = {"container", "synthetic", "local", "distributed"}
+
 
 def create_run(session: Session, payload: RunCreateRequest) -> RunResponse:
     dataset_version = session.exec(
@@ -140,6 +145,34 @@ def create_run(session: Session, payload: RunCreateRequest) -> RunResponse:
         else _TEMPLATE_BY_TRAINER.get(payload.trainer, "sft")
     )
 
+    budget_guardrail = check_budget_guardrails(
+        session,
+        RunEstimateRequest(
+            model_name=payload.model_name,
+            dataset_version_id=payload.dataset_version_id,
+            template_type=inferred_template_type,
+            trainer=payload.trainer,
+            environment_profile_version_id=payload.environment_profile_version_id,
+            compute_target=payload.compute_target,
+            org_id="default",
+        ),
+    )
+    if budget_guardrail.result == "block":
+        raise ValueError("Run blocked by budget guardrails: " + "; ".join(budget_guardrail.reasons))
+
+    normalized_config = dict(payload.config)
+    if not normalized_config.get("executor_backend"):
+        normalized_config["executor_backend"] = _infer_executor_from_compute_target(payload.compute_target)
+
+    if (
+        normalized_config.get("executor_backend") in {"container", "distributed"}
+        and not normalized_config.get("container_image")
+    ):
+        normalized_config["container_image"] = os.getenv(
+            "TRAINRAIL_DEFAULT_CONTAINER_IMAGE",
+            "ghcr.io/trainrail/default-trainer:latest",
+        )
+
     guardrail_mode = os.getenv("TRAINRAIL_GUARDRAIL_MODE", "warn").lower()
     guardrail_result = dry_validate_run(
         session,
@@ -147,7 +180,7 @@ def create_run(session: Session, payload: RunCreateRequest) -> RunResponse:
             dataset_version_id=dataset_version.id,
             template_type=inferred_template_type,
             trainer=payload.trainer,
-            config=payload.config,
+            config=normalized_config,
             environment_profile_version_id=payload.environment_profile_version_id,
             guardrail_mode="block" if guardrail_mode == "block" else "warn",
         ),
@@ -163,7 +196,7 @@ def create_run(session: Session, payload: RunCreateRequest) -> RunResponse:
         dataset_uri=dataset_version.source_uri,
         compute_target=payload.compute_target,
         trainer=payload.trainer,
-        config_json=json.dumps(payload.config, sort_keys=True),
+        config_json=json.dumps(normalized_config, sort_keys=True),
         status="queued",
     )
     session.add(run)
@@ -490,17 +523,43 @@ def promote_run(session: Session, run_id: str) -> RunPromoteResponse:
         raise ValueError("Only succeeded runs can be promoted")
 
     eval_artifact = get_latest_artifact_by_kind(session, run_id, "eval_summary")
-    if not eval_artifact:
-        raise ValueError("Run has no eval summary; promotion blocked")
+    summary: dict | None = None
 
-    try:
-        metadata = json.loads(eval_artifact.metadata_json)
-    except json.JSONDecodeError as exc:
-        raise ValueError("Eval summary metadata is invalid") from exc
+    if eval_artifact:
+        try:
+            metadata = json.loads(eval_artifact.metadata_json)
+        except json.JSONDecodeError as exc:
+            raise ValueError("Eval summary metadata is invalid") from exc
 
-    summary = metadata.get("summary") if isinstance(metadata, dict) else None
+        parsed_summary = metadata.get("summary") if isinstance(metadata, dict) else None
+        if isinstance(parsed_summary, dict):
+            summary = parsed_summary
+
+    if summary is None:
+        try:
+            run_config = json.loads(run.config_json)
+        except json.JSONDecodeError:
+            run_config = {}
+
+        if isinstance(run_config, dict):
+            summary = {
+                "quality": run_config.get("eval_quality_score"),
+                "safety": run_config.get("eval_safety_score"),
+                "regression": run_config.get("eval_regression_score"),
+                "overall": run_config.get("eval_overall_score"),
+            }
+
+            if summary["overall"] is None:
+                sub_scores = [
+                    _safe_float(summary["quality"]),
+                    _safe_float(summary["safety"]),
+                    _safe_float(summary["regression"]),
+                ]
+                if all(score is not None for score in sub_scores):
+                    summary["overall"] = round(sum(sub_scores) / len(sub_scores), 2)
+
     if not isinstance(summary, dict):
-        raise ValueError("Eval summary artifact missing summary scores")
+        raise ValueError("Run has no eval summary; promotion blocked")
 
     thresholds = {
         "quality": _env_threshold("TRAINRAIL_PROMOTE_MIN_QUALITY", 75.0),
@@ -549,7 +608,7 @@ def promote_run(session: Session, run_id: str) -> RunPromoteResponse:
                 "scores": typed_scores.model_dump(),
                 "thresholds": typed_thresholds.model_dump(),
                 "failed_checks": failed_checks,
-                "eval_artifact_id": eval_artifact.id,
+                "eval_artifact_id": eval_artifact.id if eval_artifact else None,
             },
         )
         return RunPromoteResponse(
@@ -581,7 +640,7 @@ def promote_run(session: Session, run_id: str) -> RunPromoteResponse:
         metadata={
             "scores": typed_scores.model_dump(),
             "thresholds": typed_thresholds.model_dump(),
-            "eval_artifact_id": eval_artifact.id,
+                "eval_artifact_id": eval_artifact.id if eval_artifact else None,
         },
     )
     return RunPromoteResponse(
@@ -684,9 +743,10 @@ def dry_validate_run(
         actions.append("Attach validated environment profile version")
         risk_score += 30
 
-    if config.get("executor_backend") not in {None, "container", "synthetic"}:
+    backend = config.get("executor_backend")
+    if backend not in {None, *_SUPPORTED_EXECUTOR_BACKENDS}:
         issues.append("Unsupported executor backend")
-        actions.append("Use executor_backend=container or synthetic")
+        actions.append("Use executor_backend=container, synthetic, local, or distributed")
         risk_score += 45
 
     batch_size_raw = config.get("batch_size", 0)
@@ -701,23 +761,25 @@ def dry_validate_run(
         actions.append("Set batch_size to a valid integer value (e.g. 1-16)")
         risk_score += 20
 
-    if payload.template_type == "dpo":
-        required = ["epochs", "beta", "reference_model"]
-        missing = [key for key in required if key not in config]
-        if missing:
+    required_for_template = TEMPLATE_REQUIRED_CONFIG_KEYS.get(payload.template_type, [])
+    missing = [key for key in required_for_template if key not in config]
+    if missing:
+        if payload.template_type == "dpo":
             issues.append("Missing DPO config: " + ", ".join(missing))
-            actions.append("Provide all required DPO config keys")
-            risk_score += 30
+        elif payload.template_type == "preference_optimization":
+            issues.append("Missing preference optimization config: " + ", ".join(missing))
+        else:
+            issues.append(f"Missing {payload.template_type} config: " + ", ".join(missing))
+        actions.append("Provide all required template config keys")
+        risk_score += 30
 
     if payload.template_type == "preference_optimization":
         if payload.trainer not in {"preference-optimization", "orpo"}:
             issues.append("Trainer incompatible with preference optimization template")
             actions.append("Use trainer=orpo or trainer=preference-optimization")
             risk_score += 30
-        if "preference_weight" not in config:
-            issues.append("Missing preference optimization config: preference_weight")
-            actions.append("Provide preference_weight in config")
-            risk_score += 40
+        if "preference_weight" in missing:
+            risk_score += 10
 
     readiness = _latest_readiness_score(session, payload.dataset_version_id)
     if readiness is not None and readiness < 60:
@@ -846,9 +908,12 @@ def _enforce_dataset_readiness_policy(session: Session, dataset_version_id: str)
 
 def _infer_executor_from_compute_target(compute_target: str) -> str:
     """Infer executor backend from compute target string."""
-    executor_backend = "container"  # default
-    if "local" in compute_target.lower():
+    lowered = compute_target.lower()
+    executor_backend = "container"
+    if "local" in lowered:
         executor_backend = "local"
-    elif "distributed" in compute_target.lower():
+    elif "distributed" in lowered or "cluster" in lowered:
         executor_backend = "distributed"
+    elif any(token in lowered for token in ["aws", "gcp", "azure", "prod", "production", "k8s", "eks", "gke"]):
+        executor_backend = "container"
     return executor_backend

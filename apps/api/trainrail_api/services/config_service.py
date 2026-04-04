@@ -2,15 +2,17 @@
 
 from typing import Any, Literal
 
+from trainrail_api.services.template_contracts import TEMPLATE_REQUIRED_CONFIG_KEYS
+
 
 # Default configurations per template type
 TEMPLATE_CONFIG_DEFAULTS = {
     "sft": {
         "learning_rate": 2e-4,
-        "num_epochs": 3,
+        "epochs": 3,
         "batch_size": 4,
         "gradient_accumulation_steps": 4,
-        "max_seq_length": 2048,
+        "max_seq_len": 2048,
         "warmup_ratio": 0.1,
         "weight_decay": 0.01,
         "logging_steps": 10,
@@ -19,11 +21,12 @@ TEMPLATE_CONFIG_DEFAULTS = {
     },
     "dpo": {
         "learning_rate": 5e-5,
-        "num_epochs": 2,
+        "epochs": 2,
         "batch_size": 4,
         "gradient_accumulation_steps": 8,
-        "max_seq_length": 2048,
+        "max_seq_len": 2048,
         "beta": 0.1,  # DPO beta parameter
+        "reference_model": "meta-llama/Llama-3-8B",
         "warmup_ratio": 0.1,
         "weight_decay": 0.01,
         "logging_steps": 10,
@@ -32,10 +35,11 @@ TEMPLATE_CONFIG_DEFAULTS = {
     },
     "preference_optimization": {
         "learning_rate": 5e-5,
-        "num_epochs": 2,
+        "epochs": 2,
         "batch_size": 4,
         "gradient_accumulation_steps": 8,
-        "max_seq_length": 2048,
+        "max_seq_len": 2048,
+        "preference_weight": 0.5,
         "warmup_ratio": 0.1,
         "weight_decay": 0.01,
         "logging_steps": 10,
@@ -70,18 +74,23 @@ VRAM_BASED_ADJUSTMENTS = {
     "low": {  # <16GB VRAM
         "batch_size": 1,
         "gradient_accumulation_steps": 8,
-        "max_seq_length": 1024,
+        "max_seq_len": 1024,
     },
     "medium": {  # 16-48GB VRAM
         "batch_size": 4,
         "gradient_accumulation_steps": 4,
-        "max_seq_length": 2048,
+        "max_seq_len": 2048,
     },
     "high": {  # >48GB VRAM
         "batch_size": 8,
         "gradient_accumulation_steps": 2,
-        "max_seq_length": 4096,
+        "max_seq_len": 4096,
     },
+}
+
+TEMPLATE_REQUIRED_KEYS = {
+    template_type: set(required_keys)
+    for template_type, required_keys in TEMPLATE_REQUIRED_CONFIG_KEYS.items()
 }
 
 
@@ -127,7 +136,7 @@ class ConfigService:
     @staticmethod
     def get_required_keys(template_type: Literal["sft", "dpo", "preference_optimization"]) -> set[str]:
         """Get the set of config keys required for a template type."""
-        return set(TEMPLATE_CONFIG_DEFAULTS.get(template_type, {}).keys())
+        return set(TEMPLATE_REQUIRED_KEYS.get(template_type, set()))
     
     @staticmethod
     def get_missing_keys(

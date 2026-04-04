@@ -1,7 +1,10 @@
 from fastapi.testclient import TestClient
 from datetime import datetime, timedelta, timezone
+from sqlmodel import Session
 
+from trainrail_api.db import engine
 from trainrail_api.main import app
+from trainrail_api.models.environment_preset import EnvironmentPreset
 
 
 def test_environment_profile_version_and_validation_flow(auth_headers: dict[str, str]) -> None:
@@ -367,3 +370,55 @@ def test_profile_drift_analysis_not_found(auth_headers: dict[str, str]) -> None:
         payload = drift_response.json()
         assert payload["error"] == "http_error"
         assert "not found" in payload["message"].lower()
+
+
+def test_environment_recommend_supports_dataset_file_inference(
+    auth_headers: dict[str, str],
+    tmp_path,
+) -> None:
+    with Session(engine) as session:
+        session.add(
+            EnvironmentPreset(
+                name="preset-testing-a10",
+                description="Testing preset",
+                hardware_tier="TESTING",
+                framework="pytorch",
+                framework_version="2.2",
+                cuda_version="12.1",
+                python_version="3.11",
+                min_cpu_count=4,
+                recommended_cpu_count=8,
+                min_ram_gb=16,
+                recommended_ram_gb=24,
+                min_vram_gb=12,
+                recommended_vram_gb=24,
+                num_gpus=1,
+                supports_distributed=True,
+                package_constraints_json='{"torch": ">=2.2"}',
+                compatible_executors_json='["container", "distributed"]',
+                compatible_templates_json='["sft", "dpo"]',
+                is_active=True,
+            )
+        )
+        session.commit()
+
+    dataset_file = tmp_path / "train.jsonl"
+    dataset_file.write_text("hello\n" * 500, encoding="utf-8")
+
+    with TestClient(app) as client:
+        response = client.post(
+            "/environments/recommend",
+            json={
+                "model_family": "llama-2-7b",
+                "recipe_type": "sft",
+                "dataset_file_path": str(dataset_file),
+                "training_strategy": "lora",
+                "preferred_executor": "distributed",
+            },
+            headers=auth_headers,
+        )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["model_family"] == "llama-2-7b"
+    assert "Dataset size used for sizing" in payload["reasoning"]

@@ -1,8 +1,10 @@
 import json
+from datetime import datetime, timezone
 
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
+from trainrail_api.models.decision_log_entry import DecisionLogEntry
 from trainrail_api.models.training_template import TrainingTemplate
 from trainrail_api.schemas.templates import (
     RunContractValidationRequest,
@@ -10,19 +12,23 @@ from trainrail_api.schemas.templates import (
     TrainingTemplateCreateRequest,
     TrainingTemplateResponse,
 )
+from trainrail_api.services.template_contracts import (
+    TEMPLATE_ALLOWED_TRAINERS,
+    TEMPLATE_REQUIRED_CONFIG_KEYS,
+)
 
 _DEFAULT_CONTRACTS: dict[str, dict] = {
     "sft": {
-        "required_config_keys": ["epochs"],
-        "allowed_trainers": ["qlora-sft", "sft"],
+        "required_config_keys": TEMPLATE_REQUIRED_CONFIG_KEYS["sft"],
+        "allowed_trainers": TEMPLATE_ALLOWED_TRAINERS["sft"],
     },
     "dpo": {
-        "required_config_keys": ["epochs", "beta"],
-        "allowed_trainers": ["dpo"],
+        "required_config_keys": TEMPLATE_REQUIRED_CONFIG_KEYS["dpo"],
+        "allowed_trainers": TEMPLATE_ALLOWED_TRAINERS["dpo"],
     },
     "preference_optimization": {
-        "required_config_keys": ["epochs", "preference_weight"],
-        "allowed_trainers": ["preference-optimization", "orpo"],
+        "required_config_keys": TEMPLATE_REQUIRED_CONFIG_KEYS["preference_optimization"],
+        "allowed_trainers": TEMPLATE_ALLOWED_TRAINERS["preference_optimization"],
     },
 }
 
@@ -64,6 +70,7 @@ def create_training_template(
             },
             sort_keys=True,
         )
+        existing.updated_at = datetime.now(timezone.utc)
         session.add(existing)
         session.commit()
         session.refresh(existing)
@@ -80,6 +87,7 @@ def create_training_template(
             },
             sort_keys=True,
         ),
+        updated_at=datetime.now(timezone.utc),
     )
     session.add(template)
     session.commit()
@@ -146,8 +154,115 @@ def _to_template_response(template: TrainingTemplate) -> TrainingTemplateRespons
         required_config_keys=spec.get("required_config_keys", []),
         allowed_trainers=spec.get("allowed_trainers", []),
         description=spec.get("description"),
+        promotion_state=template.promotion_state,
         created_at=template.created_at,
     )
+
+
+def update_template_promotion_state(
+    session: Session,
+    template_id: str,
+    state: str,
+    actor_role: str = "admin",
+    notes: str | None = None,
+) -> TrainingTemplateResponse | None:
+    template = session.exec(select(TrainingTemplate).where(TrainingTemplate.id == template_id)).first()
+    if not template:
+        return None
+    template.promotion_state = state
+    template.updated_at = datetime.now(timezone.utc)
+    session.add(template)
+    session.add(
+        DecisionLogEntry(
+            entity_type="template",
+            entity_id=template_id,
+            action="promotion_state_update",
+            actor_role=actor_role,
+            notes=notes or f"Template promotion state updated to {state}",
+        )
+    )
+    session.commit()
+    session.refresh(template)
+    return _to_template_response(template)
+
+
+def promote_template(
+    session: Session,
+    template_id: str,
+    actor_role: str,
+    notes: str | None,
+) -> TrainingTemplateResponse | None:
+    template = session.exec(select(TrainingTemplate).where(TrainingTemplate.id == template_id)).first()
+    if not template:
+        return None
+
+    if actor_role not in {"approver", "admin"}:
+        raise ValueError("Only approver/admin can promote templates")
+
+    # Require at least one approver/admin decision log entry for auditability.
+    prior_approval = session.exec(
+        select(DecisionLogEntry)
+        .where(DecisionLogEntry.entity_type == "template")
+        .where(DecisionLogEntry.entity_id == template_id)
+        .where(DecisionLogEntry.action.in_(["approve", "promote"]))
+        .order_by(DecisionLogEntry.created_at.desc())
+    ).first()
+    if not prior_approval:
+        session.add(
+            DecisionLogEntry(
+                entity_type="template",
+                entity_id=template_id,
+                action="approve",
+                actor_role=actor_role,
+                notes=notes or "Approval recorded for template promotion",
+            )
+        )
+
+    template.promotion_state = "approved"
+    template.updated_at = datetime.now(timezone.utc)
+    session.add(template)
+    session.add(
+        DecisionLogEntry(
+            entity_type="template",
+            entity_id=template_id,
+            action="promote",
+            actor_role=actor_role,
+            notes=notes,
+        )
+    )
+    session.commit()
+    session.refresh(template)
+    return _to_template_response(template)
+
+
+def deprecate_template(
+    session: Session,
+    template_id: str,
+    actor_role: str,
+    notes: str | None,
+) -> TrainingTemplateResponse | None:
+    template = session.exec(select(TrainingTemplate).where(TrainingTemplate.id == template_id)).first()
+    if not template:
+        return None
+
+    if actor_role != "admin":
+        raise ValueError("Only admin can deprecate templates")
+
+    template.promotion_state = "deprecated"
+    template.updated_at = datetime.now(timezone.utc)
+    session.add(template)
+    session.add(
+        DecisionLogEntry(
+            entity_type="template",
+            entity_id=template_id,
+            action="deprecate",
+            actor_role=actor_role,
+            notes=notes,
+        )
+    )
+    session.commit()
+    session.refresh(template)
+    return _to_template_response(template)
 
 
 def ensure_default_recipe_templates(session: Session) -> list[TrainingTemplateResponse]:

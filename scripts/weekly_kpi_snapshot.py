@@ -1,58 +1,111 @@
 #!/usr/bin/env python3
-import json
-import os
+"""Generate KPI snapshots for Phase 2 compliance tracking.
+
+Usage:
+    # Create baseline (must be done before measurement phase)
+    python scripts/weekly_kpi_snapshot.py --phase baseline --window-days 7
+    
+    # Create measurement snapshot after collecting data
+    python scripts/weekly_kpi_snapshot.py --phase measurement --window-days 7
+"""
+import argparse
 import sys
-import urllib.error
-import urllib.request
+import os
+from datetime import datetime, timedelta
+
+from sqlmodel import Session, create_engine
+from trainrail_api.services.metrics_scheduler import MetricsScheduler
+from trainrail_api.models import MetricsSnapshot, WindowType
 
 
 def main() -> int:
-    base_url = os.getenv("TRAINRAIL_API_URL", "http://127.0.0.1:8000")
-    api_key = os.getenv("TRAINRAIL_API_KEY", "trainrail-local-dev-key")
-    days = os.getenv("TRAINRAIL_KPI_WINDOW_DAYS", "7")
-
-    url = f"{base_url}/metrics?days={days}"
-    req = urllib.request.Request(url, headers={"X-API-Key": api_key})
-
+    parser = argparse.ArgumentParser(
+        description="Generate Phase 2 KPI snapshots"
+    )
+    parser.add_argument(
+        "--phase",
+        choices=["baseline", "measurement"],
+        default="measurement",
+        help="Whether to create baseline or measurement snapshot",
+    )
+    parser.add_argument(
+        "--window-days",
+        type=int,
+        default=7,
+        help="Size of measurement window in days (1-90)",
+    )
+    parser.add_argument(
+        "--db-url",
+        default=os.getenv("TRAINRAIL_DATABASE_URL", "sqlite:///./trainrail.db"),
+        help="Database URL",
+    )
+    
+    args = parser.parse_args()
+    
+    if not (1 <= args.window_days <= 90):
+        print("Error: window-days must be between 1 and 90", file=sys.stderr)
+        return 1
+    
     try:
-        with urllib.request.urlopen(req, timeout=10) as response:
-            payload = json.loads(response.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        print(f"[kpi] HTTP error: {exc.code}", file=sys.stderr)
+        engine = create_engine(args.db_url, echo=False)
+        with Session(engine) as session:
+            scheduler = MetricsScheduler(session)
+            
+            if args.phase == "baseline":
+                print(f"Creating BASELINE snapshot ({args.window_days} day window)...")
+                snapshot = scheduler.create_baseline_snapshot(args.window_days)
+                print(f"✓ Baseline created: ID={snapshot.id}")
+            else:
+                print(f"Creating MEASUREMENT snapshot ({args.window_days} day window)...")
+                snapshot = scheduler.collect_weekly_snapshot() if args.window_days == 7 else \
+                           scheduler.create_snapshot(
+                               datetime.utcnow() - timedelta(days=args.window_days),
+                               datetime.utcnow(),
+                               WindowType.MEASUREMENT,
+                           )
+                print(f"✓ Measurement snapshot created: ID={snapshot.id}")
+            
+            # Print summary
+            print("\n=== Phase 2 KPI Snapshot Summary ===")
+            print(f"Window Type: {snapshot.window_type.value}")
+            print(f"Period: {snapshot.window_start} → {snapshot.window_end}")
+            print()
+            
+            print("Milestone 1 (DatasetOps):")
+            print(f"  Total runs: {snapshot.m1_total_runs}")
+            print(f"  Dataset-linked: {snapshot.m1_dataset_linked_runs}/{snapshot.m1_total_runs} ({snapshot.m1_dataset_linked_pct*100:.1f}%)")
+            print()
+            
+            print("Milestone 2 (Environment Layer):")
+            print(f"  Total runs: {snapshot.m2_total_runs}")
+            print(f"  Validated environment: {snapshot.m2_validated_environment_runs}/{snapshot.m2_total_runs} ({snapshot.m2_validated_environment_pct*100:.1f}%)")
+            print()
+            
+            print("Milestone 3 (Training Templates):")
+            print(f"  Total runs: {snapshot.m3_total_runs}")
+            print(f"  Template types: {snapshot.m3_template_count}")
+            print()
+            
+            print("Overall Metrics:")
+            print(f"  Success rate: {snapshot.overall_success_rate*100:.1f}%")
+            print(f"  Template breakdown: {snapshot.template_breakdown}")
+            print(f"  Top failure class: {snapshot.top_failure_class or 'N/A'}")
+            print()
+            
+            # Show thresholds for measurement snapshots
+            if args.phase == "measurement":
+                print("Success Metric Status:")
+                print(f"  M1 Dataset linked (target ≥95%): {snapshot.m1_dataset_linked_pct*100:.1f}% {'✓' if snapshot.m1_dataset_linked_pct >= 0.95 else '✗'}")
+                print(f"  M2 Environment adoption (target ≥80%): {snapshot.m2_validated_environment_pct*100:.1f}% {'✓' if snapshot.m2_validated_environment_pct >= 0.80 else '✗'}")
+                print(f"  Overall success rate: {snapshot.overall_success_rate*100:.1f}%")
+            
+            return 0
+    
+    except Exception as e:
+        print(f"Error: {e}", file=sys.stderr)
+        import traceback
+        traceback.print_exc()
         return 1
-    except urllib.error.URLError as exc:
-        print(f"[kpi] Connection error: {exc}", file=sys.stderr)
-        return 1
-
-    kpis = payload.get("kpis", {})
-    environment_metrics = payload.get("environment_metrics", {})
-    template_metrics = payload.get("template_metrics", {})
-    print("=== Trainrail Weekly KPI Snapshot ===")
-    print(f"Window days: {payload.get('window_days')}")
-    print(f"Total runs: {payload.get('total_runs')}")
-    print(f"Run success rate: {kpis.get('run_success_rate')}")
-    print(f"Retry rate: {kpis.get('retry_rate')}")
-    print(f"Mean time to diagnosis (ms): {kpis.get('mean_time_to_diagnosis_ms')}")
-    print(
-        "Validated env profile adoption rate: "
-        f"{kpis.get('validated_environment_profile_adoption_rate')}"
-    )
-    print(
-        "Runs with validated env profile: "
-        f"{environment_metrics.get('runs_with_validated_environment_profile')}"
-    )
-    print(
-        "Failed environment validations: "
-        f"{environment_metrics.get('failed_environment_validations')}"
-    )
-    print("Runs by template type:")
-    for template_type, count in template_metrics.get("runs_by_template_type", {}).items():
-        print(f"- {template_type}: {count}")
-    print("Top failure categories:")
-    for item in kpis.get("top_failure_categories", []):
-        print(f"- {item.get('category')}: {item.get('count')}")
-
-    return 0
 
 
 if __name__ == "__main__":
