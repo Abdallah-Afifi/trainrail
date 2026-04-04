@@ -5,6 +5,7 @@ from statistics import median
 
 from sqlmodel import Session, select
 
+from trainrail_api.models.decision_log_entry import DecisionLogEntry
 from trainrail_api.models.environment_profile import EnvironmentProfile
 from trainrail_api.models.environment_profile_version import EnvironmentProfileVersion
 from trainrail_api.models.environment_validation_record import EnvironmentValidationRecord
@@ -62,6 +63,8 @@ def update_environment_profile_promotion_state(
     session: Session,
     profile_id: str,
     state: str,
+    actor_role: str = "admin",
+    notes: str | None = None,
 ) -> EnvironmentProfileResponse | None:
     profile = session.exec(select(EnvironmentProfile).where(EnvironmentProfile.id == profile_id)).first()
     if not profile:
@@ -69,6 +72,15 @@ def update_environment_profile_promotion_state(
     profile.promotion_state = state
     profile.updated_at = datetime.now(timezone.utc)
     session.add(profile)
+    session.add(
+        DecisionLogEntry(
+            entity_type="environment",
+            entity_id=profile_id,
+            action="promotion_state_update",
+            actor_role=actor_role,
+            notes=notes or f"Environment promotion state updated to {state}",
+        )
+    )
     session.commit()
     session.refresh(profile)
     return EnvironmentProfileResponse(

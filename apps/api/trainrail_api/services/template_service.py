@@ -163,6 +163,8 @@ def update_template_promotion_state(
     session: Session,
     template_id: str,
     state: str,
+    actor_role: str = "admin",
+    notes: str | None = None,
 ) -> TrainingTemplateResponse | None:
     template = session.exec(select(TrainingTemplate).where(TrainingTemplate.id == template_id)).first()
     if not template:
@@ -170,6 +172,15 @@ def update_template_promotion_state(
     template.promotion_state = state
     template.updated_at = datetime.now(timezone.utc)
     session.add(template)
+    session.add(
+        DecisionLogEntry(
+            entity_type="template",
+            entity_id=template_id,
+            action="promotion_state_update",
+            actor_role=actor_role,
+            notes=notes or f"Template promotion state updated to {state}",
+        )
+    )
     session.commit()
     session.refresh(template)
     return _to_template_response(template)

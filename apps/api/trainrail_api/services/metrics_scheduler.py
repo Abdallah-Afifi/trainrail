@@ -15,6 +15,7 @@ from ..models import (
     RunTemplateLink,
     TrainingTemplate,
     RunEvent,
+    EnvironmentValidationRecord,
 )
 
 
@@ -135,11 +136,17 @@ class MetricsScheduler:
     
     def _calculate_m2_metrics(self, runs: list) -> Dict[str, float]:
         """Calculate Milestone 2 (Environment Layer) metrics."""
+        validated_version_ids = {
+            record.environment_profile_version_id
+            for record in self.session.exec(select(EnvironmentValidationRecord)).all()
+            if record.result == "pass"
+        }
+
         env_linked = 0
-        
         for run in runs:
             link_query = select(RunEnvironmentLink).where(RunEnvironmentLink.run_id == run.id)
-            if self.session.exec(link_query).first():
+            link = self.session.exec(link_query).first()
+            if link and link.environment_profile_version_id in validated_version_ids:
                 env_linked += 1
         
         env_linked_pct = (env_linked / len(runs)) if runs else 0.0

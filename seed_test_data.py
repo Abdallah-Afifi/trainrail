@@ -104,12 +104,17 @@ def seed_data():
         print("\n3️⃣  Creating test training templates...")
         template_ids = []
         template_types = ["sft", "dpo", "preference_optimization"]
+        trainer_by_template = {
+            "sft": "qlora-sft",
+            "dpo": "dpo",
+            "preference_optimization": "preference-optimization",
+        }
         for i, tmpl_type in enumerate(template_types):
             template_id = uuid_short("tmpl")
             template_ids.append(template_id)
             
             spec = {
-                "required_config": ["epochs", "batch_size"],
+                "required_config_keys": ["learning_rate", "epochs"],
                 "default_config": {
                     "epochs": 3,
                     "batch_size": 32,
@@ -118,8 +123,12 @@ def seed_data():
                 "compatible_executors": ["local", "container", "distributed"]
             }
             if tmpl_type == "dpo":
-                spec["required_config"].append("beta")
+                spec["required_config_keys"] = ["learning_rate", "epochs", "beta", "reference_model"]
                 spec["default_config"]["beta"] = 0.1
+                spec["default_config"]["reference_model"] = "meta-llama/Llama-3-8B"
+            elif tmpl_type == "preference_optimization":
+                spec["required_config_keys"] = ["learning_rate", "epochs", "preference_weight"]
+                spec["default_config"]["preference_weight"] = 0.5
             
             cursor.execute("""
                 INSERT OR IGNORE INTO trainingtemplate
@@ -159,7 +168,7 @@ def seed_data():
                 f"test_model_{run_idx}",
                 f"s3://test-bucket/dataset_{run_idx}",
                 "local",
-                template_types[run_idx % len(template_types)],
+                trainer_by_template[template_types[run_idx % len(template_types)]],
                 json.dumps(config),
                 "succeeded" if run_idx < 2 else "running",
                 ts

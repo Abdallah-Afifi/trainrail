@@ -209,7 +209,13 @@ def update_profile_promotion_state_endpoint(
     payload: EnvironmentPromotionUpdateRequest,
     session: Session = Depends(get_session),
 ) -> EnvironmentProfileResponse:
-    profile = update_environment_profile_promotion_state(session, profile_id, payload.state)
+    profile = update_environment_profile_promotion_state(
+        session,
+        profile_id,
+        payload.state,
+        payload.actor_role,
+        payload.notes,
+    )
     if not profile:
         raise HTTPException(status_code=404, detail="Environment profile not found")
     return profile

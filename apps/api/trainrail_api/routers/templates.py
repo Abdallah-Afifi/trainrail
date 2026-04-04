@@ -74,7 +74,13 @@ def update_template_promotion_state_endpoint(
     payload: TemplatePromotionUpdateRequest,
     session: Session = Depends(get_session),
 ) -> TrainingTemplateResponse:
-    template = update_template_promotion_state(session, template_id, payload.state)
+    template = update_template_promotion_state(
+        session,
+        template_id,
+        payload.state,
+        payload.actor_role,
+        payload.notes,
+    )
     if not template:
         raise HTTPException(status_code=404, detail="Training template not found")
     return template

@@ -165,7 +165,7 @@ def create_run(session: Session, payload: RunCreateRequest) -> RunResponse:
         normalized_config["executor_backend"] = _infer_executor_from_compute_target(payload.compute_target)
 
     if (
-        normalized_config.get("executor_backend") == "container"
+        normalized_config.get("executor_backend") in {"container", "distributed"}
         and not normalized_config.get("container_image")
     ):
         normalized_config["container_image"] = os.getenv(
