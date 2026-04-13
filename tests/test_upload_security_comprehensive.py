@@ -347,10 +347,10 @@ class TestAttackScenarios:
         filename_with_null = "file.txt\x00.jpg"
         data = b"test"
         
-        # After sanitization, becomes file.txt.jpg → double extension detected
         result = validate_upload(filename_with_null, data)
-        # Should be rejected as invalid (double extension after null-byte removal)
-        assert not result.is_valid, "Null-byte injection should be blocked"
+        # After sanitization: file.txt.jpg → detected as double extension
+        assert not result.is_valid
+        assert "Multiple extensions" in result.error
     
     def test_oversized_zip_with_executable_scripts(self):
         """Ensure suspicious ZIP archives are flagged."""
