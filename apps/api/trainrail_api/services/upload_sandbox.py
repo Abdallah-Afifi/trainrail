@@ -111,13 +111,15 @@ def _detect_pickle_payloads(data: bytes) -> tuple[bool, list[str]]:
     dangerous_modules = [b'os', b'subprocess', b'pty', b'socket', b'commands']
     dangerous_functions = [b'system', b'call', b'popen', b'run', b'Popen']
     
-    # REDUCE (\x52) is used for object reconstruction and is high-risk when combined with dangerous callables
+    # Both REDUCE (\x52) and STACK_GLOBAL (\x93) are used for gadget invocation
     has_reduce = b'\x52' in data
+    has_stack_global = b'\x93' in data  # Protocol 4+ gadget opcode
     has_dangerous_modules = any(mod in data for mod in dangerous_modules)
     has_dangerous_functions = any(func in data for func in dangerous_functions)
     
-    if has_reduce and (has_dangerous_modules or has_dangerous_functions):
-        warnings.append("Pickle gadget detected: REDUCE with dangerous callable")
+    # If we have a dangerous opcode + dangerous module or function, flag it
+    if (has_reduce or has_stack_global) and (has_dangerous_modules or has_dangerous_functions):
+        warnings.append("Pickle gadget detected: REDUCE/STACK_GLOBAL with dangerous callable")
         return True, warnings
     
     # ===== Method 2: pickletools disassembly analysis =====
