@@ -291,8 +291,8 @@ class TestUploadEndpointSecurity:
         files = {"file": ("test.csv", io.BytesIO(large_file), "text/csv")}
         response = client.post("/uploads/file", files=files, headers=auth_headers)
         
-        # Should reject with 413 (Payload Too Large) or 422 (Unprocessable Entity)
-        assert response.status_code in {413, 422}
+        # Should reject with 413 (Payload Too Large) or 400 (validation error)
+        assert response.status_code in {400, 413}
     
     def test_upload_rejects_missing_api_key(self):
         """Ensure API key requirement is enforced."""
@@ -347,10 +347,10 @@ class TestAttackScenarios:
         filename_with_null = "file.txt\x00.jpg"
         data = b"test"
         
-        # Path.name should handle this
+        # After sanitization, becomes file.txt.jpg → double extension detected
         result = validate_upload(filename_with_null, data)
-        # Extension should be detected correctly
-        assert result.extension in {".txt", ".jpg"}
+        # Should be rejected as invalid (double extension after null-byte removal)
+        assert not result.is_valid, "Null-byte injection should be blocked"
     
     def test_oversized_zip_with_executable_scripts(self):
         """Ensure suspicious ZIP archives are flagged."""

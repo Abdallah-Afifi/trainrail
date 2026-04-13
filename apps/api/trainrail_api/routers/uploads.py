@@ -38,8 +38,8 @@ async def upload_file_endpoint(
         UploadFileResponse with upload_id, storage_path, file_size
     
     Raises:
+        HTTPException 400: Invalid upload (format, signature, content, validation)
         HTTPException 413: File too large
-        HTTPException 422: Invalid upload (format, signature, content)
         HTTPException 429: Rate limit exceeded
         HTTPException 507: Insufficient disk space
     """
@@ -78,7 +78,7 @@ async def upload_file_endpoint(
     # ========== Step 3: Validate Upload (format, signature, extensions) ==========
     validation = validate_upload(file.filename or "", data)
     if not validation.is_valid:
-        raise HTTPException(status_code=422, detail=validation.error or "Invalid upload")
+        raise HTTPException(status_code=400, detail=validation.error or "Invalid upload")
     
     # ========== Step 4: Sandbox Analysis (Malware Detection) ==========
     if validation.requires_sandbox:
@@ -92,7 +92,7 @@ async def upload_file_endpoint(
             # REJECT if malicious threats detected
             if sandbox_result.threat_level == ThreatLevel.MALICIOUS:
                 raise HTTPException(
-                    status_code=422,
+                    status_code=400,
                     detail=f"File rejected by security analysis: {'; '.join(sandbox_result.errors)}"
                 )
             
@@ -113,7 +113,7 @@ async def upload_file_endpoint(
     except IOError as e:
         raise HTTPException(status_code=507, detail=f"Insufficient disk space: {str(e)}")
     except ValueError as e:
-        raise HTTPException(status_code=422, detail=f"Save failed: {str(e)}")
+        raise HTTPException(status_code=400, detail=f"Save failed: {str(e)}")
     
     # ========== Step 6: Return Response ==========
     response = UploadFileResponse(
