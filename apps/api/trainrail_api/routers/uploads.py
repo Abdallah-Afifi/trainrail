@@ -1,7 +1,6 @@
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
-from slowapi import Limiter
-from slowapi.util import get_remote_address
 
+from trainrail_api.limiter_setup import limiter
 from trainrail_api.schemas.uploads import UploadFileResponse
 from trainrail_api.security import require_api_key
 from trainrail_api.services.upload_security import (
@@ -15,11 +14,7 @@ from trainrail_api.services.upload_sandbox import (
     get_sandbox_recommendation,
 )
 
-# Rate limiter: 10 uploads per minute per remote address
-limiter = Limiter(key_func=get_remote_address)
-
 router = APIRouter(prefix="/uploads", tags=["uploads"], dependencies=[Depends(require_api_key)])
-router.state.limiter = limiter
 
 
 @router.post("/file", response_model=UploadFileResponse)

@@ -7,8 +7,11 @@ import uuid
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 
 from trainrail_api.db import init_db
+from trainrail_api.limiter_setup import limiter
 from trainrail_api.logging_utils import log_structured, setup_logging
 from trainrail_api.security import initialize_security
 from trainrail_api.routers import (
@@ -38,6 +41,8 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="Trainrail API", version="0.1.0", lifespan=lifespan)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 
 @app.middleware("http")
