@@ -58,16 +58,15 @@ async def upload_file_endpoint(
         except ValueError:
             raise HTTPException(status_code=400, detail="Invalid Content-Length header")
     
-    # ========== Step 2: Read File Data (with streaming check) ==========
-    data = b""
+    # ========== Step 2: Read File Data (with size check) ==========
+    # Use await file.read() for proper async handling of SpooledTemporaryFile
     try:
-        async for chunk in file.file:
-            data += chunk
-            if len(data) > MAX_UPLOAD_SIZE_BYTES:
-                raise HTTPException(
-                    status_code=413,
-                    detail=f"File size exceeded during upload: {len(data)} > {MAX_UPLOAD_SIZE_BYTES}",
-                )
+        data = await file.read()
+        if len(data) > MAX_UPLOAD_SIZE_BYTES:
+            raise HTTPException(
+                status_code=413,
+                detail=f"File size exceeded: {len(data)} > {MAX_UPLOAD_SIZE_BYTES}",
+            )
     except HTTPException:
         raise
     except Exception as e:

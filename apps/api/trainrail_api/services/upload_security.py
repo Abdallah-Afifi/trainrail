@@ -456,8 +456,12 @@ class UploadValidationResult:
 
 
 def _normalized_extension(filename: str) -> str:
-    """Extract and normalize file extension."""
-    name = Path(filename).name
+    """Extract and normalize file extension.
+    SECURITY FIX: Strip null bytes and path separators to prevent injection attacks.
+    """
+    # Remove null bytes and path traversal characters
+    clean_filename = filename.replace('\x00', '').replace('/', '').replace('\\', '')
+    name = Path(clean_filename).name
     return Path(name).suffix.lower()
 
 
@@ -467,7 +471,9 @@ def _has_double_extension(filename: str) -> bool:
     SECURITY FIX: Reject files with multiple dots in the stem to prevent extension confusion.
     Example: shell.php.jpg → stem='shell.php' → len(parts)=2 → REJECT
     """
-    name = Path(filename).name
+    # Sanitize filename first to prevent null-byte bypass
+    clean_filename = filename.replace('\x00', '').replace('/', '').replace('\\', '')
+    name = Path(clean_filename).name
     stem = Path(name).stem
     # Count dots in stem; if >0, reject (indicates double extension)
     return "." in stem
@@ -486,9 +492,14 @@ def validate_upload(filename: str, data: bytes) -> UploadValidationResult:
     6. Magic number / signature validation
     
     Returns: UploadValidationResult with is_valid, extension, error, warning, requires_sandbox
+    
+    SECURITY: Sanitizes filename to prevent null-byte injection and path traversal.
     """
+    # Sanitize filename: remove null bytes and path separators
+    clean_filename = filename.replace('\x00', '').replace('/', '').replace('\\')
+    
     # Check 1: Filename required
-    if not filename:
+    if not clean_filename:
         return UploadValidationResult(False, "", error="Filename is required")
 
     # Check 2: File size within limits (CRITICAL: DoS prevention)
@@ -500,7 +511,7 @@ def validate_upload(filename: str, data: bytes) -> UploadValidationResult:
         )
 
     # Check 3: Reject double extensions (e.g., shell.php.jpg)
-    if _has_double_extension(filename):
+    if _has_double_extension(clean_filename):
         return UploadValidationResult(
             False,
             "",
@@ -508,7 +519,7 @@ def validate_upload(filename: str, data: bytes) -> UploadValidationResult:
         )
 
     # Check 4: Extension in allowlist
-    extension = _normalized_extension(filename)
+    extension = _normalized_extension(clean_filename)
     if extension not in _ALLOWED_EXTENSIONS:
         return UploadValidationResult(
             False,

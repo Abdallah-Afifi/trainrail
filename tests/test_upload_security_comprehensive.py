@@ -282,14 +282,14 @@ args: ["id"]
 class TestUploadEndpointSecurity:
     """Test upload endpoint with security hardening."""
     
-    def test_upload_endpoint_enforces_content_length(self):
+    def test_upload_endpoint_enforces_content_length(self, auth_headers: dict[str, str]):
         """Ensure Content-Length header is checked."""
         # FastAPI/Starlette handles this at framework level
         # Simulating large Content-Length header
         large_file = create_large_file(10 * 1024 * 1024)  # 10MB
         
         files = {"file": ("test.csv", io.BytesIO(large_file), "text/csv")}
-        response = client.post("/uploads/file", files=files)
+        response = client.post("/uploads/file", files=files, headers=auth_headers)
         
         # Should reject with 413 (Payload Too Large) or 422 (Unprocessable Entity)
         assert response.status_code in {413, 422}
