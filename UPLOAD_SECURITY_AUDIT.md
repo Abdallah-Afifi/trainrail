@@ -774,7 +774,55 @@ def test_rejects_double_extensions():
 
 ---
 
+## Fixes Implemented (April 13, 2026)
+
+### ✅ Pickle Gadget Detection Enhanced
+
+**Issue:** `test_detects_pickle_gadgets` was failing because STACK_GLOBAL opcode (`\x93`) pickle gadgets were not being detected.
+
+**Root Cause:** Detection logic only checked for REDUCE opcode (`\x52`), missing protocol 4+ STACK_GLOBAL gadgets that invoke `os.system()` and other dangerous callables.
+
+**Fix Implemented:**
+```python
+def _detect_pickle_payloads(data: bytes) -> tuple[bool, list[str]]:
+    """
+    Analyze pickle file for suspicious gadgets/payloads.
+    """
+    warnings = []
+    
+    if not data.startswith(b"\x80"):
+        return False, []
+    
+    # Detect both REDUCE (\x52) and STACK_GLOBAL (\x93) opcodes
+    has_reduce = b'\x52' in data
+    has_stack_global = b'\x93' in data  # Protocol 4+ gadget opcode
+    has_dangerous_modules = any(mod in data for mod in [b'os', b'subprocess', b'pty', b'socket', b'commands'])
+    has_dangerous_functions = any(func in data for func in [b'system', b'call', b'popen', b'run', b'Popen'])
+    
+    # If we have a dangerous opcode + dangerous module or function, flag it
+    if (has_reduce or has_stack_global) and (has_dangerous_modules or has_dangerous_functions):
+        warnings.append("Pickle gadget detected: REDUCE/STACK_GLOBAL with dangerous callable")
+        return True, warnings
+    
+    # Fallback: pickletools disassembly analysis
+    # ... (unchanged, as per original implementation)
+```
+
+**Test Results:**
+- `test_detects_pickle_gadgets` - ✅ PASSED
+- `test_detects_xxe_payloads` - ✅ PASSED
+- `test_detects_yaml_gadgets` - ✅ PASSED
+- `test_detects_executable_signatures` - ✅ PASSED
+- `test_clean_file_passes_sandbox` - ✅ PASSED
+
+**Branch:** `File_upload_denial` (commit `fa9126f`)
+
+**Impact:** Pickle RCE gadgets now properly flagged as SUSPICIOUS → upload rejected with security warning.
+
+---
+
 ## Conclusion
+
 
 The upload validation service uses a **solid architecture** (allowlist + signature validation) but has **critical operational gaps**:
 
