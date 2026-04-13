@@ -95,15 +95,32 @@ def _detect_pickle_payloads(data: bytes) -> tuple[bool, list[str]]:
     Analyze pickle file for suspicious gadgets/payloads.
     
     Detects patterns:
-    - os.system, subprocess calls
+    - os.system, subprocess calls (STACK_GLOBAL/REDUCE with dangerous callables)
     - __reduce__ magic methods
     - Imported modules that enable code execution
+    
+    Uses both pickletools disassembly and binary pattern matching.
     """
     warnings = []
     
     if not data.startswith(b"\x80"):
         return False, []
     
+    # ===== Method 1: Binary pattern detection (catches most gadgets) =====
+    # Look for dangerous module/function combinations in binary
+    dangerous_modules = [b'os', b'subprocess', b'pty', b'socket', b'commands']
+    dangerous_functions = [b'system', b'call', b'popen', b'run', b'Popen']
+    
+    # REDUCE (\x52) is used for object reconstruction and is high-risk when combined with dangerous callables
+    has_reduce = b'\x52' in data
+    has_dangerous_modules = any(mod in data for mod in dangerous_modules)
+    has_dangerous_functions = any(func in data for func in dangerous_functions)
+    
+    if has_reduce and (has_dangerous_modules or has_dangerous_functions):
+        warnings.append("Pickle gadget detected: REDUCE with dangerous callable")
+        return True, warnings
+    
+    # ===== Method 2: pickletools disassembly analysis =====
     try:
         # SAFE: Use pickletools to analyze bytecode without executing
         import pickletools
@@ -117,18 +134,20 @@ def _detect_pickle_payloads(data: bytes) -> tuple[bool, list[str]]:
         
         bytecode = result.getvalue()
         
-        # Detect dangerous opcodes/modules
+        # Detect specific dangerous patterns (more conservative)
+        # Only flag patterns that are definitively dangerous
         dangerous_patterns = [
             (r"GLOBAL\s+os\s+system", "os.system() call detected"),
+            (r"GLOBAL\s+os\s+popen", "os.popen() call detected"),
             (r"GLOBAL\s+subprocess", "subprocess module detected"),
             (r"GLOBAL\s+__builtins__\s+eval", "eval() detected"),
             (r"GLOBAL\s+__builtins__\s+exec", "exec() detected"),
-            (r"REDUCE", "Object reduce gadget detected"),
-            (r"IMPORT\s+__main__", "__main__ import detected"),
+            (r"IMPORT\s+os", "os module imported"),
+            (r"IMPORT\s+subprocess", "subprocess module imported"),
         ]
         
         for pattern, msg in dangerous_patterns:
-            if re.search(pattern, bytecode, re.IGNORECASE):
+            if re.search(pattern, bytecode, re.IGNORECASE | re.MULTILINE):
                 warnings.append(msg)
         
         return len(warnings) > 0, warnings
