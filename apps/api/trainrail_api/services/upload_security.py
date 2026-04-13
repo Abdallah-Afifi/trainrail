@@ -496,7 +496,7 @@ def validate_upload(filename: str, data: bytes) -> UploadValidationResult:
     SECURITY: Sanitizes filename to prevent null-byte injection and path traversal.
     """
     # Sanitize filename: remove null bytes and path separators
-    clean_filename = filename.replace('\x00', '').replace('/', '').replace('\\')
+    clean_filename = filename.replace('\x00', '').replace('/', '').replace('\\', '')
     
     # Check 1: Filename required
     if not clean_filename:
