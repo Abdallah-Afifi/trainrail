@@ -565,9 +565,10 @@ def save_upload(filename: str, data: bytes, extension: str) -> tuple[str, str, i
     
     Protections:
     1. Safe filename normalization (no path traversal)
-    2. Disk space check (CRITICAL: prevents disk exhaustion)
-    3. Atomic write with unique UUID
-    4. Returns upload_id, storage_path, file_size
+    2. Ensure directory exists before disk space check (CRITICAL: prevents FileNotFoundError)
+    3. Disk space check (CRITICAL: prevents disk exhaustion)
+    4. Atomic write with unique UUID
+    5. Returns upload_id, storage_path, file_size
     
     Raises:
         IOError: If insufficient disk space
@@ -578,6 +579,10 @@ def save_upload(filename: str, data: bytes, extension: str) -> tuple[str, str, i
         raise ValueError(f"File exceeds max size: {len(data)} > {MAX_UPLOAD_SIZE_BYTES}")
     
     root = Path(os.getenv(UPLOAD_DIR_ENV, DEFAULT_UPLOAD_DIR))
+    
+    # SECURITY FIX: Create directory BEFORE calling disk_usage
+    # This prevents FileNotFoundError on first run if directory doesn't exist
+    root.mkdir(parents=True, exist_ok=True)
     
     # CRITICAL: Check disk space before writing (prevents disk exhaustion attacks)
     stat = shutil.disk_usage(root)
@@ -593,7 +598,6 @@ def save_upload(filename: str, data: bytes, extension: str) -> tuple[str, str, i
     safe_stem = re.sub(r"[^A-Za-z0-9._-]", "_", Path(original_name).stem)[:80] or "file"
     target_name = f"{upload_id}_{safe_stem}{extension}"
 
-    root.mkdir(parents=True, exist_ok=True)
     target = root / target_name
     
     # Atomic write: write entire file at once

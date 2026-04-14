@@ -1,6 +1,9 @@
+import logging
+
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 
 from trainrail_api.limiter_setup import limiter
+from trainrail_api.logging_utils import log_structured
 from trainrail_api.schemas.uploads import UploadFileResponse
 from trainrail_api.security import require_api_key
 from trainrail_api.services.upload_security import (
@@ -13,6 +16,8 @@ from trainrail_api.services.upload_sandbox import (
     ThreatLevel,
     get_sandbox_recommendation,
 )
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/uploads", tags=["uploads"], dependencies=[Depends(require_api_key)])
 
@@ -58,18 +63,32 @@ async def upload_file_endpoint(
         except ValueError:
             raise HTTPException(status_code=400, detail="Invalid Content-Length header")
     
-    # ========== Step 2: Read File Data (with size check) ==========
-    # Use await file.read() for proper async handling of SpooledTemporaryFile
+    # ========== Step 2: Read File Data (streaming with size check) ==========
+    # SECURITY FIX: Read in bounded chunks to prevent memory exhaustion
+    # Even if Content-Length is omitted/spoofed, chunked reading rejects oversized uploads
     try:
-        data = await file.read()
-        if len(data) > MAX_UPLOAD_SIZE_BYTES:
-            raise HTTPException(
-                status_code=413,
-                detail=f"File size exceeded: {len(data)} > {MAX_UPLOAD_SIZE_BYTES}",
-            )
+        data = b""
+        chunk_size = 1024 * 1024  # 1MB chunks
+        while True:
+            chunk = await file.read(chunk_size)
+            if not chunk:
+                break
+            data += chunk
+            if len(data) > MAX_UPLOAD_SIZE_BYTES:
+                raise HTTPException(
+                    status_code=413,
+                    detail=f"File size exceeded: {len(data)} > {MAX_UPLOAD_SIZE_BYTES}",
+                )
     except HTTPException:
         raise
     except Exception as e:
+        log_structured(
+            logger,
+            "error",
+            "upload_read_error",
+            filename=file.filename or "unknown",
+            error=str(e),
+        )
         raise HTTPException(
             status_code=400,
             detail=f"Error reading upload: {str(e)}"
@@ -99,13 +118,30 @@ async def upload_file_endpoint(
             # WARN if suspicious (but allow processing)
             if sandbox_result.threat_level == ThreatLevel.SUSPICIOUS:
                 recommendation = get_sandbox_recommendation(sandbox_result)
-                print(f"⚠️  SANDBOX WARNING for {file.filename}:\n{recommendation}")
+                log_structured(
+                    logger,
+                    "warning",
+                    "upload_sandbox_warning",
+                    filename=file.filename or "unknown",
+                    upload_id=request.state.upload_id if hasattr(request.state, "upload_id") else "",
+                    threat_level=sandbox_result.threat_level.value,
+                    threat_category=sandbox_result.threat_category.value,
+                    warnings=sandbox_result.warnings,
+                    recommendation=recommendation,
+                )
         
         except HTTPException:
             raise
         except Exception as e:
             # Log but don't fail on sandbox analysis errors
-            print(f"❌ Sandbox analysis error for {file.filename}: {e}")
+            log_structured(
+                logger,
+                "error",
+                "upload_sandbox_error",
+                filename=file.filename or "unknown",
+                upload_id=request.state.upload_id if hasattr(request.state, "upload_id") else "",
+                error=str(e),
+            )
     
     # ========== Step 5: Save File (with disk space check) ==========
     try:
