@@ -381,10 +381,10 @@ class TestAttackScenarios:
         malicious_filename = "../../../etc/passwd"
         data = b"test,data\n"
         
-        # Should normalize to just "passwd"
         result = validate_upload(malicious_filename, data)
-        # May fail extension check, but filename is sanitized
-        assert ".passwd" in result.error or result.extension == ""
+        # Path is sanitized to "passwd" (no extension)
+        assert not result.is_valid
+        assert result.extension == "" or "extension" in result.error.lower()
     
     def test_null_byte_injection_blocked(self):
         """Ensure null byte injection attempts fail."""

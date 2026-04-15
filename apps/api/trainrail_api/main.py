@@ -54,12 +54,17 @@ async def rate_limit_exceeded_handler(request: Request, exc: RateLimitExceeded) 
     consistent error responses across all error types (400, 429, etc).
     """
     request_id = getattr(request.state, "request_id", "unknown")
+    
+    # Extract limit info and convert to serializable format
+    # exc.limit may be a Limit object, convert to string representation
+    limit_str = str(getattr(exc, "limit", "unknown"))
+    
     payload = ErrorEnvelope(
         error="rate_limit_exceeded",
         message=f"Rate limit exceeded: {exc.detail}",
         details=[
             {
-                "limit": getattr(exc, "limit", "unknown"),
+                "limit": limit_str,
                 "request_id": request_id,
             }
         ]

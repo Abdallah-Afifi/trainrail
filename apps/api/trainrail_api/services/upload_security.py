@@ -480,45 +480,25 @@ def _normalized_extension(filename: str) -> str:
 
 def _has_double_extension(filename: str) -> bool:
     """
-    Detect dangerous double/multiple extensions (e.g., shell.php.jpg).
+    Detect files with multiple extensions (e.g., shell.php.jpg, my.data.csv).
     
-    SECURITY: Rejects when:
-    - Multiple suffixes detected (via Path.suffixes)
-    - Inner suffix matches dangerous executable/script extensions
+    SECURITY: Rejects any filename with multiple extensions to prevent confusion attacks
+    where multiple dots can bypass extension filtering in some contexts.
     
-    Example valid files (allowed):
-    - my.data.csv → ['.data', '.csv'] → inner .data not dangerous → OK
-    - data.backup.json → ['.backup', '.json'] → inner .backup not dangerous → OK
+    Examples:
+    - shell.php.jpg → ['.php', '.jpg'] → 2 extensions → REJECT
+    - my.data.csv → ['.data', '.csv'] → 2 extensions → REJECT
+    - data.txt → ['.txt'] → 1 extension → OK
+    - test.jpg → ['.jpg'] → 1 extension → OK
     
-    Example dangerous files (rejected):
-    - shell.php.jpg → ['.php', '.jpg'] → inner .php is dangerous → REJECT
-    - payload.exe.png → ['.exe', '.png'] → inner .exe is dangerous → REJECT
-    
-    This maintains backward compatibility while blocking extension confusion attacks.
     Reference: https://owasp.org/www-community/attacks/Double_Extension
     """
-    # Dangerous inner extensions that enable code execution
-    DANGEROUS_EXTENSIONS = {
-        ".php", ".phtml", ".php3", ".php4", ".php5", ".php7", ".php8",
-        ".exe", ".com", ".bat", ".cmd", ".scr", ".vbs", ".js", ".jse",
-        ".asp", ".aspx", ".jsp", ".jspx",
-        ".sh", ".bash", ".zsh", ".ksh", ".csh",
-        ".pl", ".py", ".pyc", ".pyo", ".rb", ".jar",
-        ".class", ".so", ".dll", ".dylib", ".bin", ".elf",
-    }
-    
     clean_filename = filename.replace('\x00', '').replace('/', '').replace('\\', '')
     name = Path(clean_filename).name
     suffixes = Path(name).suffixes
     
-    # If >1 suffix, check if any inner suffix is dangerous
-    if len(suffixes) > 1:
-        # Check all but the last suffix (inner suffixes)
-        for inner_suffix in suffixes[:-1]:
-            if inner_suffix.lower() in DANGEROUS_EXTENSIONS:
-                return True  # Block: found dangerous inner extension
-    
-    return False  # OK: single extension or no dangerous inner extensions
+    # Reject if more than one extension found
+    return len(suffixes) > 1
 
 
 def validate_upload(filename: str, data: bytes) -> UploadValidationResult:
