@@ -8,6 +8,7 @@ from trainrail_api.schemas.uploads import UploadFileResponse
 from trainrail_api.security import require_api_key
 from trainrail_api.services.upload_security import (
     MAX_UPLOAD_SIZE_BYTES,
+    REQUIRE_SANDBOXING,
     save_upload,
     validate_upload,
 )
@@ -123,7 +124,7 @@ async def upload_file_endpoint(
                     "warning",
                     "upload_sandbox_warning",
                     filename=file.filename or "unknown",
-                    upload_id=request.state.upload_id if hasattr(request.state, "upload_id") else "",
+                    upload_id=request.state.upload_id,
                     threat_level=sandbox_result.threat_level.value,
                     threat_category=sandbox_result.threat_category.value,
                     warnings=sandbox_result.warnings,
@@ -133,15 +134,23 @@ async def upload_file_endpoint(
         except HTTPException:
             raise
         except Exception as e:
-            # Log but don't fail on sandbox analysis errors
+            # FAIL CLOSED: When REQUIRE_SANDBOXING=True, reject uploads if sandbox analysis fails
+            # This prevents bypass of malware detection due to analysis errors (e.g., corrupt ZIPFile)
+            error_msg = f"Sandbox analysis failed: {str(e)}"
             log_structured(
                 logger,
                 "error",
                 "upload_sandbox_error",
                 filename=file.filename or "unknown",
-                upload_id=request.state.upload_id if hasattr(request.state, "upload_id") else "",
+                upload_id=request.state.upload_id,
                 error=str(e),
+                require_sandboxing=REQUIRE_SANDBOXING,
             )
+            if REQUIRE_SANDBOXING:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"File security analysis failed (required for {validation.extension} format)"
+                )
     
     # ========== Step 5: Save File (with disk space check) ==========
     try:

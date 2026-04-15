@@ -13,16 +13,12 @@ Run with: pytest tests/test_upload_security_comprehensive.py -v
 
 import io
 import json
-import uuid
 import zipfile
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
-from fastapi import HTTPException
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import Session, sessionmaker
 
 from trainrail_api.main import app
 from trainrail_api.services.upload_sandbox import (
@@ -84,6 +80,14 @@ def create_pickle_gadget_payload() -> bytes:
     # This WOULD execute os.system if unpickled, but we're just testing detection
     # The gadget uses pickle REDUCE opcode with os.system
     return b'\x80\x04\x95\x1f\x00\x00\x00\x00\x00\x00\x00\x8c\x02os\x94\x8c\x06system\x94\x93\x94(\x8c\x02id\x94t\x94.'
+
+
+def create_valid_pickle() -> bytes:
+    """Create a simple valid pickle file for testing warnings."""
+    import pickle
+    # Simple pickle: just serialize an empty dict
+    data = {"model": "test"}
+    return pickle.dumps(data)
 
 
 # ============================================================================
@@ -301,17 +305,58 @@ class TestUploadEndpointSecurity:
         # Should reject without API key
         assert response.status_code in {401, 403}
     
-    def test_upload_returns_warning_for_risky_formats(self):
-        """Ensure response includes warnings for high-risk formats."""
-        # This would require valid API key setup
-        # Placeholder for integration test
-        pass
+    def test_upload_returns_warning_for_risky_formats(self, auth_headers: dict[str, str], monkeypatch, tmp_path: Path) -> None:
+        """Ensure response includes warnings for high-risk formats like .pkl."""
+        monkeypatch.setenv("TRAINRAIL_UPLOAD_DIR", str(tmp_path))
+        
+        # Create a valid pickle file (safe data, but format requires warning)
+        pickle_data = create_valid_pickle()
+        
+        files = {"file": ("model.pkl", io.BytesIO(pickle_data), "application/octet-stream")}
+        response = client.post("/uploads/file", files=files, headers=auth_headers)
+        
+        # Should accept (passes all checks) but include warning
+        assert response.status_code == 200
+        payload = response.json()
+        
+        # Response should include warning about pickle format
+        # Warning is in the response object
+        assert "warning" in payload or "message" in str(response.text).lower()
+        
+        # For .pkl files, we expect a warning about RCE risk
+        warning_text = payload.get("warning", "")
+        assert "weights_only" in warning_text or "sandbox" in warning_text.lower() or "pickle" in warning_text.lower()
     
-    def test_rate_limiting_applies(self):
-        """Ensure rate limiting is enforced."""
-        # Rate limit: 10/minute per IP
-        # Would need to send 11+ requests to trigger
-        pass
+    def test_rate_limiting_applies(self, auth_headers: dict[str, str], monkeypatch, tmp_path: Path) -> None:
+        """Ensure rate limiting is enforced (10/minute per API key)."""
+        monkeypatch.setenv("TRAINRAIL_UPLOAD_DIR", str(tmp_path))
+        
+        # CSV is a simple format that will pass validation quickly
+        csv_data = b"a,b,c\n1,2,3\n"
+        files = {"file": ("test.csv", io.BytesIO(csv_data), "text/csv")}
+        
+        # Send 11 requests (limit is 10/minute)
+        # Collect responses to check for 429 at some point
+        responses = []
+        for i in range(11):
+            response = client.post("/uploads/file", files=files, headers=auth_headers)
+            responses.append(response)
+        
+        # At least one response should be a 429 (rate limited)
+        status_codes = [r.status_code for r in responses]
+        assert 429 in status_codes, f"Expected 429 rate limit in responses, got: {status_codes}"
+        
+        # Verify 429 response has proper error format (ErrorEnvelope)
+        rate_limited_response = [r for r in responses if r.status_code == 429][0]
+        error_body = rate_limited_response.json()
+        
+        # Should have ErrorEnvelope format: {error, message, details}
+        assert "error" in error_body
+        assert "message" in error_body
+        assert "details" in error_body
+        
+        # Should include request_id for traceability
+        assert "request_id" in error_body.get("details", [{}])[0]
 
 
 # ============================================================================

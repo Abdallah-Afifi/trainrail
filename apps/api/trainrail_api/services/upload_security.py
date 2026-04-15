@@ -103,10 +103,23 @@ def _is_feather(data: bytes) -> bool:
 
 def _is_parquet(data: bytes) -> bool:
     """
-    Validate Parquet format.
-    SECURITY FIX: Don't check ending; it's expensive for large files.
+    Validate Parquet format with both header and footer magic.
+    
+    Parquet files must start with 'PAR1' and end with 'PAR1' according to spec.
+    Checking the last 4 bytes is O(1) on bytes; dropping the footer check makes
+    it easier for non-Parquet binaries to pass validation.
+    
+    Reference: https://parquet.apache.org/docs/file-format/
     """
-    return len(data) >= 8 and data.startswith(b"PAR1")
+    if len(data) < 12:  # Minimum: 4 (header) + 4 (footer) + metadata
+        return False
+    # Check both header (required by format)
+    if not data.startswith(b"PAR1"):
+        return False
+    # Check footer (part of Parquet format spec; O(1) operation)
+    if not data.endswith(b"PAR1"):
+        return False
+    return True
 
 
 def _is_xls(data: bytes) -> bool:
@@ -467,16 +480,45 @@ def _normalized_extension(filename: str) -> str:
 
 def _has_double_extension(filename: str) -> bool:
     """
-    Detect double/multiple extensions (e.g., shell.php.jpg).
-    SECURITY FIX: Reject files with multiple dots in the stem to prevent extension confusion.
-    Example: shell.php.jpg → stem='shell.php' → len(parts)=2 → REJECT
+    Detect dangerous double/multiple extensions (e.g., shell.php.jpg).
+    
+    SECURITY: Rejects when:
+    - Multiple suffixes detected (via Path.suffixes)
+    - Inner suffix matches dangerous executable/script extensions
+    
+    Example valid files (allowed):
+    - my.data.csv → ['.data', '.csv'] → inner .data not dangerous → OK
+    - data.backup.json → ['.backup', '.json'] → inner .backup not dangerous → OK
+    
+    Example dangerous files (rejected):
+    - shell.php.jpg → ['.php', '.jpg'] → inner .php is dangerous → REJECT
+    - payload.exe.png → ['.exe', '.png'] → inner .exe is dangerous → REJECT
+    
+    This maintains backward compatibility while blocking extension confusion attacks.
+    Reference: https://owasp.org/www-community/attacks/Double_Extension
     """
-    # Sanitize filename first to prevent null-byte bypass
+    # Dangerous inner extensions that enable code execution
+    DANGEROUS_EXTENSIONS = {
+        ".php", ".phtml", ".php3", ".php4", ".php5", ".php7", ".php8",
+        ".exe", ".com", ".bat", ".cmd", ".scr", ".vbs", ".js", ".jse",
+        ".asp", ".aspx", ".jsp", ".jspx",
+        ".sh", ".bash", ".zsh", ".ksh", ".csh",
+        ".pl", ".py", ".pyc", ".pyo", ".rb", ".jar",
+        ".class", ".so", ".dll", ".dylib", ".bin", ".elf",
+    }
+    
     clean_filename = filename.replace('\x00', '').replace('/', '').replace('\\', '')
     name = Path(clean_filename).name
-    stem = Path(name).stem
-    # Count dots in stem; if >0, reject (indicates double extension)
-    return "." in stem
+    suffixes = Path(name).suffixes
+    
+    # If >1 suffix, check if any inner suffix is dangerous
+    if len(suffixes) > 1:
+        # Check all but the last suffix (inner suffixes)
+        for inner_suffix in suffixes[:-1]:
+            if inner_suffix.lower() in DANGEROUS_EXTENSIONS:
+                return True  # Block: found dangerous inner extension
+    
+    return False  # OK: single extension or no dangerous inner extensions
 
 
 def validate_upload(filename: str, data: bytes) -> UploadValidationResult:

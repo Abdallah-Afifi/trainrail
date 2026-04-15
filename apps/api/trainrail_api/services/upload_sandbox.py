@@ -208,7 +208,22 @@ def _detect_yaml_gadgets(data: bytes) -> tuple[bool, list[str]]:
 
 
 def _detect_zip_contents_bomb(data: bytes) -> tuple[bool, list[str]]:
-    """Detect suspicious ZIP archive contents (bombs, huge files)."""
+    """
+    Detect suspicious ZIP archive contents and compression bombs.
+    
+    Enforces hard limits:
+    - Total uncompressed size: 500MB (prevent disk exhaustion)
+    - Per-entry uncompressed size: 100MB (prevent huge decompressed files)
+    - Entry count: 10,000 (prevent file table exhaustion)
+    - Compression ratio: 100:1 (detect classic zip bombs like 42.zip)
+    
+    Reference: https://en.wikipedia.org/wiki/Zip_bomb
+    """
+    MAX_TOTAL_UNCOMPRESSED = 500 * 1024 * 1024  # 500MB total
+    MAX_ENTRY_SIZE = 100 * 1024 * 1024  # 100MB per entry
+    MAX_ENTRIES = 10_000  # Prevent entry table exhaustion
+    MAX_COMPRESSION_RATIO = 100  # 100:1 compression (bombs typically >1000:1)
+    
     warnings = []
     
     if not data.startswith((b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08")):
@@ -217,25 +232,48 @@ def _detect_zip_contents_bomb(data: bytes) -> tuple[bool, list[str]]:
     try:
         with zipfile.ZipFile(io.BytesIO(data), "r") as zf:
             total_uncompressed = 0
+            entry_count = 0
             suspicious_files = []
             
             for info in zf.infolist():
-                total_uncompressed += info.file_size
+                entry_count += 1
+                uncompressed_size = info.file_size
+                total_uncompressed += uncompressed_size
+                
+                # Hard limit: per-entry uncompressed size
+                if uncompressed_size > MAX_ENTRY_SIZE:
+                    warnings.append(
+                        f"Entry '{info.filename}' exceeds size limit: "
+                        f"{uncompressed_size / (1024*1024):.1f}MB > {MAX_ENTRY_SIZE / (1024*1024):.0f}MB"
+                    )
                 
                 # Check for suspicious filenames
                 if any(x in info.filename.lower() for x in ["shell", "backdoor", "virus", "malware"]):
                     suspicious_files.append(info.filename)
                 
                 # Check for executable files
-                if info.filename.lower().endswith((".exe", ".sh", ".bat", ".cmd", ".dll", ".so")):
+                if info.filename.lower().endswith((".exe", ".sh", ".bat", ".cmd", ".dll", ".so", ".bin")):
                     suspicious_files.append(f"{info.filename} (executable)")
             
-            # Check compression ratio
+            # Hard limit: total uncompressed size
+            if total_uncompressed > MAX_TOTAL_UNCOMPRESSED:
+                warnings.append(
+                    f"Archive uncompressed size exceeds limit: "
+                    f"{total_uncompressed / (1024*1024):.1f}MB > {MAX_TOTAL_UNCOMPRESSED / (1024*1024):.0f}MB"
+                )
+            
+            # Hard limit: entry count
+            if entry_count > MAX_ENTRIES:
+                warnings.append(f"Archive contains too many entries: {entry_count} > {MAX_ENTRIES}")
+            
+            # Compression ratio heuristic: detect classic bombs (42.zip uses ~6000:1)
             compressed_size = len(data)
-            if compressed_size > 0 and compressed_size < 1024 * 1024:  # Small compressed size
+            if compressed_size > 0 and total_uncompressed > 0:
                 ratio = total_uncompressed / compressed_size
-                if ratio > 100:  # 100:1 compression ratio (suspicious)
-                    warnings.append(f"Suspicious compression ratio: {ratio:.0f}:1 (bomb indicator)")
+                if ratio > MAX_COMPRESSION_RATIO:
+                    warnings.append(
+                        f"Highly suspicious compression ratio: {ratio:.0f}:1 (classic zip bomb indicator)"
+                    )
             
             if suspicious_files:
                 warnings.append(f"Suspicious files in archive: {', '.join(suspicious_files[:5])}")
