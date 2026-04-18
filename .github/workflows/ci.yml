@@ -34,7 +34,7 @@ jobs:
           deps = data.get('project', {}).get('dependencies', [])
           if deps:
             subprocess.check_call(['python', '-m', 'pip', 'install', *deps])
-          subprocess.check_call(['python', '-m', 'pip', 'install', 'pytest', 'httpx'])
+          subprocess.check_call(['python', '-m', 'pip', 'install', 'pytest', 'pytest-asyncio', 'httpx'])
           PY
 
       - name: Run tests

@@ -1,0 +1,4783 @@
+{
+  "run_tag": "192701",
+  "api_url": "http://127.0.0.1:8000",
+  "started_at": "2026-04-06T19:27:13.995779+00:00",
+  "summary": {
+    "total_steps": 98,
+    "passed": 98,
+    "failed": 0,
+    "success": true
+  },
+  "resources": {
+    "workspace_id": "ws_5448ad00edb9",
+    "dataset_id": "dataset_95bd24f4040a",
+    "dataset_version_id": "dsv_64433af3306f",
+    "quality_report_id": "dq_a47127f6e137",
+    "environment_profile_id": "ep_51c893a475ce",
+    "environment_profile_version_id": "epv_c55bb7747ea1",
+    "training_template_id": "tmpl_7b3063db8007",
+    "quick_launch_run_id": "run_f4cb2e8b9132",
+    "second_run_id": "run_27e31fbbb4fe",
+    "failed_run_id": "run_3eb89cf07caf",
+    "decision_run_id": "run_5104a7734e42",
+    "reject_run_id": "run_21c8c5f8a637",
+    "clone_run_id": "run_f38fb69a3497",
+    "eval_job_id": 1
+  },
+  "steps": [
+    {
+      "name": "health_check",
+      "ok": true,
+      "details": "healthy on attempt 1"
+    },
+    {
+      "name": "health_endpoint",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "preflight",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "preflight_score",
+      "ok": true,
+      "details": "score present"
+    },
+    {
+      "name": "create_workspace",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "list_workspaces",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "get_workspace",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "create_dataset",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "list_datasets",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "create_dataset_version",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "list_dataset_versions",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "get_dataset_version",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "create_quality_report",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "dataset_readiness",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "dataset_readiness_score",
+      "ok": true,
+      "details": "readiness_score=94"
+    },
+    {
+      "name": "get_quality_report",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "create_environment_profile",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "list_environment_profiles",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "create_environment_profile_version",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "list_environment_versions",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "get_environment_version",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "validate_environment_pass",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "environment_validation_result",
+      "ok": true,
+      "details": "result=pass"
+    },
+    {
+      "name": "list_environment_validations",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "validation_history_nonempty",
+      "ok": true,
+      "details": "total_validations=1"
+    },
+    {
+      "name": "environment_validation_summary",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "environment_recommendation",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "environment_drift_analysis",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "environment_promotion_state",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "bootstrap_default_templates",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "create_template",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "list_templates",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "get_template",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "validate_run_contract",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "run_contract_valid",
+      "ok": true,
+      "details": "result=pass"
+    },
+    {
+      "name": "template_promotion_state",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "template_promote",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "runs_recommend_config",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "runs_dry_run_validation",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "runs_precheck",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "runs_budget_policy",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "runs_estimate",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "runs_guardrail_check",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "runs_quick_launch",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "create_second_run",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "run_status_poll_1",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "run_status_poll_2",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "run_status_poll_3",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "run_status_poll_4",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "run_status_poll_5",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "run_status_poll_6",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "run_terminal_state",
+      "ok": true,
+      "details": "run=run_f4cb2e8b9132 status=succeeded"
+    },
+    {
+      "name": "run_status_poll_1",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "run_status_poll_2",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "run_status_poll_3",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "run_status_poll_4",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "run_status_poll_5",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "run_status_poll_6",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "run_terminal_state",
+      "ok": true,
+      "details": "run=run_27e31fbbb4fe status=succeeded"
+    },
+    {
+      "name": "run_events",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "run_diagnose",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "run_lineage",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "create_failed_run_candidate",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "failed_run_stop_loss",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "failed_run_diagnose",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "triage_has_recommendation",
+      "ok": true,
+      "details": "diagnosis includes suggested remediation"
+    },
+    {
+      "name": "run_create_approval_gate",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "run_approve",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "run_add_annotation",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "run_list_annotations",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "run_decision_log",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "create_decision_run",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "decision_run_create_approval_gate",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "decision_run_approval_decision",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "create_reject_run",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "reject_run_create_approval_gate",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "reject_run_reject_alias",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "run_stop_loss",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "run_clone",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "run_compare",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "eval_create_job",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "eval_get_job",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "eval_get_job_for_run",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "eval_update_job",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "eval_check_thresholds",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "eval_list_jobs",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "run_promotion_readiness",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "metrics_overview",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "metrics_overview_window",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "metrics_create_baseline",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "metrics_create_snapshot",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "metrics_list_snapshots",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "metrics_latest_snapshot",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "run_promote",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "validate_environment_fail_case",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "list_environment_validations_after_fail",
+      "ok": true,
+      "details": "HTTP 200"
+    },
+    {
+      "name": "validation_history_after_fail",
+      "ok": true,
+      "details": "total_validations=2"
+    },
+    {
+      "name": "template_deprecate",
+      "ok": true,
+      "details": "HTTP 200"
+    }
+  ],
+  "responses": {
+    "health_endpoint": {
+      "method": "GET",
+      "path": "/health",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": {
+        "status": "ok",
+        "service": "trainrail-api"
+      }
+    },
+    "preflight": {
+      "method": "POST",
+      "path": "/preflight",
+      "query": {},
+      "payload": {
+        "instance_type": "g5.2xlarge",
+        "image": "nvidia/cuda:12.1.0-runtime-ubuntu22.04",
+        "framework": "pytorch-2.2",
+        "script_path": "train.py"
+      },
+      "status": 200,
+      "response": {
+        "result": "pass",
+        "score": 100,
+        "checks": [
+          {
+            "name": "gpu_detected",
+            "passed": true,
+            "detail": "Detected 1 GPU(s): GeForce RTX 2070 with Max-Q Design"
+          },
+          {
+            "name": "cuda_compat",
+            "passed": true,
+            "detail": "CUDA marker found and nvidia-smi is responsive"
+          },
+          {
+            "name": "disk_space",
+            "passed": true,
+            "detail": "Free disk: 352.5 GB (min 20 GB)"
+          },
+          {
+            "name": "network",
+            "passed": true,
+            "detail": "Connected to artifact endpoint example.com:443"
+          }
+        ],
+        "remediation": [
+          "No action needed"
+        ]
+      }
+    },
+    "create_workspace": {
+      "method": "POST",
+      "path": "/workspaces",
+      "query": {},
+      "payload": {
+        "org_id": "platform",
+        "name": "demo-workspace-192701",
+        "members": [
+          {
+            "user_id": "alice",
+            "role": "approver"
+          },
+          {
+            "user_id": "bob",
+            "role": "editor"
+          }
+        ]
+      },
+      "status": 200,
+      "response": {
+        "workspace_id": "ws_5448ad00edb9",
+        "org_id": "platform",
+        "name": "demo-workspace-192701",
+        "members": [
+          {
+            "user_id": "alice",
+            "role": "approver"
+          },
+          {
+            "user_id": "bob",
+            "role": "editor"
+          }
+        ],
+        "created_at": "2026-04-06T19:27:02.149074"
+      }
+    },
+    "list_workspaces": {
+      "method": "GET",
+      "path": "/workspaces",
+      "query": {
+        "org_id": "platform"
+      },
+      "payload": null,
+      "status": 200,
+      "response": [
+        {
+          "workspace_id": "ws_5448ad00edb9",
+          "org_id": "platform",
+          "name": "demo-workspace-192701",
+          "members": [
+            {
+              "user_id": "alice",
+              "role": "approver"
+            },
+            {
+              "user_id": "bob",
+              "role": "editor"
+            }
+          ],
+          "created_at": "2026-04-06T19:27:02.149074"
+        },
+        {
+          "workspace_id": "ws_2a903d6bb258",
+          "org_id": "platform",
+          "name": "demo-workspace-192334",
+          "members": [
+            {
+              "user_id": "alice",
+              "role": "approver"
+            },
+            {
+              "user_id": "bob",
+              "role": "editor"
+            }
+          ],
+          "created_at": "2026-04-06T19:23:34.781035"
+        },
+        {
+          "workspace_id": "ws_d34c0dfa399d",
+          "org_id": "platform",
+          "name": "ml-team-workspace",
+          "members": [
+            {
+              "user_id": "u-admin",
+              "role": "admin"
+            },
+            {
+              "user_id": "u-approver",
+              "role": "approver"
+            }
+          ],
+          "created_at": "2026-04-06T19:13:08.844607"
+        },
+        {
+          "workspace_id": "ws_39138a99d22b",
+          "org_id": "platform",
+          "name": "ml-team-workspace",
+          "members": [
+            {
+              "user_id": "u-admin",
+              "role": "admin"
+            },
+            {
+              "user_id": "u-approver",
+              "role": "approver"
+            }
+          ],
+          "created_at": "2026-04-06T18:31:01.729336"
+        }
+      ]
+    },
+    "get_workspace": {
+      "method": "GET",
+      "path": "/workspaces/ws_5448ad00edb9",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": {
+        "workspace_id": "ws_5448ad00edb9",
+        "org_id": "platform",
+        "name": "demo-workspace-192701",
+        "members": [
+          {
+            "user_id": "alice",
+            "role": "approver"
+          },
+          {
+            "user_id": "bob",
+            "role": "editor"
+          }
+        ],
+        "created_at": "2026-04-06T19:27:02.149074"
+      }
+    },
+    "create_dataset": {
+      "method": "POST",
+      "path": "/datasets",
+      "query": {},
+      "payload": {
+        "name": "demo-dataset-192701",
+        "description": "Full demo dataset"
+      },
+      "status": 200,
+      "response": {
+        "dataset_id": "dataset_95bd24f4040a",
+        "name": "demo-dataset-192701",
+        "description": "Full demo dataset",
+        "created_at": "2026-04-06T19:27:02.221502"
+      }
+    },
+    "list_datasets": {
+      "method": "GET",
+      "path": "/datasets",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": [
+        {
+          "dataset_id": "dataset_95bd24f4040a",
+          "name": "demo-dataset-192701",
+          "description": "Full demo dataset",
+          "created_at": "2026-04-06T19:27:02.221502"
+        },
+        {
+          "dataset_id": "dataset_21a2a013d577",
+          "name": "demo-dataset-192334",
+          "description": "Full demo dataset",
+          "created_at": "2026-04-06T19:23:34.849471"
+        },
+        {
+          "dataset_id": "dataset_758f04f6a83d",
+          "name": "promote-block-dataset",
+          "description": "Promotion blocked dataset",
+          "created_at": "2026-04-06T19:13:12.510791"
+        },
+        {
+          "dataset_id": "dataset_8c355614f13b",
+          "name": "promote-dataset",
+          "description": "Promotion pass dataset",
+          "created_at": "2026-04-06T19:13:12.305080"
+        },
+        {
+          "dataset_id": "dataset_a717a9eed884",
+          "name": "diagnose-dataset",
+          "description": "Failure diagnosis dataset",
+          "created_at": "2026-04-06T19:13:12.150499"
+        },
+        {
+          "dataset_id": "dataset_389b77d4c99d",
+          "name": "compare-clone-dataset",
+          "description": "Compare clone dataset",
+          "created_at": "2026-04-06T19:13:11.950643"
+        },
+        {
+          "dataset_id": "dataset_f033fb3c0516",
+          "name": "support-dataset",
+          "description": "Support fine-tuning data",
+          "created_at": "2026-04-06T19:13:11.819931"
+        },
+        {
+          "dataset_id": "dataset_2056245c71c4",
+          "name": "test",
+          "description": "test",
+          "created_at": "2026-04-06T19:13:11.449773"
+        },
+        {
+          "dataset_id": "dataset_d80d6e551b75",
+          "name": "full-workflow-dataset",
+          "description": "Full workflow test dataset",
+          "created_at": "2026-04-06T19:13:11.295139"
+        },
+        {
+          "dataset_id": "dataset_82392d3d5d59",
+          "name": "parent-ds",
+          "description": "Parent",
+          "created_at": "2026-04-06T19:13:11.158089"
+        },
+        {
+          "dataset_id": "dataset_08e753e6a481",
+          "name": "test-dataset-e2e",
+          "description": "E2E test dataset",
+          "created_at": "2026-04-06T19:13:11.146709"
+        },
+        {
+          "dataset_id": "dataset_e3c069e08d99",
+          "name": "track-a-distributed-executor",
+          "description": "Track A dataset",
+          "created_at": "2026-04-06T19:13:11.033103"
+        },
+        {
+          "dataset_id": "dataset_701a18a0f202",
+          "name": "track-a-infer-dpo-template",
+          "description": "Track A dataset",
+          "created_at": "2026-04-06T19:13:10.930758"
+        },
+        {
+          "dataset_id": "dataset_4ee5c953bb7c",
+          "name": "track-a-malformed-readiness",
+          "description": "Track A dataset",
+          "created_at": "2026-04-06T19:13:10.863751"
+        },
+        {
+          "dataset_id": "dataset_94bc124e8348",
+          "name": "track-a-invalid-batch-size",
+          "description": "Track A dataset",
+          "created_at": "2026-04-06T19:13:10.751349"
+        },
+        {
+          "dataset_id": "dataset_ac19808e537c",
+          "name": "track-a-template-collision",
+          "description": "Track A dataset",
+          "created_at": "2026-04-06T19:13:10.601610"
+        },
+        {
+          "dataset_id": "dataset_379f7374afdf",
+          "name": "track-a-quick-launch",
+          "description": "Track A dataset",
+          "created_at": "2026-04-06T19:13:10.454902"
+        },
+        {
+          "dataset_id": "dataset_4f3299b5f524",
+          "name": "track-a-guardrail",
+          "description": "Track A dataset",
+          "created_at": "2026-04-06T19:13:10.372874"
+        },
+        {
+          "dataset_id": "dataset_99bcdd9736d1",
+          "name": "track-a-readiness-low",
+          "description": "Track A dataset",
+          "created_at": "2026-04-06T19:13:10.330032"
+        },
+        {
+          "dataset_id": "dataset_86f729705a2b",
+          "name": "env-check-dataset",
+          "description": "env policy checks",
+          "created_at": "2026-04-06T19:13:09.948874"
+        },
+        {
+          "dataset_id": "dataset_963974bb05b0",
+          "name": "support-dataset",
+          "description": "customer support data",
+          "created_at": "2026-04-06T19:13:09.481658"
+        },
+        {
+          "dataset_id": "dataset_0e39b27cb646",
+          "name": "track-d-dataset",
+          "description": "Track D dataset",
+          "created_at": "2026-04-06T19:13:09.214528"
+        },
+        {
+          "dataset_id": "dataset_74b6e3547190",
+          "name": "track-d-dataset",
+          "description": "Track D dataset",
+          "created_at": "2026-04-06T19:13:09.099178"
+        },
+        {
+          "dataset_id": "dataset_8d2b4ce8b217",
+          "name": "track-d-dataset",
+          "description": "Track D dataset",
+          "created_at": "2026-04-06T19:13:08.880830"
+        },
+        {
+          "dataset_id": "dataset_0bf327a946da",
+          "name": "track-d-dataset",
+          "description": "Track D dataset",
+          "created_at": "2026-04-06T19:13:08.618549"
+        },
+        {
+          "dataset_id": "dataset_8a6c07cfd0f3",
+          "name": "track-d-dataset",
+          "description": "Track D dataset",
+          "created_at": "2026-04-06T19:13:08.530175"
+        },
+        {
+          "dataset_id": "dataset_10a21dc55238",
+          "name": "track-d-dataset",
+          "description": "Track D dataset",
+          "created_at": "2026-04-06T19:13:08.353721"
+        },
+        {
+          "dataset_id": "dataset_d780712939c6",
+          "name": "track-d-dataset",
+          "description": "Track D dataset",
+          "created_at": "2026-04-06T19:13:08.073961"
+        },
+        {
+          "dataset_id": "dataset_236896c3576a",
+          "name": "track-d-dataset",
+          "description": "Track D dataset",
+          "created_at": "2026-04-06T19:13:07.944533"
+        },
+        {
+          "dataset_id": "dataset_daa0a519b390",
+          "name": "promote-block-dataset",
+          "description": "Promotion blocked dataset",
+          "created_at": "2026-04-06T18:31:05.331583"
+        },
+        {
+          "dataset_id": "dataset_e0754f15f4d5",
+          "name": "promote-dataset",
+          "description": "Promotion pass dataset",
+          "created_at": "2026-04-06T18:31:05.136557"
+        },
+        {
+          "dataset_id": "dataset_b093f305fdfa",
+          "name": "diagnose-dataset",
+          "description": "Failure diagnosis dataset",
+          "created_at": "2026-04-06T18:31:04.984287"
+        },
+        {
+          "dataset_id": "dataset_c37ef704a18b",
+          "name": "compare-clone-dataset",
+          "description": "Compare clone dataset",
+          "created_at": "2026-04-06T18:31:04.488948"
+        },
+        {
+          "dataset_id": "dataset_c214c6334c3a",
+          "name": "support-dataset",
+          "description": "Support fine-tuning data",
+          "created_at": "2026-04-06T18:31:04.354384"
+        },
+        {
+          "dataset_id": "dataset_d75541f13a75",
+          "name": "test",
+          "description": "test",
+          "created_at": "2026-04-06T18:31:03.936988"
+        },
+        {
+          "dataset_id": "dataset_d74275404fa4",
+          "name": "full-workflow-dataset",
+          "description": "Full workflow test dataset",
+          "created_at": "2026-04-06T18:31:03.791070"
+        },
+        {
+          "dataset_id": "dataset_f83c21a84959",
+          "name": "parent-ds",
+          "description": "Parent",
+          "created_at": "2026-04-06T18:31:03.622148"
+        },
+        {
+          "dataset_id": "dataset_25242a0fc74f",
+          "name": "test-dataset-e2e",
+          "description": "E2E test dataset",
+          "created_at": "2026-04-06T18:31:03.609427"
+        },
+        {
+          "dataset_id": "dataset_a59d1a1d5482",
+          "name": "track-a-distributed-executor",
+          "description": "Track A dataset",
+          "created_at": "2026-04-06T18:31:03.495685"
+        },
+        {
+          "dataset_id": "dataset_722ba1267e9e",
+          "name": "track-a-infer-dpo-template",
+          "description": "Track A dataset",
+          "created_at": "2026-04-06T18:31:03.417582"
+        },
+        {
+          "dataset_id": "dataset_ae8847e055d8",
+          "name": "track-a-malformed-readiness",
+          "description": "Track A dataset",
+          "created_at": "2026-04-06T18:31:03.366597"
+        },
+        {
+          "dataset_id": "dataset_ca0ef6823b07",
+          "name": "track-a-invalid-batch-size",
+          "description": "Track A dataset",
+          "created_at": "2026-04-06T18:31:03.300336"
+        },
+        {
+          "dataset_id": "dataset_3b2eb31d2572",
+          "name": "track-a-template-collision",
+          "description": "Track A dataset",
+          "created_at": "2026-04-06T18:31:03.184661"
+        },
+        {
+          "dataset_id": "dataset_7a00d61f0139",
+          "name": "track-a-quick-launch",
+          "description": "Track A dataset",
+          "created_at": "2026-04-06T18:31:03.054569"
+        },
+        {
+          "dataset_id": "dataset_fcc86ef715e2",
+          "name": "track-a-guardrail",
+          "description": "Track A dataset",
+          "created_at": "2026-04-06T18:31:02.981937"
+        },
+        {
+          "dataset_id": "dataset_694346436aff",
+          "name": "track-a-readiness-low",
+          "description": "Track A dataset",
+          "created_at": "2026-04-06T18:31:02.941358"
+        },
+        {
+          "dataset_id": "dataset_060a65701f27",
+          "name": "env-check-dataset",
+          "description": "env policy checks",
+          "created_at": "2026-04-06T18:31:02.558723"
+        },
+        {
+          "dataset_id": "dataset_90f99f26560e",
+          "name": "support-dataset",
+          "description": "customer support data",
+          "created_at": "2026-04-06T18:31:02.258059"
+        },
+        {
+          "dataset_id": "dataset_01686cb1e03c",
+          "name": "track-d-dataset",
+          "description": "Track D dataset",
+          "created_at": "2026-04-06T18:31:02.109765"
+        },
+        {
+          "dataset_id": "dataset_106fbe0f753f",
+          "name": "track-d-dataset",
+          "description": "Track D dataset",
+          "created_at": "2026-04-06T18:31:02.002649"
+        },
+        {
+          "dataset_id": "dataset_4f39325bb401",
+          "name": "track-d-dataset",
+          "description": "Track D dataset",
+          "created_at": "2026-04-06T18:31:01.767275"
+        },
+        {
+          "dataset_id": "dataset_379f878cfc85",
+          "name": "track-d-dataset",
+          "description": "Track D dataset",
+          "created_at": "2026-04-06T18:31:01.454114"
+        },
+        {
+          "dataset_id": "dataset_4121f591bd70",
+          "name": "track-d-dataset",
+          "description": "Track D dataset",
+          "created_at": "2026-04-06T18:31:01.363871"
+        },
+        {
+          "dataset_id": "dataset_372c92934d4f",
+          "name": "track-d-dataset",
+          "description": "Track D dataset",
+          "created_at": "2026-04-06T18:31:01.215188"
+        },
+        {
+          "dataset_id": "dataset_13ffb117ca0b",
+          "name": "track-d-dataset",
+          "description": "Track D dataset",
+          "created_at": "2026-04-06T18:31:00.951640"
+        },
+        {
+          "dataset_id": "dataset_987d9c887dd9",
+          "name": "track-d-dataset",
+          "description": "Track D dataset",
+          "created_at": "2026-04-06T18:31:00.815614"
+        },
+        {
+          "dataset_id": "dataset_ad2617cdbc9b",
+          "name": "env-check-dataset",
+          "description": "env policy checks",
+          "created_at": "2026-04-04T12:07:34.935723"
+        },
+        {
+          "dataset_id": "dataset_b8bc1e16e41d",
+          "name": "promote-block-dataset",
+          "description": "Promotion blocked dataset",
+          "created_at": "2026-04-04T12:07:34.424243"
+        },
+        {
+          "dataset_id": "dataset_3352efbaf0e7",
+          "name": "promote-dataset",
+          "description": "Promotion pass dataset",
+          "created_at": "2026-04-04T12:07:34.072903"
+        },
+        {
+          "dataset_id": "dataset_b532ed334419",
+          "name": "diagnose-dataset",
+          "description": "Failure diagnosis dataset",
+          "created_at": "2026-04-04T12:07:33.669424"
+        },
+        {
+          "dataset_id": "dataset_516b967b21e8",
+          "name": "compare-clone-dataset",
+          "description": "Compare clone dataset",
+          "created_at": "2026-04-04T12:07:33.138717"
+        },
+        {
+          "dataset_id": "dataset_4c9910bc0902",
+          "name": "support-dataset",
+          "description": "Support fine-tuning data",
+          "created_at": "2026-04-04T12:07:32.769150"
+        },
+        {
+          "dataset_id": "dataset_bb2815181791",
+          "name": "track-d-dataset",
+          "description": "Track D dataset",
+          "created_at": "2026-04-04T12:05:06.513923"
+        },
+        {
+          "dataset_id": "dataset_9e563fc1cb81",
+          "name": "promote-block-dataset",
+          "description": "Promotion blocked dataset",
+          "created_at": "2026-04-04T11:07:30.906831"
+        },
+        {
+          "dataset_id": "dataset_e3811be29ba7",
+          "name": "promote-dataset",
+          "description": "Promotion pass dataset",
+          "created_at": "2026-04-04T11:07:30.647646"
+        },
+        {
+          "dataset_id": "dataset_927865cde726",
+          "name": "diagnose-dataset",
+          "description": "Failure diagnosis dataset",
+          "created_at": "2026-04-04T11:07:30.432917"
+        },
+        {
+          "dataset_id": "dataset_f0dbdc03c08f",
+          "name": "compare-clone-dataset",
+          "description": "Compare clone dataset",
+          "created_at": "2026-04-04T11:07:30.191320"
+        },
+        {
+          "dataset_id": "dataset_7d338504cf5d",
+          "name": "support-dataset",
+          "description": "Support fine-tuning data",
+          "created_at": "2026-04-04T11:07:29.920501"
+        },
+        {
+          "dataset_id": "dataset_6393f11fbf30",
+          "name": "env-check-dataset",
+          "description": "env policy checks",
+          "created_at": "2026-04-04T11:07:28.757622"
+        },
+        {
+          "dataset_id": "dataset_ebe2e72bc742",
+          "name": "track-a-distributed-executor",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:38:24.618239"
+        },
+        {
+          "dataset_id": "dataset_a4421594876c",
+          "name": "track-a-infer-dpo-template",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:38:24.547781"
+        },
+        {
+          "dataset_id": "dataset_2bcecb05afb1",
+          "name": "track-a-malformed-readiness",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:38:24.502965"
+        },
+        {
+          "dataset_id": "dataset_2d3d5b0d748c",
+          "name": "track-a-invalid-batch-size",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:38:24.440397"
+        },
+        {
+          "dataset_id": "dataset_f6a0971d5adb",
+          "name": "track-a-template-collision",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:38:24.330405"
+        },
+        {
+          "dataset_id": "dataset_3ae1fe90558b",
+          "name": "track-a-quick-launch",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:38:24.142608"
+        },
+        {
+          "dataset_id": "dataset_f3fda9760445",
+          "name": "track-a-guardrail",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:38:24.077088"
+        },
+        {
+          "dataset_id": "dataset_3c6fbae8be51",
+          "name": "track-a-readiness-low",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:38:24.040733"
+        },
+        {
+          "dataset_id": "dataset_ba0c2aa4f458",
+          "name": "promote-block-dataset",
+          "description": "Promotion blocked dataset",
+          "created_at": "2026-04-03T17:38:23.854136"
+        },
+        {
+          "dataset_id": "dataset_b3e25ef044f0",
+          "name": "promote-dataset",
+          "description": "Promotion pass dataset",
+          "created_at": "2026-04-03T17:38:23.622859"
+        },
+        {
+          "dataset_id": "dataset_72d95ee21488",
+          "name": "diagnose-dataset",
+          "description": "Failure diagnosis dataset",
+          "created_at": "2026-04-03T17:38:23.470339"
+        },
+        {
+          "dataset_id": "dataset_6073e819caf4",
+          "name": "compare-clone-dataset",
+          "description": "Compare clone dataset",
+          "created_at": "2026-04-03T17:38:23.294666"
+        },
+        {
+          "dataset_id": "dataset_f581d2fcd71c",
+          "name": "support-dataset",
+          "description": "Support fine-tuning data",
+          "created_at": "2026-04-03T17:38:23.110116"
+        },
+        {
+          "dataset_id": "dataset_d2e4a6707f61",
+          "name": "promote-block-dataset",
+          "description": "Promotion blocked dataset",
+          "created_at": "2026-04-03T17:32:34.647011"
+        },
+        {
+          "dataset_id": "dataset_e68b100912b0",
+          "name": "promote-dataset",
+          "description": "Promotion pass dataset",
+          "created_at": "2026-04-03T17:32:34.455123"
+        },
+        {
+          "dataset_id": "dataset_f20707ec4722",
+          "name": "diagnose-dataset",
+          "description": "Failure diagnosis dataset",
+          "created_at": "2026-04-03T17:32:34.280678"
+        },
+        {
+          "dataset_id": "dataset_0184579bcbf1",
+          "name": "compare-clone-dataset",
+          "description": "Compare clone dataset",
+          "created_at": "2026-04-03T17:32:34.075520"
+        },
+        {
+          "dataset_id": "dataset_fca49de52fe7",
+          "name": "support-dataset",
+          "description": "Support fine-tuning data",
+          "created_at": "2026-04-03T17:32:33.944349"
+        },
+        {
+          "dataset_id": "dataset_66596c708b43",
+          "name": "track-a-distributed-executor",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:32:33.509575"
+        },
+        {
+          "dataset_id": "dataset_b229d2ef639c",
+          "name": "track-a-infer-dpo-template",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:32:33.439743"
+        },
+        {
+          "dataset_id": "dataset_6f88f670b8a2",
+          "name": "track-a-malformed-readiness",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:32:33.394898"
+        },
+        {
+          "dataset_id": "dataset_02053dd5ad12",
+          "name": "track-a-invalid-batch-size",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:32:33.333383"
+        },
+        {
+          "dataset_id": "dataset_da52337efd54",
+          "name": "track-a-template-collision",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:32:33.229058"
+        },
+        {
+          "dataset_id": "dataset_c5199ea8f4ab",
+          "name": "track-a-quick-launch",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:32:33.099945"
+        },
+        {
+          "dataset_id": "dataset_062cdf4c3f53",
+          "name": "track-a-guardrail",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:32:33.030111"
+        },
+        {
+          "dataset_id": "dataset_7018c7bdd931",
+          "name": "track-a-readiness-low",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:32:32.982264"
+        },
+        {
+          "dataset_id": "dataset_e3f1461a93ca",
+          "name": "promote-block-dataset",
+          "description": "Promotion blocked dataset",
+          "created_at": "2026-04-03T17:32:18.378248"
+        },
+        {
+          "dataset_id": "dataset_a63611174b88",
+          "name": "promote-dataset",
+          "description": "Promotion pass dataset",
+          "created_at": "2026-04-03T17:32:18.139910"
+        },
+        {
+          "dataset_id": "dataset_d61c1f53bee2",
+          "name": "x",
+          "description": "x",
+          "created_at": "2026-04-03T17:31:47.491717"
+        },
+        {
+          "dataset_id": "dataset_9eb620919557",
+          "name": "track-a-distributed-executor",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:31:17.924793"
+        },
+        {
+          "dataset_id": "dataset_422d2c059d50",
+          "name": "track-a-infer-dpo-template",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:31:17.856436"
+        },
+        {
+          "dataset_id": "dataset_c2f447b1d1c0",
+          "name": "track-a-malformed-readiness",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:31:17.813089"
+        },
+        {
+          "dataset_id": "dataset_0a0d50f0d295",
+          "name": "track-a-invalid-batch-size",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:31:17.750900"
+        },
+        {
+          "dataset_id": "dataset_8a60aa2bf85d",
+          "name": "track-a-template-collision",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:31:17.638874"
+        },
+        {
+          "dataset_id": "dataset_e3eca2c72ac2",
+          "name": "track-a-quick-launch",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:31:17.520369"
+        },
+        {
+          "dataset_id": "dataset_ef0bc409d7e9",
+          "name": "track-a-guardrail",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:31:17.456086"
+        },
+        {
+          "dataset_id": "dataset_a6aba8277b8e",
+          "name": "track-a-readiness-low",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:31:17.419256"
+        },
+        {
+          "dataset_id": "dataset_6159561e7479",
+          "name": "promote-block-dataset",
+          "description": "Promotion blocked dataset",
+          "created_at": "2026-04-03T17:31:17.222187"
+        },
+        {
+          "dataset_id": "dataset_d48968256e5f",
+          "name": "promote-dataset",
+          "description": "Promotion pass dataset",
+          "created_at": "2026-04-03T17:31:16.848127"
+        },
+        {
+          "dataset_id": "dataset_eb04ddc017e9",
+          "name": "promote-dataset",
+          "description": "Promotion pass dataset",
+          "created_at": "2026-04-03T17:30:01.400574"
+        },
+        {
+          "dataset_id": "dataset_831875d25c3d",
+          "name": "track-a-distributed-executor",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:29:49.693439"
+        },
+        {
+          "dataset_id": "dataset_d62d3c78d835",
+          "name": "track-a-infer-dpo-template",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:29:49.620501"
+        },
+        {
+          "dataset_id": "dataset_fdd7a08c04ca",
+          "name": "track-a-malformed-readiness",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:29:49.573304"
+        },
+        {
+          "dataset_id": "dataset_38cda484af7c",
+          "name": "track-a-invalid-batch-size",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:29:49.491326"
+        },
+        {
+          "dataset_id": "dataset_dd975302582a",
+          "name": "track-a-template-collision",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:29:49.386401"
+        },
+        {
+          "dataset_id": "dataset_1a47cf188351",
+          "name": "track-a-quick-launch",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:29:49.263745"
+        },
+        {
+          "dataset_id": "dataset_1098baa41871",
+          "name": "track-a-guardrail",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:29:49.194333"
+        },
+        {
+          "dataset_id": "dataset_f16fb0ab1647",
+          "name": "track-a-readiness-low",
+          "description": "Track A dataset",
+          "created_at": "2026-04-03T17:29:49.060503"
+        },
+        {
+          "dataset_id": "dataset_616b5ffb4bae",
+          "name": "promote-block-dataset",
+          "description": "Promotion blocked dataset",
+          "created_at": "2026-04-03T17:29:48.917581"
+        },
+        {
+          "dataset_id": "dataset_78290982babf",
+          "name": "promote-dataset",
+          "description": "Promotion pass dataset",
+          "created_at": "2026-04-03T17:29:48.614135"
+        },
+        {
+          "dataset_id": "dataset_8eec67cf189d",
+          "name": "diagnose-dataset",
+          "description": "Failure diagnosis dataset",
+          "created_at": "2026-04-03T17:29:48.471831"
+        },
+        {
+          "dataset_id": "dataset_b0cdae2a685f",
+          "name": "compare-clone-dataset",
+          "description": "Compare clone dataset",
+          "created_at": "2026-04-03T17:29:48.294265"
+        },
+        {
+          "dataset_id": "dataset_5b44f81bec4b",
+          "name": "support-dataset",
+          "description": "Support fine-tuning data",
+          "created_at": "2026-04-03T17:29:48.143066"
+        }
+      ]
+    },
+    "create_dataset_version": {
+      "method": "POST",
+      "path": "/datasets/dataset_95bd24f4040a/versions",
+      "query": {},
+      "payload": {
+        "source_uri": "s3://datasets/192701/train.parquet",
+        "schema_definition": {
+          "columns": [
+            "instruction",
+            "input",
+            "output"
+          ]
+        },
+        "row_count": 2400
+      },
+      "status": 200,
+      "response": {
+        "dataset_version_id": "dsv_64433af3306f",
+        "dataset_id": "dataset_95bd24f4040a",
+        "source_uri": "s3://datasets/192701/train.parquet",
+        "row_count": 2400,
+        "content_hash": "1375df34e0e336aa",
+        "created_at": "2026-04-06T19:27:02.245122"
+      }
+    },
+    "list_dataset_versions": {
+      "method": "GET",
+      "path": "/datasets/dataset_95bd24f4040a/versions",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": [
+        {
+          "dataset_version_id": "dsv_64433af3306f",
+          "dataset_id": "dataset_95bd24f4040a",
+          "source_uri": "s3://datasets/192701/train.parquet",
+          "row_count": 2400,
+          "content_hash": "1375df34e0e336aa",
+          "created_at": "2026-04-06T19:27:02.245122"
+        }
+      ]
+    },
+    "get_dataset_version": {
+      "method": "GET",
+      "path": "/datasets/versions/dsv_64433af3306f",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": {
+        "dataset_version_id": "dsv_64433af3306f",
+        "dataset_id": "dataset_95bd24f4040a",
+        "source_uri": "s3://datasets/192701/train.parquet",
+        "row_count": 2400,
+        "content_hash": "1375df34e0e336aa",
+        "created_at": "2026-04-06T19:27:02.245122"
+      }
+    },
+    "create_quality_report": {
+      "method": "POST",
+      "path": "/datasets/versions/dsv_64433af3306f/quality-report",
+      "query": {},
+      "payload": {
+        "null_rate": 0.01,
+        "schema_mismatch_count": 0,
+        "duplicate_rate": 0.02,
+        "quality_score": 94,
+        "summary": {
+          "coverage": "good",
+          "toxicity": "low"
+        }
+      },
+      "status": 200,
+      "response": {
+        "report_id": "dq_a47127f6e137",
+        "dataset_version_id": "dsv_64433af3306f",
+        "null_rate": 0.01,
+        "schema_mismatch_count": 0,
+        "duplicate_rate": 0.02,
+        "quality_score": 94,
+        "summary": {
+          "coverage": "good",
+          "toxicity": "low"
+        },
+        "created_at": "2026-04-06T19:27:02.332780"
+      }
+    },
+    "dataset_readiness": {
+      "method": "GET",
+      "path": "/datasets/versions/dsv_64433af3306f/readiness",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": {
+        "dataset_version_id": "dsv_64433af3306f",
+        "readiness_score": 94,
+        "issue_categories": [],
+        "checks": [],
+        "recommendation": "Ready for training",
+        "quality_report_id": "dq_a47127f6e137"
+      }
+    },
+    "get_quality_report": {
+      "method": "GET",
+      "path": "/datasets/versions/dsv_64433af3306f/quality-report",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": {
+        "report_id": "dq_a47127f6e137",
+        "dataset_version_id": "dsv_64433af3306f",
+        "null_rate": 0.01,
+        "schema_mismatch_count": 0,
+        "duplicate_rate": 0.02,
+        "quality_score": 94,
+        "summary": {
+          "coverage": "good",
+          "toxicity": "low"
+        },
+        "created_at": "2026-04-06T19:27:02.332780"
+      }
+    },
+    "create_environment_profile": {
+      "method": "POST",
+      "path": "/environments/profiles",
+      "query": {},
+      "payload": {
+        "name": "demo-env-192701",
+        "description": "Demo environment profile for full run"
+      },
+      "status": 200,
+      "response": {
+        "environment_profile_id": "ep_51c893a475ce",
+        "name": "demo-env-192701",
+        "description": "Demo environment profile for full run",
+        "promotion_state": "draft",
+        "created_at": "2026-04-06T19:27:02.370424"
+      }
+    },
+    "list_environment_profiles": {
+      "method": "GET",
+      "path": "/environments/profiles",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": [
+        {
+          "environment_profile_id": "ep_51c893a475ce",
+          "name": "demo-env-192701",
+          "description": "Demo environment profile for full run",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:27:02.370424"
+        },
+        {
+          "environment_profile_id": "ep_3485b757d9af",
+          "name": "demo-env-192334",
+          "description": "Demo environment profile for full run",
+          "promotion_state": "approved",
+          "created_at": "2026-04-06T19:23:34.997313"
+        },
+        {
+          "environment_profile_id": "ep_39616fc77089",
+          "name": "promote-block-profile",
+          "description": "Promotion block profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:12.538708"
+        },
+        {
+          "environment_profile_id": "ep_43cf40dc117b",
+          "name": "promote-profile",
+          "description": "Promotion profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:12.333140"
+        },
+        {
+          "environment_profile_id": "ep_cd3bb951926d",
+          "name": "diagnose-profile",
+          "description": "Failure diagnosis profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:12.177624"
+        },
+        {
+          "environment_profile_id": "ep_016bbd377d9b",
+          "name": "compare-clone-profile",
+          "description": "Compare clone profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:11.978956"
+        },
+        {
+          "environment_profile_id": "ep_4526c5ec9488",
+          "name": "pytorch-research",
+          "description": "Research profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:11.847274"
+        },
+        {
+          "environment_profile_id": "ep_0aa720f30f0e",
+          "name": "test",
+          "description": "test",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:11.456419"
+        },
+        {
+          "environment_profile_id": "ep_cc89ac3f404e",
+          "name": "temporal-profile",
+          "description": "Profile for temporal testing",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:11.418718"
+        },
+        {
+          "environment_profile_id": "ep_983dccf022bf",
+          "name": "multi-env-1",
+          "description": "Multi-environment test 1",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:11.362142"
+        },
+        {
+          "environment_profile_id": "ep_baed1894f671",
+          "name": "multi-env-0",
+          "description": "Multi-environment test 0",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:11.346795"
+        },
+        {
+          "environment_profile_id": "ep_5fa1d9f21adc",
+          "name": "full-workflow-env",
+          "description": "Full workflow environment",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:11.315936"
+        },
+        {
+          "environment_profile_id": "ep_81ca77d99f59",
+          "name": "drift-test",
+          "description": "Drift analysis test",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:11.256364"
+        },
+        {
+          "environment_profile_id": "ep_222ba82c7292",
+          "name": "validate-test",
+          "description": "For validation testing",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:11.214467"
+        },
+        {
+          "environment_profile_id": "ep_eb96475d9f76",
+          "name": "env-base",
+          "description": "Base environment",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:11.196253"
+        },
+        {
+          "environment_profile_id": "ep_9cb2a31eb18b",
+          "name": "test-env-profile",
+          "description": "Test environment",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:11.185447"
+        },
+        {
+          "environment_profile_id": "ep_57834b5b6bff",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:11.064462"
+        },
+        {
+          "environment_profile_id": "ep_a4db1e02b899",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:10.968092"
+        },
+        {
+          "environment_profile_id": "ep_d527512c912b",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:10.802264"
+        },
+        {
+          "environment_profile_id": "ep_afd12147929c",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:10.629372"
+        },
+        {
+          "environment_profile_id": "ep_737f1141c102",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:10.484101"
+        },
+        {
+          "environment_profile_id": "ep_977cb7552f5b",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:10.403088"
+        },
+        {
+          "environment_profile_id": "ep_01a2555e81ec",
+          "name": "drift-detection-test",
+          "description": "Test drift detection",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:10.007814"
+        },
+        {
+          "environment_profile_id": "ep_776ecfe5b405",
+          "name": "policy-profile",
+          "description": "policy test",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:09.978996"
+        },
+        {
+          "environment_profile_id": "ep_b2fa39377f71",
+          "name": "pytorch-research",
+          "description": "Stable research runtime",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:09.861554"
+        },
+        {
+          "environment_profile_id": "ep_83d707c123ab",
+          "name": "brief-profile",
+          "description": "Test",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:09.800753"
+        },
+        {
+          "environment_profile_id": "ep_2a7ed6c1be94",
+          "name": "test-profile",
+          "description": "Test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:09.601250"
+        },
+        {
+          "environment_profile_id": "ep_ecfca01d713a",
+          "name": "track-d-env",
+          "description": "Track D env",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:09.241274"
+        },
+        {
+          "environment_profile_id": "ep_f9dcb64d99e9",
+          "name": "track-d-env",
+          "description": "Track D env",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:09.126454"
+        },
+        {
+          "environment_profile_id": "ep_1228c97c2b7b",
+          "name": "track-d-env",
+          "description": "Track D env",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:08.905087"
+        },
+        {
+          "environment_profile_id": "ep_6935c850727d",
+          "name": "track-d-env",
+          "description": "Track D env",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:08.643240"
+        },
+        {
+          "environment_profile_id": "ep_ad1109ac2878",
+          "name": "track-d-env",
+          "description": "Track D env",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:08.554320"
+        },
+        {
+          "environment_profile_id": "ep_67662937a9b9",
+          "name": "track-d-env",
+          "description": "Track D env",
+          "promotion_state": "approved",
+          "created_at": "2026-04-06T19:13:08.400843"
+        },
+        {
+          "environment_profile_id": "ep_9d193d226384",
+          "name": "track-d-env",
+          "description": "Track D env",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:08.097678"
+        },
+        {
+          "environment_profile_id": "ep_fb6a1ba87618",
+          "name": "track-d-env",
+          "description": "Track D env",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:13:07.988485"
+        },
+        {
+          "environment_profile_id": "ep_f382118e1d13",
+          "name": "promote-block-profile",
+          "description": "Promotion block profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:05.360149"
+        },
+        {
+          "environment_profile_id": "ep_6c8e46fa13e1",
+          "name": "promote-profile",
+          "description": "Promotion profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:05.165230"
+        },
+        {
+          "environment_profile_id": "ep_dbe37b521602",
+          "name": "diagnose-profile",
+          "description": "Failure diagnosis profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:05.008854"
+        },
+        {
+          "environment_profile_id": "ep_b74aef878600",
+          "name": "compare-clone-profile",
+          "description": "Compare clone profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:04.517454"
+        },
+        {
+          "environment_profile_id": "ep_be3d6ddc9fcc",
+          "name": "pytorch-research",
+          "description": "Research profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:04.385676"
+        },
+        {
+          "environment_profile_id": "ep_0e289e84dc2b",
+          "name": "test",
+          "description": "test",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:03.943279"
+        },
+        {
+          "environment_profile_id": "ep_fdf8a4c8c206",
+          "name": "temporal-profile",
+          "description": "Profile for temporal testing",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:03.911864"
+        },
+        {
+          "environment_profile_id": "ep_69024ca86c25",
+          "name": "multi-env-1",
+          "description": "Multi-environment test 1",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:03.854974"
+        },
+        {
+          "environment_profile_id": "ep_2f1d262dc6d5",
+          "name": "multi-env-0",
+          "description": "Multi-environment test 0",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:03.840678"
+        },
+        {
+          "environment_profile_id": "ep_6483cafc12f1",
+          "name": "full-workflow-env",
+          "description": "Full workflow environment",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:03.817033"
+        },
+        {
+          "environment_profile_id": "ep_df6ee53e8569",
+          "name": "drift-test",
+          "description": "Drift analysis test",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:03.742410"
+        },
+        {
+          "environment_profile_id": "ep_b0837955e921",
+          "name": "validate-test",
+          "description": "For validation testing",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:03.689613"
+        },
+        {
+          "environment_profile_id": "ep_f2d80e48f1ba",
+          "name": "env-base",
+          "description": "Base environment",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:03.667065"
+        },
+        {
+          "environment_profile_id": "ep_356e0b0654bf",
+          "name": "test-env-profile",
+          "description": "Test environment",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:03.652916"
+        },
+        {
+          "environment_profile_id": "ep_a745f9c185c5",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:03.528986"
+        },
+        {
+          "environment_profile_id": "ep_099618c5043c",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:03.446151"
+        },
+        {
+          "environment_profile_id": "ep_9cb19e5420c0",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:03.326033"
+        },
+        {
+          "environment_profile_id": "ep_6d82f304ed08",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:03.212518"
+        },
+        {
+          "environment_profile_id": "ep_55648b61711d",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:03.081084"
+        },
+        {
+          "environment_profile_id": "ep_080cdc4c084b",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:03.011702"
+        },
+        {
+          "environment_profile_id": "ep_7aec42476faf",
+          "name": "drift-detection-test",
+          "description": "Test drift detection",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:02.615723"
+        },
+        {
+          "environment_profile_id": "ep_4284c98772bb",
+          "name": "policy-profile",
+          "description": "policy test",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:02.587102"
+        },
+        {
+          "environment_profile_id": "ep_44399ea6b506",
+          "name": "pytorch-research",
+          "description": "Stable research runtime",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:02.472100"
+        },
+        {
+          "environment_profile_id": "ep_b52151098c42",
+          "name": "brief-profile",
+          "description": "Test",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:02.411993"
+        },
+        {
+          "environment_profile_id": "ep_a791e627841a",
+          "name": "test-profile",
+          "description": "Test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:02.378238"
+        },
+        {
+          "environment_profile_id": "ep_7f3acf5128a8",
+          "name": "track-d-env",
+          "description": "Track D env",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:02.137168"
+        },
+        {
+          "environment_profile_id": "ep_7d0d0529542e",
+          "name": "track-d-env",
+          "description": "Track D env",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:02.027010"
+        },
+        {
+          "environment_profile_id": "ep_3123814a70fb",
+          "name": "track-d-env",
+          "description": "Track D env",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:01.792361"
+        },
+        {
+          "environment_profile_id": "ep_46a18340a7cf",
+          "name": "track-d-env",
+          "description": "Track D env",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:01.479453"
+        },
+        {
+          "environment_profile_id": "ep_0975cc1e4ae1",
+          "name": "track-d-env",
+          "description": "Track D env",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:01.390659"
+        },
+        {
+          "environment_profile_id": "ep_94472caf28a7",
+          "name": "track-d-env",
+          "description": "Track D env",
+          "promotion_state": "approved",
+          "created_at": "2026-04-06T18:31:01.243018"
+        },
+        {
+          "environment_profile_id": "ep_851c8fe11779",
+          "name": "track-d-env",
+          "description": "Track D env",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:00.979624"
+        },
+        {
+          "environment_profile_id": "ep_cb128082451b",
+          "name": "track-d-env",
+          "description": "Track D env",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T18:31:00.862701"
+        },
+        {
+          "environment_profile_id": "ep_de0ac1322b93",
+          "name": "drift-detection-test",
+          "description": "Test drift detection",
+          "promotion_state": "draft",
+          "created_at": "2026-04-04T12:07:35.057952"
+        },
+        {
+          "environment_profile_id": "ep_6c93e52e4627",
+          "name": "policy-profile",
+          "description": "policy test",
+          "promotion_state": "draft",
+          "created_at": "2026-04-04T12:07:34.997451"
+        },
+        {
+          "environment_profile_id": "ep_a3a5252321cc",
+          "name": "pytorch-research",
+          "description": "Stable research runtime",
+          "promotion_state": "draft",
+          "created_at": "2026-04-04T12:07:34.749029"
+        },
+        {
+          "environment_profile_id": "ep_9554386455bd",
+          "name": "promote-block-profile",
+          "description": "Promotion block profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-04T12:07:34.461193"
+        },
+        {
+          "environment_profile_id": "ep_f43aaf215db0",
+          "name": "promote-profile",
+          "description": "Promotion profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-04T12:07:34.135016"
+        },
+        {
+          "environment_profile_id": "ep_d5c448820d2e",
+          "name": "diagnose-profile",
+          "description": "Failure diagnosis profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-04T12:07:33.747513"
+        },
+        {
+          "environment_profile_id": "ep_0d220c24aabb",
+          "name": "compare-clone-profile",
+          "description": "Compare clone profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-04T12:07:33.225246"
+        },
+        {
+          "environment_profile_id": "ep_8ac843f82e7b",
+          "name": "pytorch-research",
+          "description": "Research profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-04T12:07:32.867724"
+        },
+        {
+          "environment_profile_id": "ep_a3c80f721eb5",
+          "name": "track-d-env",
+          "description": "Track D env",
+          "promotion_state": "draft",
+          "created_at": "2026-04-04T12:05:06.564789"
+        },
+        {
+          "environment_profile_id": "ep_eedf4d479560",
+          "name": "promote-block-profile",
+          "description": "Promotion block profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-04T11:07:30.939213"
+        },
+        {
+          "environment_profile_id": "ep_5556c7e084a6",
+          "name": "promote-profile",
+          "description": "Promotion profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-04T11:07:30.685424"
+        },
+        {
+          "environment_profile_id": "ep_bee30654f159",
+          "name": "diagnose-profile",
+          "description": "Failure diagnosis profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-04T11:07:30.464660"
+        },
+        {
+          "environment_profile_id": "ep_3efbbdb87e12",
+          "name": "compare-clone-profile",
+          "description": "Compare clone profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-04T11:07:30.236920"
+        },
+        {
+          "environment_profile_id": "ep_7e9b4a6cc8db",
+          "name": "pytorch-research",
+          "description": "Research profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-04T11:07:29.971708"
+        },
+        {
+          "environment_profile_id": "ep_fd641689fc36",
+          "name": "drift-detection-test",
+          "description": "Test drift detection",
+          "promotion_state": "draft",
+          "created_at": "2026-04-04T11:07:28.897911"
+        },
+        {
+          "environment_profile_id": "ep_97b787542a5c",
+          "name": "policy-profile",
+          "description": "policy test",
+          "promotion_state": "draft",
+          "created_at": "2026-04-04T11:07:28.808680"
+        },
+        {
+          "environment_profile_id": "ep_5600288f0110",
+          "name": "pytorch-research",
+          "description": "Stable research runtime",
+          "promotion_state": "draft",
+          "created_at": "2026-04-04T11:07:28.634241"
+        },
+        {
+          "environment_profile_id": "ep_1b5cefc84e14",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:38:24.646276"
+        },
+        {
+          "environment_profile_id": "ep_01b76b9288f6",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:38:24.573711"
+        },
+        {
+          "environment_profile_id": "ep_d3bd25c9e998",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:38:24.466312"
+        },
+        {
+          "environment_profile_id": "ep_b3438075ece4",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:38:24.357576"
+        },
+        {
+          "environment_profile_id": "ep_359227c645c2",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:38:24.250899"
+        },
+        {
+          "environment_profile_id": "ep_e391d70ca038",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:38:24.102009"
+        },
+        {
+          "environment_profile_id": "ep_df9583237dc0",
+          "name": "promote-block-profile",
+          "description": "Promotion block profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:38:23.882025"
+        },
+        {
+          "environment_profile_id": "ep_c6349395fb61",
+          "name": "promote-profile",
+          "description": "Promotion profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:38:23.647958"
+        },
+        {
+          "environment_profile_id": "ep_dbb14facca5f",
+          "name": "diagnose-profile",
+          "description": "Failure diagnosis profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:38:23.497048"
+        },
+        {
+          "environment_profile_id": "ep_a6997770ff18",
+          "name": "compare-clone-profile",
+          "description": "Compare clone profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:38:23.319273"
+        },
+        {
+          "environment_profile_id": "ep_0c5ebffafaf5",
+          "name": "pytorch-research",
+          "description": "Research profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:38:23.163654"
+        },
+        {
+          "environment_profile_id": "ep_2b019964274c",
+          "name": "promote-block-profile",
+          "description": "Promotion block profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:32:34.673812"
+        },
+        {
+          "environment_profile_id": "ep_84ecd573d53a",
+          "name": "promote-profile",
+          "description": "Promotion profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:32:34.480751"
+        },
+        {
+          "environment_profile_id": "ep_f200579299cd",
+          "name": "diagnose-profile",
+          "description": "Failure diagnosis profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:32:34.304212"
+        },
+        {
+          "environment_profile_id": "ep_92d6be74d4a0",
+          "name": "compare-clone-profile",
+          "description": "Compare clone profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:32:34.101345"
+        },
+        {
+          "environment_profile_id": "ep_24fac5539d14",
+          "name": "pytorch-research",
+          "description": "Research profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:32:33.974049"
+        },
+        {
+          "environment_profile_id": "ep_7274bffaff4b",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:32:33.534152"
+        },
+        {
+          "environment_profile_id": "ep_0c95abca6b61",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:32:33.463908"
+        },
+        {
+          "environment_profile_id": "ep_239b4a71c01d",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:32:33.358351"
+        },
+        {
+          "environment_profile_id": "ep_ce0409ac808e",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:32:33.253862"
+        },
+        {
+          "environment_profile_id": "ep_93053eba270b",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:32:33.124118"
+        },
+        {
+          "environment_profile_id": "ep_368d3d8745d8",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:32:33.055000"
+        },
+        {
+          "environment_profile_id": "ep_04309c27aeed",
+          "name": "promote-block-profile",
+          "description": "Promotion block profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:32:18.403295"
+        },
+        {
+          "environment_profile_id": "ep_566ecacdbee0",
+          "name": "promote-profile",
+          "description": "Promotion profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:32:18.185858"
+        },
+        {
+          "environment_profile_id": "ep_189604137c2c",
+          "name": "epx",
+          "description": "x",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:31:47.541233"
+        },
+        {
+          "environment_profile_id": "ep_d64229ce2487",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:31:17.955180"
+        },
+        {
+          "environment_profile_id": "ep_cd00e52b172d",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:31:17.882640"
+        },
+        {
+          "environment_profile_id": "ep_b45d40d10c1e",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:31:17.777650"
+        },
+        {
+          "environment_profile_id": "ep_d4bd76682dcf",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:31:17.671097"
+        },
+        {
+          "environment_profile_id": "ep_190b5bbf4659",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:31:17.543943"
+        },
+        {
+          "environment_profile_id": "ep_f93837d527a1",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:31:17.481843"
+        },
+        {
+          "environment_profile_id": "ep_53df7be4065d",
+          "name": "promote-block-profile",
+          "description": "Promotion block profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:31:17.252972"
+        },
+        {
+          "environment_profile_id": "ep_7d331b52e967",
+          "name": "promote-profile",
+          "description": "Promotion profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:31:16.920601"
+        },
+        {
+          "environment_profile_id": "ep_fde6b4136e2f",
+          "name": "promote-profile",
+          "description": "Promotion profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:30:01.445726"
+        },
+        {
+          "environment_profile_id": "ep_be85bf306432",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:29:49.719567"
+        },
+        {
+          "environment_profile_id": "ep_7553550d9493",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:29:49.646236"
+        },
+        {
+          "environment_profile_id": "ep_5b3d84f0aa10",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:29:49.516957"
+        },
+        {
+          "environment_profile_id": "ep_0adf8f761561",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:29:49.411879"
+        },
+        {
+          "environment_profile_id": "ep_22465e80b3a7",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:29:49.289361"
+        },
+        {
+          "environment_profile_id": "ep_365ad8825093",
+          "name": "track-a-env",
+          "description": "Track A test profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:29:49.220101"
+        },
+        {
+          "environment_profile_id": "ep_be41d8cbf528",
+          "name": "promote-block-profile",
+          "description": "Promotion block profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:29:48.943701"
+        },
+        {
+          "environment_profile_id": "ep_55f4b1140e1e",
+          "name": "promote-profile",
+          "description": "Promotion profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:29:48.638960"
+        },
+        {
+          "environment_profile_id": "ep_9ae2b052f64a",
+          "name": "diagnose-profile",
+          "description": "Failure diagnosis profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:29:48.496422"
+        },
+        {
+          "environment_profile_id": "ep_d6428a524d32",
+          "name": "compare-clone-profile",
+          "description": "Compare clone profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:29:48.320474"
+        },
+        {
+          "environment_profile_id": "ep_3871be47ccb5",
+          "name": "pytorch-research",
+          "description": "Research profile",
+          "promotion_state": "draft",
+          "created_at": "2026-04-03T17:29:48.191157"
+        }
+      ]
+    },
+    "create_environment_profile_version": {
+      "method": "POST",
+      "path": "/environments/profiles/ep_51c893a475ce/versions",
+      "query": {},
+      "payload": {
+        "version_label": "v1.0.0",
+        "framework": "pytorch-2.2",
+        "cuda_version": "12.1",
+        "python_version": "3.11",
+        "toolchain": {
+          "torch": "2.2.2",
+          "transformers": "4.40",
+          "accelerate": "0.29"
+        }
+      },
+      "status": 200,
+      "response": {
+        "environment_profile_version_id": "epv_c55bb7747ea1",
+        "environment_profile_id": "ep_51c893a475ce",
+        "version_label": "v1.0.0",
+        "framework": "pytorch-2.2",
+        "cuda_version": "12.1",
+        "python_version": "3.11",
+        "toolchain": {
+          "accelerate": "0.29",
+          "torch": "2.2.2",
+          "transformers": "4.40"
+        },
+        "content_hash": "04a27f12b39737ce",
+        "created_at": "2026-04-06T19:27:02.400123"
+      }
+    },
+    "list_environment_versions": {
+      "method": "GET",
+      "path": "/environments/profiles/ep_51c893a475ce/versions",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": [
+        {
+          "environment_profile_version_id": "epv_c55bb7747ea1",
+          "environment_profile_id": "ep_51c893a475ce",
+          "version_label": "v1.0.0",
+          "framework": "pytorch-2.2",
+          "cuda_version": "12.1",
+          "python_version": "3.11",
+          "toolchain": {
+            "accelerate": "0.29",
+            "torch": "2.2.2",
+            "transformers": "4.40"
+          },
+          "content_hash": "04a27f12b39737ce",
+          "created_at": "2026-04-06T19:27:02.400123"
+        }
+      ]
+    },
+    "get_environment_version": {
+      "method": "GET",
+      "path": "/environments/versions/epv_c55bb7747ea1",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": {
+        "environment_profile_version_id": "epv_c55bb7747ea1",
+        "environment_profile_id": "ep_51c893a475ce",
+        "version_label": "v1.0.0",
+        "framework": "pytorch-2.2",
+        "cuda_version": "12.1",
+        "python_version": "3.11",
+        "toolchain": {
+          "accelerate": "0.29",
+          "torch": "2.2.2",
+          "transformers": "4.40"
+        },
+        "content_hash": "04a27f12b39737ce",
+        "created_at": "2026-04-06T19:27:02.400123"
+      }
+    },
+    "validate_environment_pass": {
+      "method": "POST",
+      "path": "/environments/versions/epv_c55bb7747ea1/validate",
+      "query": {},
+      "payload": {
+        "runtime_cuda_version": "12.1.1",
+        "runtime_python_version": "3.11.8",
+        "installed_packages": {
+          "torch": "2.2.2",
+          "transformers": "4.40.2",
+          "accelerate": "0.29.1"
+        }
+      },
+      "status": 200,
+      "response": {
+        "environment_profile_version_id": "epv_c55bb7747ea1",
+        "result": "pass",
+        "score": 100,
+        "checks": [
+          {
+            "name": "python_version",
+            "passed": true,
+            "detail": "expected=3.11, actual=3.11.8"
+          },
+          {
+            "name": "cuda_version",
+            "passed": true,
+            "detail": "expected=12.1, actual=12.1.1"
+          },
+          {
+            "name": "framework_package",
+            "passed": true,
+            "detail": "expected=torch 2.2, actual=2.2.2"
+          },
+          {
+            "name": "toolchain_packages",
+            "passed": true,
+            "detail": "all expected packages are compatible"
+          }
+        ],
+        "remediation": []
+      }
+    },
+    "list_environment_validations": {
+      "method": "GET",
+      "path": "/environments/versions/epv_c55bb7747ea1/validations",
+      "query": {
+        "limit": 5,
+        "sort": "desc"
+      },
+      "payload": null,
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "validation_id": "evr_0f6403b22ca5",
+            "environment_profile_version_id": "epv_c55bb7747ea1",
+            "result": "pass",
+            "score": 100,
+            "checks": [
+              {
+                "name": "python_version",
+                "passed": true,
+                "detail": "expected=3.11, actual=3.11.8"
+              },
+              {
+                "name": "cuda_version",
+                "passed": true,
+                "detail": "expected=12.1, actual=12.1.1"
+              },
+              {
+                "name": "framework_package",
+                "passed": true,
+                "detail": "expected=torch 2.2, actual=2.2.2"
+              },
+              {
+                "name": "toolchain_packages",
+                "passed": true,
+                "detail": "all expected packages are compatible"
+              }
+            ],
+            "remediation": [],
+            "validated_at": "2026-04-06T19:27:02.434828"
+          }
+        ],
+        "total": 1,
+        "limit": 5,
+        "offset": 0,
+        "next_offset": null
+      }
+    },
+    "environment_validation_summary": {
+      "method": "GET",
+      "path": "/environments/versions/epv_c55bb7747ea1/validation-summary",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": {
+        "environment_profile_version_id": "epv_c55bb7747ea1",
+        "total_validations": 1,
+        "pass_count": 1,
+        "fail_count": 0,
+        "latest_result": "pass",
+        "latest_validated_at": "2026-04-06T19:27:02.434828",
+        "average_score": 100.0,
+        "median_score": 100.0
+      }
+    },
+    "environment_recommendation": {
+      "method": "POST",
+      "path": "/environments/recommend",
+      "query": {},
+      "payload": {
+        "model_family": "llama-3-8b",
+        "recipe_type": "sft",
+        "dataset_size": 2400,
+        "training_strategy": "qlora",
+        "preferred_executor": "container"
+      },
+      "status": 200,
+      "response": {
+        "model_family": "llama-3-8b",
+        "recipe_type": "sft",
+        "training_strategy": "qlora",
+        "recommended_profiles": [
+          {
+            "preset_id": "emp_093eab52c862",
+            "name": "preset-testing-a10",
+            "hardware_tier": "TESTING",
+            "reason": "Has 24GB VRAM, needed 8.0GB"
+          }
+        ],
+        "reasoning": "Recommendation based on llama-3-8b (8.0GB VRAM required) with sft recipe using qlora strategy. Minimum hardware tier: TESTING. Dataset size used for sizing: 2400",
+        "resource_warnings": [],
+        "resource_errors": []
+      }
+    },
+    "environment_drift_analysis": {
+      "method": "GET",
+      "path": "/environments/profiles/ep_51c893a475ce/drift-analysis",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": {
+        "profile_id": "ep_51c893a475ce",
+        "profile_name": "demo-env-192701",
+        "total_validations_7d": 1,
+        "current_success_rate": 1.0,
+        "previous_success_rate": null,
+        "drift_detected": false,
+        "drift_confidence": 0.0,
+        "likely_cause": null,
+        "remediation_steps": [],
+        "validation_records_7d": 1
+      }
+    },
+    "environment_promotion_state": {
+      "method": "POST",
+      "path": "/environments/profiles/ep_51c893a475ce/promotion-state",
+      "query": {},
+      "payload": {
+        "state": "approved",
+        "actor_role": "admin",
+        "notes": "demo approved profile"
+      },
+      "status": 200,
+      "response": {
+        "environment_profile_id": "ep_51c893a475ce",
+        "name": "demo-env-192701",
+        "description": "Demo environment profile for full run",
+        "promotion_state": "approved",
+        "created_at": "2026-04-06T19:27:02.370424"
+      }
+    },
+    "bootstrap_default_templates": {
+      "method": "POST",
+      "path": "/templates/bootstrap-default-recipes",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": [
+        {
+          "training_template_id": "tmpl_bb83d3218c01",
+          "name": "sft-recipe-v1",
+          "template_type": "sft",
+          "required_config_keys": [
+            "learning_rate",
+            "epochs"
+          ],
+          "allowed_trainers": [
+            "qlora-sft",
+            "sft"
+          ],
+          "description": "One-click SFT baseline recipe",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:23:35.167583"
+        },
+        {
+          "training_template_id": "tmpl_60953017bc14",
+          "name": "dpo-recipe-v1",
+          "template_type": "dpo",
+          "required_config_keys": [
+            "learning_rate",
+            "epochs",
+            "beta",
+            "reference_model"
+          ],
+          "allowed_trainers": [
+            "dpo"
+          ],
+          "description": "One-click DPO alignment recipe",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:23:35.179686"
+        },
+        {
+          "training_template_id": "tmpl_58df33d2dd9e",
+          "name": "preference-optimization-recipe-v1",
+          "template_type": "preference_optimization",
+          "required_config_keys": [
+            "learning_rate",
+            "epochs",
+            "preference_weight"
+          ],
+          "allowed_trainers": [
+            "preference-optimization",
+            "orpo"
+          ],
+          "description": "One-click preference optimization recipe",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:23:35.186989"
+        }
+      ]
+    },
+    "create_template": {
+      "method": "POST",
+      "path": "/templates",
+      "query": {},
+      "payload": {
+        "name": "demo-template-192701",
+        "template_type": "sft",
+        "required_config_keys": [
+          "epochs",
+          "batch_size"
+        ],
+        "allowed_trainers": [
+          "qlora-sft"
+        ],
+        "description": "Template used by full demo"
+      },
+      "status": 200,
+      "response": {
+        "training_template_id": "tmpl_7b3063db8007",
+        "name": "demo-template-192701",
+        "template_type": "sft",
+        "required_config_keys": [
+          "epochs",
+          "batch_size"
+        ],
+        "allowed_trainers": [
+          "qlora-sft"
+        ],
+        "description": "Template used by full demo",
+        "promotion_state": "draft",
+        "created_at": "2026-04-06T19:27:02.507828"
+      }
+    },
+    "list_templates": {
+      "method": "GET",
+      "path": "/templates",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": [
+        {
+          "training_template_id": "tmpl_7b3063db8007",
+          "name": "demo-template-192701",
+          "template_type": "sft",
+          "required_config_keys": [
+            "epochs",
+            "batch_size"
+          ],
+          "allowed_trainers": [
+            "qlora-sft"
+          ],
+          "description": "Template used by full demo",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:27:02.507828"
+        },
+        {
+          "training_template_id": "tmpl_8a81ee3043ba",
+          "name": "demo-template-192334",
+          "template_type": "sft",
+          "required_config_keys": [
+            "epochs",
+            "batch_size"
+          ],
+          "allowed_trainers": [
+            "qlora-sft"
+          ],
+          "description": "Template used by full demo",
+          "promotion_state": "approved",
+          "created_at": "2026-04-06T19:23:35.197598"
+        },
+        {
+          "training_template_id": "tmpl_58df33d2dd9e",
+          "name": "preference-optimization-recipe-v1",
+          "template_type": "preference_optimization",
+          "required_config_keys": [
+            "learning_rate",
+            "epochs",
+            "preference_weight"
+          ],
+          "allowed_trainers": [
+            "preference-optimization",
+            "orpo"
+          ],
+          "description": "One-click preference optimization recipe",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:23:35.186989"
+        },
+        {
+          "training_template_id": "tmpl_60953017bc14",
+          "name": "dpo-recipe-v1",
+          "template_type": "dpo",
+          "required_config_keys": [
+            "learning_rate",
+            "epochs",
+            "beta",
+            "reference_model"
+          ],
+          "allowed_trainers": [
+            "dpo"
+          ],
+          "description": "One-click DPO alignment recipe",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:23:35.179686"
+        },
+        {
+          "training_template_id": "tmpl_bb83d3218c01",
+          "name": "sft-recipe-v1",
+          "template_type": "sft",
+          "required_config_keys": [
+            "learning_rate",
+            "epochs"
+          ],
+          "allowed_trainers": [
+            "qlora-sft",
+            "sft"
+          ],
+          "description": "One-click SFT baseline recipe",
+          "promotion_state": "draft",
+          "created_at": "2026-04-06T19:23:35.167583"
+        }
+      ]
+    },
+    "get_template": {
+      "method": "GET",
+      "path": "/templates/tmpl_7b3063db8007",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": {
+        "training_template_id": "tmpl_7b3063db8007",
+        "name": "demo-template-192701",
+        "template_type": "sft",
+        "required_config_keys": [
+          "epochs",
+          "batch_size"
+        ],
+        "allowed_trainers": [
+          "qlora-sft"
+        ],
+        "description": "Template used by full demo",
+        "promotion_state": "draft",
+        "created_at": "2026-04-06T19:27:02.507828"
+      }
+    },
+    "validate_run_contract": {
+      "method": "POST",
+      "path": "/templates/tmpl_7b3063db8007/validate-run-contract",
+      "query": {},
+      "payload": {
+        "trainer": "qlora-sft",
+        "config": {
+          "epochs": 1,
+          "batch_size": 2
+        }
+      },
+      "status": 200,
+      "response": {
+        "training_template_id": "tmpl_7b3063db8007",
+        "template_type": "sft",
+        "result": "pass",
+        "missing_config_keys": [],
+        "trainer_allowed": true,
+        "remediation": []
+      }
+    },
+    "template_promotion_state": {
+      "method": "POST",
+      "path": "/templates/tmpl_7b3063db8007/promotion-state",
+      "query": {},
+      "payload": {
+        "state": "approved",
+        "actor_role": "admin",
+        "notes": "promoted for demo"
+      },
+      "status": 200,
+      "response": {
+        "training_template_id": "tmpl_7b3063db8007",
+        "name": "demo-template-192701",
+        "template_type": "sft",
+        "required_config_keys": [
+          "epochs",
+          "batch_size"
+        ],
+        "allowed_trainers": [
+          "qlora-sft"
+        ],
+        "description": "Template used by full demo",
+        "promotion_state": "approved",
+        "created_at": "2026-04-06T19:27:02.507828"
+      }
+    },
+    "template_promote": {
+      "method": "POST",
+      "path": "/templates/tmpl_7b3063db8007/promote",
+      "query": {},
+      "payload": {
+        "actor_role": "approver",
+        "notes": "ready"
+      },
+      "status": 200,
+      "response": {
+        "training_template_id": "tmpl_7b3063db8007",
+        "name": "demo-template-192701",
+        "template_type": "sft",
+        "required_config_keys": [
+          "epochs",
+          "batch_size"
+        ],
+        "allowed_trainers": [
+          "qlora-sft"
+        ],
+        "description": "Template used by full demo",
+        "promotion_state": "approved",
+        "created_at": "2026-04-06T19:27:02.507828"
+      }
+    },
+    "runs_recommend_config": {
+      "method": "POST",
+      "path": "/runs/recommend-config",
+      "query": {},
+      "payload": {
+        "model_name": "meta-llama/Llama-3-8B",
+        "dataset_version_id": "dsv_64433af3306f",
+        "template_type": "sft",
+        "budget_tier": "medium",
+        "trainer": "qlora-sft"
+      },
+      "status": 200,
+      "response": {
+        "template_type": "sft",
+        "trainer": "qlora-sft",
+        "recommended_config": {
+          "epochs": 3,
+          "batch_size": 4,
+          "learning_rate": 0.0001,
+          "max_seq_len": 2048,
+          "precision": "bf16",
+          "gradient_checkpointing": true,
+          "executor_backend": "container"
+        },
+        "rationale": [
+          "Applied medium budget defaults",
+          "Increased epochs for smaller dataset"
+        ]
+      }
+    },
+    "runs_dry_run_validation": {
+      "method": "POST",
+      "path": "/runs/dry-run-validation",
+      "query": {},
+      "payload": {
+        "dataset_version_id": "dsv_64433af3306f",
+        "template_type": "sft",
+        "trainer": "qlora-sft",
+        "config": {
+          "epochs": 3,
+          "batch_size": 4,
+          "learning_rate": 0.0001,
+          "max_seq_len": 2048,
+          "precision": "bf16",
+          "gradient_checkpointing": true,
+          "executor_backend": "container"
+        },
+        "environment_profile_version_id": "epv_c55bb7747ea1",
+        "guardrail_mode": "warn"
+      },
+      "status": 200,
+      "response": {
+        "result": "pass",
+        "risk_score": 0,
+        "issues": [],
+        "recommended_actions": []
+      }
+    },
+    "runs_precheck": {
+      "method": "POST",
+      "path": "/runs/precheck",
+      "query": {},
+      "payload": {
+        "template_type": "sft",
+        "trainer": "qlora-sft",
+        "executor_backend": "synthetic",
+        "environment_profile_id": "ep_51c893a475ce",
+        "run_config": {
+          "epochs": 1,
+          "batch_size": 2
+        },
+        "expected_memory_gb": 32,
+        "expected_vram_gb": 24
+      },
+      "status": 200,
+      "response": {
+        "is_compatible": false,
+        "is_ready_to_launch": false,
+        "compatibility_check": {
+          "template_trainer_executor": true,
+          "config_validation": false,
+          "resource_check": true
+        },
+        "errors": [
+          "Missing required config keys for sft template: learning_rate"
+        ],
+        "warnings": [],
+        "suggested_fixes": [
+          "Add 'learning_rate' to run config"
+        ],
+        "compatible_trainers": [],
+        "compatible_executors": [],
+        "missing_required_keys": [
+          "learning_rate"
+        ],
+        "extra_keys": []
+      }
+    },
+    "runs_budget_policy": {
+      "method": "POST",
+      "path": "/runs/budget-policy",
+      "query": {},
+      "payload": {
+        "org_id": "platform",
+        "max_cost_usd": 25.0,
+        "max_duration_minutes": 180,
+        "enforcement_mode": "warn"
+      },
+      "status": 200,
+      "response": {
+        "policy_id": "rbp_840e4f282d99",
+        "org_id": "platform",
+        "max_cost_usd": 25.0,
+        "max_duration_minutes": 180,
+        "enforcement_mode": "warn",
+        "updated_at": "2026-04-06T19:27:02.629209"
+      }
+    },
+    "runs_estimate": {
+      "method": "POST",
+      "path": "/runs/estimate",
+      "query": {},
+      "payload": {
+        "model_name": "meta-llama/Llama-3-8B",
+        "dataset_version_id": "dsv_64433af3306f",
+        "template_type": "sft",
+        "trainer": "qlora-sft",
+        "environment_profile_version_id": "epv_c55bb7747ea1",
+        "compute_target": "aws-us-east-1",
+        "org_id": "platform"
+      },
+      "status": 200,
+      "response": {
+        "model_family": "llama-3-8b",
+        "template_type": "sft",
+        "hardware_tier": "testing",
+        "estimated_minutes": 14.4,
+        "estimated_cost_usd": 0.53,
+        "confidence": 0.95,
+        "cheaper_equivalents": [
+          {
+            "label": "Reduce epochs and batch size",
+            "config_overrides": {
+              "epochs": 1,
+              "batch_size": 2
+            },
+            "estimated_minutes": 13.68,
+            "estimated_cost_usd": 0.45,
+            "savings_percent": 15.09,
+            "tradeoff_note": "Lower cost and faster completion, possible quality tradeoff"
+          }
+        ]
+      }
+    },
+    "runs_guardrail_check": {
+      "method": "POST",
+      "path": "/runs/guardrail-check",
+      "query": {},
+      "payload": {
+        "estimate_request": {
+          "model_name": "meta-llama/Llama-3-8B",
+          "dataset_version_id": "dsv_64433af3306f",
+          "template_type": "sft",
+          "trainer": "qlora-sft",
+          "environment_profile_version_id": "epv_c55bb7747ea1",
+          "compute_target": "aws-us-east-1",
+          "org_id": "platform"
+        }
+      },
+      "status": 200,
+      "response": {
+        "result": "pass",
+        "reasons": [],
+        "estimate": {
+          "model_family": "llama-3-8b",
+          "template_type": "sft",
+          "hardware_tier": "testing",
+          "estimated_minutes": 14.4,
+          "estimated_cost_usd": 0.53,
+          "confidence": 0.95,
+          "cheaper_equivalents": [
+            {
+              "label": "Reduce epochs and batch size",
+              "config_overrides": {
+                "epochs": 1,
+                "batch_size": 2
+              },
+              "estimated_minutes": 13.68,
+              "estimated_cost_usd": 0.45,
+              "savings_percent": 15.09,
+              "tradeoff_note": "Lower cost and faster completion, possible quality tradeoff"
+            }
+          ]
+        }
+      }
+    },
+    "runs_quick_launch": {
+      "method": "POST",
+      "path": "/runs/quick-launch",
+      "query": {},
+      "payload": {
+        "model_name": "meta-llama/Llama-3-8B",
+        "dataset_version_id": "dsv_64433af3306f",
+        "goal": "chat_sft",
+        "budget_tier": "medium",
+        "environment_profile_version_id": "epv_c55bb7747ea1",
+        "compute_target": "aws-us-east-1",
+        "config_overrides": {
+          "epochs": 1,
+          "batch_size": 2
+        },
+        "guardrail_mode": "warn"
+      },
+      "status": 200,
+      "response": {
+        "run_id": "run_f4cb2e8b9132",
+        "status": "queued",
+        "created_at": "2026-04-06T19:27:02.724867",
+        "training_template_id": "tmpl_bb83d3218c01",
+        "template_type": "sft",
+        "trainer": "qlora-sft",
+        "recommended_config": {
+          "epochs": 1,
+          "batch_size": 2,
+          "learning_rate": 0.0001,
+          "max_seq_len": 2048,
+          "precision": "bf16",
+          "gradient_checkpointing": true,
+          "executor_backend": "container"
+        },
+        "guardrail_result": "pass",
+        "risk_score": 0,
+        "issues": []
+      }
+    },
+    "create_second_run": {
+      "method": "POST",
+      "path": "/runs",
+      "query": {},
+      "payload": {
+        "model_name": "meta-llama/Llama-3-8B",
+        "dataset_version_id": "dsv_64433af3306f",
+        "compute_target": "aws-us-east-1",
+        "trainer": "qlora-sft",
+        "config": {
+          "epochs": 1,
+          "batch_size": 2,
+          "executor_backend": "synthetic"
+        },
+        "environment_profile_version_id": "epv_c55bb7747ea1",
+        "training_template_id": "tmpl_7b3063db8007"
+      },
+      "status": 200,
+      "response": {
+        "run_id": "run_27e31fbbb4fe",
+        "status": "queued",
+        "created_at": "2026-04-06T19:27:02.780433"
+      }
+    },
+    "run_status_poll_1": {
+      "method": "GET",
+      "path": "/runs/run_27e31fbbb4fe",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": {
+        "run_id": "run_27e31fbbb4fe",
+        "status": "queued",
+        "failure_category": null,
+        "suggested_fix": null,
+        "failure_confidence": null,
+        "failure_source_snippet": null,
+        "promotion_decision": null,
+        "promotion_reason": null,
+        "promotion_recorded_at": null
+      }
+    },
+    "run_status_poll_2": {
+      "method": "GET",
+      "path": "/runs/run_27e31fbbb4fe",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": {
+        "run_id": "run_27e31fbbb4fe",
+        "status": "queued",
+        "failure_category": null,
+        "suggested_fix": null,
+        "failure_confidence": null,
+        "failure_source_snippet": null,
+        "promotion_decision": null,
+        "promotion_reason": null,
+        "promotion_recorded_at": null
+      }
+    },
+    "run_status_poll_3": {
+      "method": "GET",
+      "path": "/runs/run_27e31fbbb4fe",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": {
+        "run_id": "run_27e31fbbb4fe",
+        "status": "queued",
+        "failure_category": null,
+        "suggested_fix": null,
+        "failure_confidence": null,
+        "failure_source_snippet": null,
+        "promotion_decision": null,
+        "promotion_reason": null,
+        "promotion_recorded_at": null
+      }
+    },
+    "run_status_poll_4": {
+      "method": "GET",
+      "path": "/runs/run_27e31fbbb4fe",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": {
+        "run_id": "run_27e31fbbb4fe",
+        "status": "queued",
+        "failure_category": null,
+        "suggested_fix": null,
+        "failure_confidence": null,
+        "failure_source_snippet": null,
+        "promotion_decision": null,
+        "promotion_reason": null,
+        "promotion_recorded_at": null
+      }
+    },
+    "run_status_poll_5": {
+      "method": "GET",
+      "path": "/runs/run_27e31fbbb4fe",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": {
+        "run_id": "run_27e31fbbb4fe",
+        "status": "queued",
+        "failure_category": null,
+        "suggested_fix": null,
+        "failure_confidence": null,
+        "failure_source_snippet": null,
+        "promotion_decision": null,
+        "promotion_reason": null,
+        "promotion_recorded_at": null
+      }
+    },
+    "run_status_poll_6": {
+      "method": "GET",
+      "path": "/runs/run_27e31fbbb4fe",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": {
+        "run_id": "run_27e31fbbb4fe",
+        "status": "succeeded",
+        "failure_category": null,
+        "suggested_fix": null,
+        "failure_confidence": null,
+        "failure_source_snippet": null,
+        "promotion_decision": null,
+        "promotion_reason": null,
+        "promotion_recorded_at": null
+      }
+    },
+    "run_events": {
+      "method": "GET",
+      "path": "/runs/run_f4cb2e8b9132/events",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": [
+        {
+          "id": "event_2dcfdfed1a21",
+          "run_id": "run_f4cb2e8b9132",
+          "event_type": "run_created",
+          "status": "queued",
+          "message": "Run created and queued",
+          "metadata_json": "{\"dataset_version_id\": \"dsv_64433af3306f\", \"environment_profile_validated\": true, \"environment_profile_version_id\": \"epv_c55bb7747ea1\", \"trainer\": \"qlora-sft\", \"training_template_id\": \"tmpl_bb83d3218c01\", \"training_template_type\": \"sft\"}",
+          "metadata": {
+            "dataset_version_id": "dsv_64433af3306f",
+            "environment_profile_validated": true,
+            "environment_profile_version_id": "epv_c55bb7747ea1",
+            "trainer": "qlora-sft",
+            "training_template_id": "tmpl_bb83d3218c01",
+            "training_template_type": "sft"
+          },
+          "dataset_version_id": "dsv_64433af3306f",
+          "environment_profile_version_id": "epv_c55bb7747ea1",
+          "training_template_id": "tmpl_bb83d3218c01",
+          "training_template_type": "sft",
+          "created_at": "2026-04-06T19:27:02.740172"
+        },
+        {
+          "id": "event_8f35f65f5953",
+          "run_id": "run_f4cb2e8b9132",
+          "event_type": "status_transition",
+          "status": "provisioning",
+          "message": "Run moved to provisioning",
+          "metadata_json": "{}",
+          "metadata": {},
+          "dataset_version_id": null,
+          "environment_profile_version_id": null,
+          "training_template_id": null,
+          "training_template_type": null,
+          "created_at": "2026-04-06T19:27:06.992955"
+        },
+        {
+          "id": "event_2ce89b9e7114",
+          "run_id": "run_f4cb2e8b9132",
+          "event_type": "status_transition",
+          "status": "running",
+          "message": "Run moved to running",
+          "metadata_json": "{}",
+          "metadata": {},
+          "dataset_version_id": null,
+          "environment_profile_version_id": null,
+          "training_template_id": null,
+          "training_template_type": null,
+          "created_at": "2026-04-06T19:27:07.006583"
+        },
+        {
+          "id": "event_fa4d3dbbeb7d",
+          "run_id": "run_f4cb2e8b9132",
+          "event_type": "attempt_started",
+          "status": "running",
+          "message": "Attempt 1 started",
+          "metadata_json": "{\"attempt\": 1, \"max_attempts\": 1, \"training_template_id\": \"tmpl_bb83d3218c01\", \"training_template_type\": \"sft\"}",
+          "metadata": {
+            "attempt": 1,
+            "max_attempts": 1,
+            "training_template_id": "tmpl_bb83d3218c01",
+            "training_template_type": "sft"
+          },
+          "dataset_version_id": null,
+          "environment_profile_version_id": null,
+          "training_template_id": "tmpl_bb83d3218c01",
+          "training_template_type": "sft",
+          "created_at": "2026-04-06T19:27:07.012630"
+        },
+        {
+          "id": "event_be4135b3cf4b",
+          "run_id": "run_f4cb2e8b9132",
+          "event_type": "status_transition",
+          "status": "evaluating",
+          "message": "Run moved to evaluating",
+          "metadata_json": "{}",
+          "metadata": {},
+          "dataset_version_id": null,
+          "environment_profile_version_id": null,
+          "training_template_id": null,
+          "training_template_type": null,
+          "created_at": "2026-04-06T19:27:07.025214"
+        },
+        {
+          "id": "event_d8ec7f62f17a",
+          "run_id": "run_f4cb2e8b9132",
+          "event_type": "run_evaluated",
+          "status": "evaluating",
+          "message": "Post-run evaluation completed",
+          "metadata_json": "{\"baseline\": {\"baseline_overall\": null, \"baseline_run_id\": null, \"delta_overall\": null, \"status\": \"not_available\"}, \"evaluation_mode\": \"default_post_run\", \"schema_version\": \"1.0\", \"summary\": {\"overall\": 88.6, \"quality\": 88.0, \"regression\": 86.0, \"safety\": 92.0}, \"training_template_type\": \"sft\"}",
+          "metadata": {
+            "baseline": {
+              "baseline_overall": null,
+              "baseline_run_id": null,
+              "delta_overall": null,
+              "status": "not_available"
+            },
+            "evaluation_mode": "default_post_run",
+            "schema_version": "1.0",
+            "summary": {
+              "overall": 88.6,
+              "quality": 88.0,
+              "regression": 86.0,
+              "safety": 92.0
+            },
+            "training_template_type": "sft"
+          },
+          "dataset_version_id": null,
+          "environment_profile_version_id": null,
+          "training_template_id": null,
+          "training_template_type": "sft",
+          "created_at": "2026-04-06T19:27:07.037822"
+        },
+        {
+          "id": "event_6addd5d441ee",
+          "run_id": "run_f4cb2e8b9132",
+          "event_type": "run_completed",
+          "status": "succeeded",
+          "message": "Run completed successfully",
+          "metadata_json": "{\"eval_summary_uri\": \"s3://trainrail-artifacts/run_f4cb2e8b9132/eval-summary.json\", \"training_template_id\": \"tmpl_bb83d3218c01\", \"training_template_type\": \"sft\"}",
+          "metadata": {
+            "eval_summary_uri": "s3://trainrail-artifacts/run_f4cb2e8b9132/eval-summary.json",
+            "training_template_id": "tmpl_bb83d3218c01",
+            "training_template_type": "sft"
+          },
+          "dataset_version_id": null,
+          "environment_profile_version_id": null,
+          "training_template_id": "tmpl_bb83d3218c01",
+          "training_template_type": "sft",
+          "created_at": "2026-04-06T19:27:07.057327"
+        }
+      ]
+    },
+    "run_diagnose": {
+      "method": "GET",
+      "path": "/runs/run_f4cb2e8b9132/diagnose",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": {
+        "run_id": "run_f4cb2e8b9132",
+        "status": "succeeded",
+        "failure_category": null,
+        "suggested_fix": null,
+        "confidence": null,
+        "source_snippet": null,
+        "latest_failure_event_type": null,
+        "ranked_fix_suggestions": []
+      }
+    },
+    "run_lineage": {
+      "method": "GET",
+      "path": "/lineage/run_f4cb2e8b9132",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": {
+        "run_id": "run_f4cb2e8b9132",
+        "dataset_version_id": "dsv_64433af3306f",
+        "dataset_content_hash": "1375df34e0e336aa",
+        "environment_profile_version_id": "epv_c55bb7747ea1",
+        "environment_profile_hash": "04a27f12b39737ce",
+        "training_template_id": "tmpl_bb83d3218c01",
+        "training_template_type": "sft",
+        "dataset_hash": "d2b7b9bfe39bfce8",
+        "config_hash": "9abb5c3dec3906af",
+        "code_hash": "unknown",
+        "artifacts": [
+          {
+            "id": "artifact_6713aef1d3a8",
+            "kind": "eval_summary",
+            "uri": "s3://trainrail-artifacts/run_f4cb2e8b9132/eval-summary.json",
+            "metadata_json": "{\"baseline\": {\"baseline_overall\": null, \"baseline_run_id\": null, \"delta_overall\": null, \"status\": \"not_available\"}, \"evaluation_mode\": \"default_post_run\", \"schema_version\": \"1.0\", \"summary\": {\"overall\": 88.6, \"quality\": 88.0, \"regression\": 86.0, \"safety\": 92.0}, \"training_template_type\": \"sft\"}",
+            "created_at": "2026-04-06T19:27:07.031350"
+          },
+          {
+            "id": "artifact_aa30a5d7d660",
+            "kind": "checkpoint",
+            "uri": "s3://trainrail-artifacts/run_f4cb2e8b9132/checkpoint-last",
+            "metadata_json": "{\"step\": \"final\", \"trainer\": \"qlora-sft\", \"training_template_type\": \"sft\"}",
+            "created_at": "2026-04-06T19:27:07.043650"
+          },
+          {
+            "id": "artifact_6c269263cb5f",
+            "kind": "model",
+            "uri": "s3://trainrail-artifacts/run_f4cb2e8b9132/model-final",
+            "metadata_json": "{\"format\": \"safetensors\"}",
+            "created_at": "2026-04-06T19:27:07.049985"
+          }
+        ],
+        "reproducibility_score": 100,
+        "missing_reproducibility_components": []
+      }
+    },
+    "create_failed_run_candidate": {
+      "method": "POST",
+      "path": "/runs",
+      "query": {},
+      "payload": {
+        "model_name": "meta-llama/Llama-3-8B",
+        "dataset_version_id": "dsv_64433af3306f",
+        "compute_target": "aws-us-east-1",
+        "trainer": "qlora-sft",
+        "config": {
+          "epochs": 1,
+          "batch_size": 2,
+          "executor_backend": "synthetic"
+        },
+        "environment_profile_version_id": "epv_c55bb7747ea1",
+        "training_template_id": "tmpl_7b3063db8007"
+      },
+      "status": 200,
+      "response": {
+        "run_id": "run_3eb89cf07caf",
+        "status": "queued",
+        "created_at": "2026-04-06T19:27:13.175717"
+      }
+    },
+    "failed_run_stop_loss": {
+      "method": "POST",
+      "path": "/runs/run_3eb89cf07caf/stop-loss",
+      "query": {},
+      "payload": {
+        "reason": "demo forced failure",
+        "threshold_exceeded": "manual",
+        "actor_role": "admin"
+      },
+      "status": 200,
+      "response": {
+        "run_id": "run_3eb89cf07caf",
+        "stopped": true,
+        "stop_reason": "demo forced failure",
+        "threshold_exceeded": "manual",
+        "actual_cost_usd": null,
+        "actual_duration_minutes": 0.0
+      }
+    },
+    "failed_run_diagnose": {
+      "method": "GET",
+      "path": "/runs/run_3eb89cf07caf/diagnose",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": {
+        "run_id": "run_3eb89cf07caf",
+        "status": "failed",
+        "failure_category": "stop_loss",
+        "suggested_fix": "demo forced failure",
+        "confidence": null,
+        "source_snippet": null,
+        "latest_failure_event_type": null,
+        "ranked_fix_suggestions": []
+      }
+    },
+    "run_create_approval_gate": {
+      "method": "POST",
+      "path": "/runs/run_f4cb2e8b9132/approval-gate",
+      "query": {},
+      "payload": {
+        "required_roles": [
+          "approver"
+        ],
+        "actor_role": "admin",
+        "notes": "demo gate"
+      },
+      "status": 200,
+      "response": {
+        "run_id": "run_f4cb2e8b9132",
+        "status": "pending",
+        "required_roles": [
+          "approver"
+        ],
+        "decided_by_role": null,
+        "decision_comment": "demo gate",
+        "decided_at": null
+      }
+    },
+    "run_approve": {
+      "method": "POST",
+      "path": "/runs/run_f4cb2e8b9132/approve",
+      "query": {},
+      "payload": {
+        "actor_role": "approver",
+        "comment": "approved in demo"
+      },
+      "status": 200,
+      "response": {
+        "run_id": "run_f4cb2e8b9132",
+        "status": "approved",
+        "required_roles": [
+          "approver"
+        ],
+        "decided_by_role": "approver",
+        "decision_comment": "approved in demo",
+        "decided_at": "2026-04-06T19:27:13.271966"
+      }
+    },
+    "run_add_annotation": {
+      "method": "POST",
+      "path": "/runs/run_f4cb2e8b9132/annotations",
+      "query": {},
+      "payload": {
+        "message": "demo annotation",
+        "author_role": "editor"
+      },
+      "status": 200,
+      "response": {
+        "annotation_id": "anno_da3bb659537f",
+        "run_id": "run_f4cb2e8b9132",
+        "message": "demo annotation",
+        "author_role": "editor",
+        "created_at": "2026-04-06T19:27:13.303857"
+      }
+    },
+    "run_list_annotations": {
+      "method": "GET",
+      "path": "/runs/run_f4cb2e8b9132/annotations",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": [
+        {
+          "annotation_id": "anno_da3bb659537f",
+          "run_id": "run_f4cb2e8b9132",
+          "message": "demo annotation",
+          "author_role": "editor",
+          "created_at": "2026-04-06T19:27:13.303857"
+        }
+      ]
+    },
+    "run_decision_log": {
+      "method": "GET",
+      "path": "/runs/run_f4cb2e8b9132/decision-log",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": [
+        {
+          "entry_id": "dlog_08628ebdc257",
+          "entity_type": "run",
+          "entity_id": "run_f4cb2e8b9132",
+          "action": "annotate",
+          "actor_role": "editor",
+          "notes": "demo annotation",
+          "created_at": "2026-04-06T19:27:13.304043"
+        },
+        {
+          "entry_id": "dlog_b0261a88a922",
+          "entity_type": "run",
+          "entity_id": "run_f4cb2e8b9132",
+          "action": "approved",
+          "actor_role": "approver",
+          "notes": "approved in demo",
+          "created_at": "2026-04-06T19:27:13.272067"
+        },
+        {
+          "entry_id": "dlog_f022db6b0bc5",
+          "entity_type": "run",
+          "entity_id": "run_f4cb2e8b9132",
+          "action": "approval_gate_set",
+          "actor_role": "admin",
+          "notes": "demo gate",
+          "created_at": "2026-04-06T19:27:13.258691"
+        }
+      ]
+    },
+    "create_decision_run": {
+      "method": "POST",
+      "path": "/runs",
+      "query": {},
+      "payload": {
+        "model_name": "meta-llama/Llama-3-8B",
+        "dataset_version_id": "dsv_64433af3306f",
+        "compute_target": "aws-us-east-1",
+        "trainer": "qlora-sft",
+        "config": {
+          "epochs": 1,
+          "batch_size": 2,
+          "executor_backend": "synthetic"
+        },
+        "environment_profile_version_id": "epv_c55bb7747ea1",
+        "training_template_id": "tmpl_7b3063db8007"
+      },
+      "status": 200,
+      "response": {
+        "run_id": "run_5104a7734e42",
+        "status": "queued",
+        "created_at": "2026-04-06T19:27:13.391399"
+      }
+    },
+    "decision_run_create_approval_gate": {
+      "method": "POST",
+      "path": "/runs/run_5104a7734e42/approval-gate",
+      "query": {},
+      "payload": {
+        "required_roles": [
+          "approver"
+        ],
+        "actor_role": "admin",
+        "notes": "decision endpoint demo"
+      },
+      "status": 200,
+      "response": {
+        "run_id": "run_5104a7734e42",
+        "status": "pending",
+        "required_roles": [
+          "approver"
+        ],
+        "decided_by_role": null,
+        "decision_comment": "decision endpoint demo",
+        "decided_at": null
+      }
+    },
+    "decision_run_approval_decision": {
+      "method": "POST",
+      "path": "/runs/run_5104a7734e42/approval-decision",
+      "query": {},
+      "payload": {
+        "decision": "rejected",
+        "actor_role": "approver",
+        "comment": "rejected in demo"
+      },
+      "status": 200,
+      "response": {
+        "run_id": "run_5104a7734e42",
+        "status": "rejected",
+        "required_roles": [
+          "approver"
+        ],
+        "decided_by_role": "approver",
+        "decision_comment": "rejected in demo",
+        "decided_at": "2026-04-06T19:27:13.474782"
+      }
+    },
+    "create_reject_run": {
+      "method": "POST",
+      "path": "/runs",
+      "query": {},
+      "payload": {
+        "model_name": "meta-llama/Llama-3-8B",
+        "dataset_version_id": "dsv_64433af3306f",
+        "compute_target": "aws-us-east-1",
+        "trainer": "qlora-sft",
+        "config": {
+          "epochs": 1,
+          "batch_size": 2,
+          "executor_backend": "synthetic"
+        },
+        "environment_profile_version_id": "epv_c55bb7747ea1",
+        "training_template_id": "tmpl_7b3063db8007"
+      },
+      "status": 200,
+      "response": {
+        "run_id": "run_21c8c5f8a637",
+        "status": "queued",
+        "created_at": "2026-04-06T19:27:13.501294"
+      }
+    },
+    "reject_run_create_approval_gate": {
+      "method": "POST",
+      "path": "/runs/run_21c8c5f8a637/approval-gate",
+      "query": {},
+      "payload": {
+        "required_roles": [
+          "approver"
+        ],
+        "actor_role": "admin",
+        "notes": "reject endpoint demo"
+      },
+      "status": 200,
+      "response": {
+        "run_id": "run_21c8c5f8a637",
+        "status": "pending",
+        "required_roles": [
+          "approver"
+        ],
+        "decided_by_role": null,
+        "decision_comment": "reject endpoint demo",
+        "decided_at": null
+      }
+    },
+    "reject_run_reject_alias": {
+      "method": "POST",
+      "path": "/runs/run_21c8c5f8a637/reject",
+      "query": {},
+      "payload": {
+        "actor_role": "approver",
+        "comment": "rejected via alias endpoint"
+      },
+      "status": 200,
+      "response": {
+        "run_id": "run_21c8c5f8a637",
+        "status": "rejected",
+        "required_roles": [
+          "approver"
+        ],
+        "decided_by_role": "approver",
+        "decision_comment": "rejected via alias endpoint",
+        "decided_at": "2026-04-06T19:27:13.569331"
+      }
+    },
+    "run_stop_loss": {
+      "method": "POST",
+      "path": "/runs/run_27e31fbbb4fe/stop-loss",
+      "query": {},
+      "payload": {
+        "reason": "demo stop loss",
+        "threshold_exceeded": "manual",
+        "actor_role": "admin"
+      },
+      "status": 200,
+      "response": {
+        "run_id": "run_27e31fbbb4fe",
+        "stopped": false,
+        "stop_reason": "Run already terminal",
+        "threshold_exceeded": "manual",
+        "actual_cost_usd": null,
+        "actual_duration_minutes": null
+      }
+    },
+    "run_clone": {
+      "method": "POST",
+      "path": "/runs/run_f4cb2e8b9132/clone",
+      "query": {},
+      "payload": {
+        "config_overrides": {
+          "epochs": 1,
+          "batch_size": 1
+        }
+      },
+      "status": 200,
+      "response": {
+        "source_run_id": "run_f4cb2e8b9132",
+        "run_id": "run_f38fb69a3497",
+        "status": "queued",
+        "created_at": "2026-04-06T19:27:13.616022"
+      }
+    },
+    "run_compare": {
+      "method": "GET",
+      "path": "/runs/compare",
+      "query": {
+        "ids": "run_f4cb2e8b9132,run_27e31fbbb4fe"
+      },
+      "payload": null,
+      "status": 200,
+      "response": {
+        "runs": [
+          {
+            "run_id": "run_f4cb2e8b9132",
+            "model_name": "meta-llama/Llama-3-8B",
+            "status": "succeeded",
+            "trainer": "qlora-sft",
+            "compute_target": "aws-us-east-1",
+            "dataset_version_id": "dsv_64433af3306f",
+            "environment_profile_version_id": "epv_c55bb7747ea1",
+            "training_template_id": "tmpl_bb83d3218c01",
+            "config": {
+              "batch_size": 2,
+              "container_image": "ghcr.io/trainrail/default-trainer:latest",
+              "epochs": 1,
+              "executor_backend": "container",
+              "gradient_checkpointing": true,
+              "learning_rate": 0.0001,
+              "max_seq_len": 2048,
+              "precision": "bf16"
+            },
+            "failure_category": null,
+            "suggested_fix": null
+          },
+          {
+            "run_id": "run_27e31fbbb4fe",
+            "model_name": "meta-llama/Llama-3-8B",
+            "status": "succeeded",
+            "trainer": "qlora-sft",
+            "compute_target": "aws-us-east-1",
+            "dataset_version_id": "dsv_64433af3306f",
+            "environment_profile_version_id": "epv_c55bb7747ea1",
+            "training_template_id": "tmpl_7b3063db8007",
+            "config": {
+              "batch_size": 2,
+              "epochs": 1,
+              "executor_backend": "synthetic"
+            },
+            "failure_category": null,
+            "suggested_fix": null
+          }
+        ],
+        "differing_fields": [
+          "training_template_id",
+          "config"
+        ],
+        "field_diffs": [
+          {
+            "field": "training_template_id",
+            "values": [
+              {
+                "run_id": "run_f4cb2e8b9132",
+                "value": "tmpl_bb83d3218c01"
+              },
+              {
+                "run_id": "run_27e31fbbb4fe",
+                "value": "tmpl_7b3063db8007"
+              }
+            ]
+          },
+          {
+            "field": "config",
+            "values": [
+              {
+                "run_id": "run_f4cb2e8b9132",
+                "value": {
+                  "batch_size": 2,
+                  "container_image": "ghcr.io/trainrail/default-trainer:latest",
+                  "epochs": 1,
+                  "executor_backend": "container",
+                  "gradient_checkpointing": true,
+                  "learning_rate": 0.0001,
+                  "max_seq_len": 2048,
+                  "precision": "bf16"
+                }
+              },
+              {
+                "run_id": "run_27e31fbbb4fe",
+                "value": {
+                  "batch_size": 2,
+                  "epochs": 1,
+                  "executor_backend": "synthetic"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "eval_create_job": {
+      "method": "POST",
+      "path": "/eval-jobs",
+      "query": {},
+      "payload": {
+        "run_id": "run_f4cb2e8b9132",
+        "eval_template_type": "default",
+        "eval_config": {
+          "max_samples": 50
+        },
+        "threshold_config": {
+          "min_accuracy": 0.5
+        }
+      },
+      "status": 200,
+      "response": {
+        "id": 1,
+        "run_id": "run_f4cb2e8b9132",
+        "status": "pending",
+        "eval_template_type": "default",
+        "thresholds_met": false,
+        "eval_results": {}
+      }
+    },
+    "eval_get_job": {
+      "method": "GET",
+      "path": "/eval-jobs/1",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": {
+        "id": 1,
+        "run_id": "run_f4cb2e8b9132",
+        "status": "pending",
+        "eval_template_type": "default",
+        "thresholds_met": false,
+        "eval_results": {}
+      }
+    },
+    "eval_get_job_for_run": {
+      "method": "GET",
+      "path": "/eval-jobs/run/run_f4cb2e8b9132",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": {
+        "id": 1,
+        "run_id": "run_f4cb2e8b9132",
+        "status": "pending",
+        "eval_template_type": "default",
+        "thresholds_met": false,
+        "eval_results": {}
+      }
+    },
+    "eval_update_job": {
+      "method": "PATCH",
+      "path": "/eval-jobs/1",
+      "query": {},
+      "payload": {
+        "status": "succeeded",
+        "results": {
+          "accuracy": 0.71,
+          "loss": 1.23
+        },
+        "error_message": null
+      },
+      "status": 200,
+      "response": {
+        "id": 1,
+        "run_id": "run_f4cb2e8b9132",
+        "status": "succeeded",
+        "eval_template_type": "default",
+        "thresholds_met": false,
+        "eval_results": {
+          "accuracy": 0.71,
+          "loss": 1.23
+        }
+      }
+    },
+    "eval_check_thresholds": {
+      "method": "POST",
+      "path": "/eval-jobs/1/check-thresholds",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": {
+        "eval_job_id": 1,
+        "thresholds_met": false,
+        "reason": "min_accuracy: not found in results"
+      }
+    },
+    "eval_list_jobs": {
+      "method": "GET",
+      "path": "/eval-jobs",
+      "query": {
+        "run_id": "run_f4cb2e8b9132"
+      },
+      "payload": null,
+      "status": 200,
+      "response": [
+        {
+          "id": 1,
+          "run_id": "run_f4cb2e8b9132",
+          "status": "succeeded",
+          "eval_template_type": "default",
+          "thresholds_met": false,
+          "eval_results": {
+            "accuracy": 0.71,
+            "loss": 1.23
+          }
+        }
+      ]
+    },
+    "run_promotion_readiness": {
+      "method": "GET",
+      "path": "/runs/run_f4cb2e8b9132/promotion-readiness",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": {
+        "run_id": "run_f4cb2e8b9132",
+        "ready_for_promotion": false,
+        "checks": {
+          "run_succeeded": true,
+          "eval_passed": false,
+          "approval_granted": true,
+          "cost_within_budget": true,
+          "all_gates_passed": false
+        },
+        "blockers": [
+          "Eval gate: thresholds not met"
+        ]
+      }
+    },
+    "metrics_overview": {
+      "method": "GET",
+      "path": "/metrics",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": {
+        "window_days": null,
+        "total_runs": 9,
+        "runs_by_status": {
+          "failed": 2,
+          "succeeded": 4,
+          "queued": 3
+        },
+        "failures_by_category": {
+          "stop_loss": 2
+        },
+        "events_by_type": {
+          "status_transition": 14,
+          "attempt_started": 5,
+          "run_failed": 1,
+          "run_created": 8,
+          "run_evaluated": 4,
+          "run_completed": 4,
+          "run_stop_loss_triggered": 1,
+          "approval_gate_set": 3,
+          "run_approval_decision": 3,
+          "run_annotation_added": 1
+        },
+        "kpis": {
+          "run_success_rate": 0.6666666666666666,
+          "retry_rate": 0.0,
+          "top_failure_categories": [
+            {
+              "category": "stop_loss",
+              "count": 2
+            }
+          ],
+          "mean_time_to_diagnosis_ms": null,
+          "validated_environment_profile_adoption_rate": 1.0,
+          "successful_runs_with_eval_summary_rate": 1.0,
+          "reproducibility_audit_pass_rate": 1.0,
+          "mttd_reduction_rate": null
+        },
+        "track_c_alignment": {
+          "eval_summary_coverage_target_met": true,
+          "reproducibility_audit_target_met": true,
+          "diagnosis_reduction_target_met": false
+        },
+        "retry_metrics": {
+          "scheduled_retries": 0,
+          "attempts_started": 5
+        },
+        "environment_metrics": {
+          "runs_with_environment_profile": 19,
+          "runs_with_validated_environment_profile": 19,
+          "failed_environment_validations": 8
+        },
+        "template_metrics": {
+          "runs_by_template_type": {
+            "untemplated": 1,
+            "sft": 8
+          },
+          "reliability_by_template_type": {
+            "untemplated": {
+              "total_runs": 1,
+              "succeeded": 0,
+              "failed": 1,
+              "run_success_rate": 0.0
+            },
+            "sft": {
+              "total_runs": 8,
+              "succeeded": 4,
+              "failed": 1,
+              "run_success_rate": 0.8
+            }
+          },
+          "failures_by_template_type": {
+            "untemplated": {
+              "stop_loss": 1
+            },
+            "sft": {
+              "stop_loss": 1
+            }
+          }
+        }
+      }
+    },
+    "metrics_overview_window": {
+      "method": "GET",
+      "path": "/metrics",
+      "query": {
+        "days": 7
+      },
+      "payload": null,
+      "status": 200,
+      "response": {
+        "window_days": 7,
+        "total_runs": 9,
+        "runs_by_status": {
+          "failed": 2,
+          "succeeded": 4,
+          "queued": 3
+        },
+        "failures_by_category": {
+          "stop_loss": 2
+        },
+        "events_by_type": {
+          "status_transition": 14,
+          "attempt_started": 5,
+          "run_failed": 1,
+          "run_created": 8,
+          "run_evaluated": 4,
+          "run_completed": 4,
+          "run_stop_loss_triggered": 1,
+          "approval_gate_set": 3,
+          "run_approval_decision": 3,
+          "run_annotation_added": 1
+        },
+        "kpis": {
+          "run_success_rate": 0.6666666666666666,
+          "retry_rate": 0.0,
+          "top_failure_categories": [
+            {
+              "category": "stop_loss",
+              "count": 2
+            }
+          ],
+          "mean_time_to_diagnosis_ms": null,
+          "validated_environment_profile_adoption_rate": 1.0,
+          "successful_runs_with_eval_summary_rate": 1.0,
+          "reproducibility_audit_pass_rate": 1.0,
+          "mttd_reduction_rate": null
+        },
+        "track_c_alignment": {
+          "eval_summary_coverage_target_met": true,
+          "reproducibility_audit_target_met": true,
+          "diagnosis_reduction_target_met": false
+        },
+        "retry_metrics": {
+          "scheduled_retries": 0,
+          "attempts_started": 5
+        },
+        "environment_metrics": {
+          "runs_with_environment_profile": 8,
+          "runs_with_validated_environment_profile": 8,
+          "failed_environment_validations": 8
+        },
+        "template_metrics": {
+          "runs_by_template_type": {
+            "untemplated": 1,
+            "sft": 8
+          },
+          "reliability_by_template_type": {
+            "untemplated": {
+              "total_runs": 1,
+              "succeeded": 0,
+              "failed": 1,
+              "run_success_rate": 0.0
+            },
+            "sft": {
+              "total_runs": 8,
+              "succeeded": 4,
+              "failed": 1,
+              "run_success_rate": 0.8
+            }
+          },
+          "failures_by_template_type": {
+            "untemplated": {
+              "stop_loss": 1
+            },
+            "sft": {
+              "stop_loss": 1
+            }
+          }
+        }
+      }
+    },
+    "metrics_create_baseline": {
+      "method": "POST",
+      "path": "/metrics/snapshots/baseline",
+      "query": {
+        "window_days": 7
+      },
+      "payload": null,
+      "status": 200,
+      "response": {
+        "window_type": "baseline",
+        "m2_total_runs": 9,
+        "m3_mttd_reduction_pct": 0.0,
+        "window_start": "2026-03-30T19:27:13.800204",
+        "m2_validated_environment_runs": 8,
+        "track_a_recipe_adoption_pct": 0.0,
+        "track_d_budget_overrun_reduction_pct": 0.0,
+        "window_end": "2026-04-06T19:27:13.800204",
+        "m2_validated_environment_pct": 0.8888888888888888,
+        "track_a_config_failure_reduction_pct": 0.0,
+        "track_d_team_workspace_adoption_pct": 0.0,
+        "id": 1,
+        "m1_total_runs": 9,
+        "m2_environment_setup_time_minutes": 0.0,
+        "track_b_environment_abstraction_pct": 0.0,
+        "overall_success_rate": 0.4444444444444444,
+        "m1_dataset_linked_runs": 8,
+        "m2_mismatch_incident_reduction_pct": 0.0,
+        "track_b_unified_api_exception_reduction_pct": 0.0,
+        "template_breakdown": {
+          "untemplated": 1,
+          "sft": 8
+        },
+        "m1_dataset_linked_pct": 0.8888888888888888,
+        "m3_total_runs": 9,
+        "track_c_eval_default_pct": 0.1111111111111111,
+        "failure_class_breakdown": {
+          "stop_loss": 2
+        },
+        "m1_reproducibility_audit_pass_rate": 0.0,
+        "m3_template_count": 3,
+        "track_c_mttd_reduction_pct": 0.0,
+        "top_failure_class": "stop_loss",
+        "snapshot_datetime": "2026-04-06T19:27:13.809013",
+        "m1_dataset_failure_diagnosis_time_reduction_pct": 0.0,
+        "m3_success_rate_improvement_pct": 0.0,
+        "created_at": "2026-04-06T19:27:13.809126"
+      }
+    },
+    "metrics_create_snapshot": {
+      "method": "POST",
+      "path": "/metrics/snapshots/create",
+      "query": {
+        "window_days": 7,
+        "window_type": "measurement"
+      },
+      "payload": null,
+      "status": 200,
+      "response": {
+        "window_type": "measurement",
+        "m2_total_runs": 9,
+        "m3_mttd_reduction_pct": 0.0,
+        "window_start": "2026-03-30T19:27:13.846567",
+        "m2_validated_environment_runs": 8,
+        "track_a_recipe_adoption_pct": 0.0,
+        "track_d_budget_overrun_reduction_pct": 0.0,
+        "window_end": "2026-04-06T19:27:13.846567",
+        "m2_validated_environment_pct": 0.8888888888888888,
+        "track_a_config_failure_reduction_pct": 0.0,
+        "track_d_team_workspace_adoption_pct": 0.0,
+        "id": 2,
+        "m1_total_runs": 9,
+        "m2_environment_setup_time_minutes": 0.0,
+        "track_b_environment_abstraction_pct": 0.0,
+        "overall_success_rate": 0.4444444444444444,
+        "m1_dataset_linked_runs": 8,
+        "m2_mismatch_incident_reduction_pct": 0.0,
+        "track_b_unified_api_exception_reduction_pct": 0.0,
+        "template_breakdown": {
+          "untemplated": 1,
+          "sft": 8
+        },
+        "m1_dataset_linked_pct": 0.8888888888888888,
+        "m3_total_runs": 9,
+        "track_c_eval_default_pct": 0.1111111111111111,
+        "failure_class_breakdown": {
+          "stop_loss": 2
+        },
+        "m1_reproducibility_audit_pass_rate": 0.0,
+        "m3_template_count": 3,
+        "track_c_mttd_reduction_pct": 0.0,
+        "top_failure_class": "stop_loss",
+        "snapshot_datetime": "2026-04-06T19:27:13.855369",
+        "m1_dataset_failure_diagnosis_time_reduction_pct": 0.0,
+        "m3_success_rate_improvement_pct": 0.0,
+        "created_at": "2026-04-06T19:27:13.855485"
+      }
+    },
+    "metrics_list_snapshots": {
+      "method": "GET",
+      "path": "/metrics/snapshots",
+      "query": {
+        "limit": 10,
+        "offset": 0
+      },
+      "payload": null,
+      "status": 200,
+      "response": [
+        {
+          "window_type": "measurement",
+          "m2_total_runs": 9,
+          "m3_mttd_reduction_pct": 0.0,
+          "window_start": "2026-03-30T19:27:13.846567",
+          "m2_validated_environment_runs": 8,
+          "track_a_recipe_adoption_pct": 0.0,
+          "track_d_budget_overrun_reduction_pct": 0.0,
+          "window_end": "2026-04-06T19:27:13.846567",
+          "m2_validated_environment_pct": 0.8888888888888888,
+          "track_a_config_failure_reduction_pct": 0.0,
+          "track_d_team_workspace_adoption_pct": 0.0,
+          "id": 2,
+          "m1_total_runs": 9,
+          "m2_environment_setup_time_minutes": 0.0,
+          "track_b_environment_abstraction_pct": 0.0,
+          "overall_success_rate": 0.4444444444444444,
+          "m1_dataset_linked_runs": 8,
+          "m2_mismatch_incident_reduction_pct": 0.0,
+          "track_b_unified_api_exception_reduction_pct": 0.0,
+          "template_breakdown": {
+            "untemplated": 1,
+            "sft": 8
+          },
+          "m1_dataset_linked_pct": 0.8888888888888888,
+          "m3_total_runs": 9,
+          "track_c_eval_default_pct": 0.1111111111111111,
+          "failure_class_breakdown": {
+            "stop_loss": 2
+          },
+          "m1_reproducibility_audit_pass_rate": 0.0,
+          "m3_template_count": 3,
+          "track_c_mttd_reduction_pct": 0.0,
+          "top_failure_class": "stop_loss",
+          "snapshot_datetime": "2026-04-06T19:27:13.855369",
+          "m1_dataset_failure_diagnosis_time_reduction_pct": 0.0,
+          "m3_success_rate_improvement_pct": 0.0,
+          "created_at": "2026-04-06T19:27:13.855485"
+        },
+        {
+          "window_type": "baseline",
+          "m2_total_runs": 9,
+          "m3_mttd_reduction_pct": 0.0,
+          "window_start": "2026-03-30T19:27:13.800204",
+          "m2_validated_environment_runs": 8,
+          "track_a_recipe_adoption_pct": 0.0,
+          "track_d_budget_overrun_reduction_pct": 0.0,
+          "window_end": "2026-04-06T19:27:13.800204",
+          "m2_validated_environment_pct": 0.8888888888888888,
+          "track_a_config_failure_reduction_pct": 0.0,
+          "track_d_team_workspace_adoption_pct": 0.0,
+          "id": 1,
+          "m1_total_runs": 9,
+          "m2_environment_setup_time_minutes": 0.0,
+          "track_b_environment_abstraction_pct": 0.0,
+          "overall_success_rate": 0.4444444444444444,
+          "m1_dataset_linked_runs": 8,
+          "m2_mismatch_incident_reduction_pct": 0.0,
+          "track_b_unified_api_exception_reduction_pct": 0.0,
+          "template_breakdown": {
+            "untemplated": 1,
+            "sft": 8
+          },
+          "m1_dataset_linked_pct": 0.8888888888888888,
+          "m3_total_runs": 9,
+          "track_c_eval_default_pct": 0.1111111111111111,
+          "failure_class_breakdown": {
+            "stop_loss": 2
+          },
+          "m1_reproducibility_audit_pass_rate": 0.0,
+          "m3_template_count": 3,
+          "track_c_mttd_reduction_pct": 0.0,
+          "top_failure_class": "stop_loss",
+          "snapshot_datetime": "2026-04-06T19:27:13.809013",
+          "m1_dataset_failure_diagnosis_time_reduction_pct": 0.0,
+          "m3_success_rate_improvement_pct": 0.0,
+          "created_at": "2026-04-06T19:27:13.809126"
+        }
+      ]
+    },
+    "metrics_latest_snapshot": {
+      "method": "GET",
+      "path": "/metrics/snapshots/latest",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": {
+        "window_type": "measurement",
+        "m2_total_runs": 9,
+        "m3_mttd_reduction_pct": 0.0,
+        "window_start": "2026-03-30T19:27:13.846567",
+        "m2_validated_environment_runs": 8,
+        "track_a_recipe_adoption_pct": 0.0,
+        "track_d_budget_overrun_reduction_pct": 0.0,
+        "window_end": "2026-04-06T19:27:13.846567",
+        "m2_validated_environment_pct": 0.8888888888888888,
+        "track_a_config_failure_reduction_pct": 0.0,
+        "track_d_team_workspace_adoption_pct": 0.0,
+        "id": 2,
+        "m1_total_runs": 9,
+        "m2_environment_setup_time_minutes": 0.0,
+        "track_b_environment_abstraction_pct": 0.0,
+        "overall_success_rate": 0.4444444444444444,
+        "m1_dataset_linked_runs": 8,
+        "m2_mismatch_incident_reduction_pct": 0.0,
+        "track_b_unified_api_exception_reduction_pct": 0.0,
+        "template_breakdown": {
+          "untemplated": 1,
+          "sft": 8
+        },
+        "m1_dataset_linked_pct": 0.8888888888888888,
+        "m3_total_runs": 9,
+        "track_c_eval_default_pct": 0.1111111111111111,
+        "failure_class_breakdown": {
+          "stop_loss": 2
+        },
+        "m1_reproducibility_audit_pass_rate": 0.0,
+        "m3_template_count": 3,
+        "track_c_mttd_reduction_pct": 0.0,
+        "top_failure_class": "stop_loss",
+        "snapshot_datetime": "2026-04-06T19:27:13.855369",
+        "m1_dataset_failure_diagnosis_time_reduction_pct": 0.0,
+        "m3_success_rate_improvement_pct": 0.0,
+        "created_at": "2026-04-06T19:27:13.855485"
+      }
+    },
+    "run_promote": {
+      "method": "POST",
+      "path": "/runs/run_f4cb2e8b9132/promote",
+      "query": {},
+      "payload": null,
+      "status": 200,
+      "response": {
+        "run_id": "run_f4cb2e8b9132",
+        "promoted": true,
+        "reason": "Run promoted",
+        "scores": {
+          "quality": 88.0,
+          "safety": 92.0,
+          "regression": 86.0,
+          "overall": 88.6
+        },
+        "thresholds": {
+          "quality": 75.0,
+          "safety": 80.0,
+          "regression": 70.0,
+          "overall": 78.0
+        }
+      }
+    },
+    "validate_environment_fail_case": {
+      "method": "POST",
+      "path": "/environments/versions/epv_c55bb7747ea1/validate",
+      "query": {},
+      "payload": {
+        "runtime_cuda_version": "11.8",
+        "runtime_python_version": "3.9",
+        "installed_packages": {
+          "torch": "2.0.0"
+        }
+      },
+      "status": 200,
+      "response": {
+        "environment_profile_version_id": "epv_c55bb7747ea1",
+        "result": "fail",
+        "score": 0,
+        "checks": [
+          {
+            "name": "python_version",
+            "passed": false,
+            "detail": "expected=3.11, actual=3.9"
+          },
+          {
+            "name": "cuda_version",
+            "passed": false,
+            "detail": "expected=12.1, actual=11.8"
+          },
+          {
+            "name": "framework_package",
+            "passed": false,
+            "detail": "expected=torch 2.2, actual=2.0.0"
+          },
+          {
+            "name": "toolchain_packages",
+            "passed": false,
+            "detail": "mismatched packages=3"
+          }
+        ],
+        "remediation": [
+          "Use Python 3.11.x for this profile.",
+          "Use CUDA runtime 12.1.",
+          "Install compatible torch version 2.2.x for pytorch-2.2.",
+          "Pin accelerate to 0.29.x (current=missing).",
+          "Pin torch to 2.2.2.x (current=2.0.0).",
+          "Pin transformers to 4.40.x (current=missing)."
+        ]
+      }
+    },
+    "list_environment_validations_after_fail": {
+      "method": "GET",
+      "path": "/environments/versions/epv_c55bb7747ea1/validations",
+      "query": {
+        "limit": 5,
+        "sort": "desc"
+      },
+      "payload": null,
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "validation_id": "evr_a315c0bdaffb",
+            "environment_profile_version_id": "epv_c55bb7747ea1",
+            "result": "fail",
+            "score": 0,
+            "checks": [
+              {
+                "name": "python_version",
+                "passed": false,
+                "detail": "expected=3.11, actual=3.9"
+              },
+              {
+                "name": "cuda_version",
+                "passed": false,
+                "detail": "expected=12.1, actual=11.8"
+              },
+              {
+                "name": "framework_package",
+                "passed": false,
+                "detail": "expected=torch 2.2, actual=2.0.0"
+              },
+              {
+                "name": "toolchain_packages",
+                "passed": false,
+                "detail": "mismatched packages=3"
+              }
+            ],
+            "remediation": [
+              "Use Python 3.11.x for this profile.",
+              "Use CUDA runtime 12.1.",
+              "Install compatible torch version 2.2.x for pytorch-2.2.",
+              "Pin accelerate to 0.29.x (current=missing).",
+              "Pin torch to 2.2.2.x (current=2.0.0).",
+              "Pin transformers to 4.40.x (current=missing)."
+            ],
+            "validated_at": "2026-04-06T19:27:13.925634"
+          },
+          {
+            "validation_id": "evr_0f6403b22ca5",
+            "environment_profile_version_id": "epv_c55bb7747ea1",
+            "result": "pass",
+            "score": 100,
+            "checks": [
+              {
+                "name": "python_version",
+                "passed": true,
+                "detail": "expected=3.11, actual=3.11.8"
+              },
+              {
+                "name": "cuda_version",
+                "passed": true,
+                "detail": "expected=12.1, actual=12.1.1"
+              },
+              {
+                "name": "framework_package",
+                "passed": true,
+                "detail": "expected=torch 2.2, actual=2.2.2"
+              },
+              {
+                "name": "toolchain_packages",
+                "passed": true,
+                "detail": "all expected packages are compatible"
+              }
+            ],
+            "remediation": [],
+            "validated_at": "2026-04-06T19:27:02.434828"
+          }
+        ],
+        "total": 2,
+        "limit": 5,
+        "offset": 0,
+        "next_offset": null
+      }
+    },
+    "template_deprecate": {
+      "method": "POST",
+      "path": "/templates/tmpl_7b3063db8007/deprecate",
+      "query": {},
+      "payload": {
+        "actor_role": "admin",
+        "notes": "end of demo"
+      },
+      "status": 200,
+      "response": {
+        "training_template_id": "tmpl_7b3063db8007",
+        "name": "demo-template-192701",
+        "template_type": "sft",
+        "required_config_keys": [
+          "epochs",
+          "batch_size"
+        ],
+        "allowed_trainers": [
+          "qlora-sft"
+        ],
+        "description": "Template used by full demo",
+        "promotion_state": "deprecated",
+        "created_at": "2026-04-06T19:27:02.507828"
+      }
+    }
+  }
+}

@@ -7,8 +7,10 @@ import uuid
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from slowapi.errors import RateLimitExceeded
 
 from trainrail_api.db import init_db
+from trainrail_api.limiter_setup import limiter
 from trainrail_api.logging_utils import log_structured, setup_logging
 from trainrail_api.security import initialize_security
 from trainrail_api.routers import (
@@ -21,6 +23,7 @@ from trainrail_api.routers import (
     preflight,
     runs,
     templates,
+    uploads,
     workspaces,
 )
 from trainrail_api.schemas.errors import ErrorEnvelope
@@ -37,12 +40,55 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="Trainrail API", version="0.1.0", lifespan=lifespan)
+app.state.limiter = limiter
+
+
+async def rate_limit_exceeded_handler(request: Request, exc: RateLimitExceeded) -> JSONResponse:
+    """
+    Custom handler for rate limit exceeded errors.
+    
+    Returns ErrorEnvelope format (consistent with HTTPException handler) instead of
+    default SlowAPI response. Includes request_id for better debugging/audit trail.
+    
+    This ensures clients expecting {error, message, details} structure receive
+    consistent error responses across all error types (400, 429, etc).
+    """
+    request_id = getattr(request.state, "request_id", "unknown")
+    
+    # Extract limit info and convert to serializable format
+    # exc.limit may be a Limit object, convert to string representation
+    limit_str = str(getattr(exc, "limit", "unknown"))
+    
+    payload = ErrorEnvelope(
+        error="rate_limit_exceeded",
+        message=f"Rate limit exceeded: {exc.detail}",
+        details=[
+            {
+                "limit": limit_str,
+                "request_id": request_id,
+            }
+        ]
+    )
+    return JSONResponse(
+        status_code=429,
+        content=payload.model_dump(),
+        headers={"X-Request-ID": request_id}
+    )
+
+
+app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
 
 
 @app.middleware("http")
 async def request_context_middleware(request: Request, call_next):
     request_id = request.headers.get("X-Request-ID", f"req_{uuid.uuid4().hex[:12]}")
     request.state.request_id = request_id
+    
+    # Generate upload_id for correlation in logs (even before save_upload)
+    # This allows sandbox/validation logs to reference upload_id, improving audit trail
+    upload_id = f"upl_{uuid.uuid4().hex[:16]}"
+    request.state.upload_id = upload_id
+    
     start = time.perf_counter()
 
     response = await call_next(request)
@@ -105,4 +151,5 @@ app.include_router(runs.router)
 app.include_router(eval_jobs.router)
 app.include_router(lineage.router)
 app.include_router(metrics.router)
+app.include_router(uploads.router)
 app.include_router(workspaces.router)
