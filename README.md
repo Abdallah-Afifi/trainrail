@@ -1,178 +1,71 @@
 # Trainrail
 
-Trainrail is the reliability layer for LLM post-training.
+A reliability layer for LLM fine-tuning runs. Trainrail checks a machine before a run starts, runs the job through a queue with retries, explains why it failed when it does, and records what went into it.
 
-It helps ML teams run fine-tuning jobs with fewer failures via:
-- Preflight checks before runs
-- Resilient run orchestration
-- Failure triage and suggested remediations
-- Reproducible lineage metadata
+It targets LoRA/QLoRA supervised fine-tuning. It is a v0 platform, not a training framework: it wraps the trainer you already use.
 
-## v0 Scope
+## What it does
 
-Trainrail v0 focuses on LoRA/QLoRA SFT workflows and includes:
-- `POST /preflight`
-- `POST /datasets`
-- `POST /datasets/{dataset_id}/versions`
-- `POST /datasets/versions/{version_id}/quality-report`
-- `POST /environments/profiles`
-- `POST /environments/profiles/{profile_id}/versions`
-- `POST /environments/versions/{version_id}/validate`
-- `GET /environments/versions/{version_id}/validations`
-- `GET /environments/versions/{version_id}/validation-summary`
-- `POST /templates`
-- `GET /templates`
-- `GET /templates/{template_id}`
-- `POST /templates/{template_id}/validate-run-contract`
+- **Preflight checks.** Probes the host for GPU, CUDA, free disk and network reachability, and scores the result before any compute is spent.
+- **Run orchestration.** Runs move through a state machine (`queued -> provisioning -> running -> succeeded | failed`). A worker pulls them from a Redis queue and retries up to `max_attempts`, recording each attempt as a timeline event.
+- **Failure triage.** A classifier matches log output against known signatures (NCCL, out-of-memory, CUDA mismatch, tokenizer, dataset) and returns a category, a confidence score, the matching snippet and a suggested fix.
+- **Lineage.** Each run records its dataset version, config, environment profile and artifacts, so a result can be traced and reproduced.
+- **Environment profiles.** Versioned, validated environment definitions; a run cannot launch on an unvalidated profile.
+- **Datasets and templates.** Versioned datasets with quality reports, and training templates (SFT, DPO) with run-contract validation.
+- **Metrics.** Run, retry and failure-class KPIs, overall or over a time window.
+- **Hardening.** API-key auth, per-key rate limiting, request IDs in structured logs, and sandboxed validation of uploaded files.
 
-Validation history endpoint supports query parameters:
-- `result=pass|fail`
-- `sort=asc|desc` (default `desc`)
-- `limit=1..200`
-- `offset=0..n`
-- `since=<ISO8601 timestamp>`
-- `until=<ISO8601 timestamp>`
+## Architecture
 
-Validation history response shape:
-- `items`: filtered validation records
-- `total`: count before pagination slicing
-- `offset`: current offset
-- `limit`: requested limit
-- `next_offset`: offset for next page or `null`
-- `POST /runs`
-- `GET /runs/{run_id}`
-- `GET /runs/{run_id}/events`
-- `GET /lineage/{run_id}`
-- `GET /metrics`
-	- supports `?days=7` for weekly windowed KPIs
-	- includes `template_metrics` breakdown by template type and failure class
-
-Failure classifier v2:
-
-- Expanded realistic signatures (NCCL/OOM/CUDA/tokenizer/dataset)
-- Confidence score in failure metadata
-- Source snippet in failure metadata and run status response fields
-
-## Monorepo Layout
-
-- `apps/api`: FastAPI control plane
-- `apps/worker`: async execution worker scaffold
-- `docs`: architecture and delivery plan
-- `infra`: deployment placeholders
-- `tests`: test suite
-
-## Quick Start
-
-1. Create a virtual environment and install dependencies.
-2. Run API server:
-
-```bash
-uvicorn trainrail_api.main:app --reload --app-dir apps/api
+```
+client ──HTTP──▶ API (FastAPI) ──▶ SQLite (SQLModel)
+                     │
+                     └──enqueue──▶ Redis ──▶ worker ──▶ executor (synthetic | container)
 ```
 
-3. Health check:
+- `apps/api` — the FastAPI control plane: routers, services, models.
+- `apps/worker` — the worker: queue polling, the run state machine, retries, executors.
+- `infra/docker-compose.yml` — API, worker and Redis together.
+
+More detail in [docs/architecture.md](docs/architecture.md).
+
+## Quick start
+
+Requires Python 3.11+.
 
 ```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+export TRAINRAIL_API_KEY=trainrail-local-dev-key
+uvicorn trainrail_api.main:app --reload --app-dir apps/api
 curl http://127.0.0.1:8000/health
 ```
 
-4. Protected endpoints require API key header.
-
-Default local key:
-
-```bash
-export TRAINRAIL_API_KEY=trainrail-local-dev-key
-```
-
-Example authenticated request:
-
-```bash
-curl -X POST http://127.0.0.1:8000/runs \
-	-H "Content-Type: application/json" \
-	-H "X-API-Key: ${TRAINRAIL_API_KEY}" \
-	-d '{"model_name":"meta-llama/Llama-3-8B","dataset_version_id":"dsv_example123","compute_target":"aws-us-east-1","trainer":"qlora-sft","config":{"max_attempts":2},"environment_profile_version_id":"epv_example123"}'
-```
-
-Runs require a validated environment profile version. Validate first via `POST /environments/versions/{version_id}/validate`.
-
-Executor backend selection:
-- Set `config.executor_backend` to `synthetic` (default) or `container`.
-- `container` backend requires `config.container_image`.
-
-5. Optional queue-backed local development:
+With the worker and Redis:
 
 ```bash
 docker compose -f infra/docker-compose.yml up --build
+./scripts/demo_e2e.sh   # end-to-end demo run
 ```
 
-This boots `api + worker + redis` and enables queue-based run dispatch.
+`trainrail-local-dev-key` is a local development default. Set your own key outside local use.
 
-6. Run an end-to-end demo flow:
+## Tests
 
 ```bash
-chmod +x scripts/demo_e2e.sh
-./scripts/demo_e2e.sh
+PYTHONPATH=apps/api:apps/worker pytest -q
 ```
 
-7. Bootstrap a research session with API + worker + validated environment profile:
+CI runs the same suite on every push.
 
-```bash
-chmod +x scripts/bootstrap_research_session.sh
-./scripts/bootstrap_research_session.sh
-```
+## Documentation
 
-See operational guide: `docs/runbook.md`.
+- [docs/reference.md](docs/reference.md) — every endpoint, configuration variable and script
+- [docs/runbook.md](docs/runbook.md) — operating the API and worker
+- [docs/deploy.md](docs/deploy.md) — deployment
+- [docs/uploads.md](docs/uploads.md) — the file upload API
+- [docs/phase2-roadmap.md](docs/phase2-roadmap.md), [docs/phase3-roadmap.md](docs/phase3-roadmap.md) — roadmap
 
-Preflight probe tuning:
+## Authors
 
-- `TRAINRAIL_MIN_DISK_GB` (default `20`)
-- `TRAINRAIL_ARTIFACT_ENDPOINT` (default `https://example.com`)
-
-Ops hardening:
-
-- Structured request logging with correlation IDs (`X-Request-ID`)
-- Basic per-key rate limiting on protected endpoints (`TRAINRAIL_RATE_LIMIT_PER_MIN`)
-- 5xx exception logging with request IDs
-
-Pilot packaging:
-
-- Environment template: `.env.example`
-- One-click deploy guide: `docs/deploy.md`
-- One-command research bootstrap: `scripts/bootstrap_research_session.sh`
-- Phase 2 roadmap: `docs/phase2-roadmap.md`
-
-Weekly KPI tracking:
-
-```bash
-python3 scripts/weekly_kpi_snapshot.py
-```
-
-Environment adoption tracking:
-
-```bash
-python3 scripts/environment_adoption_report.py
-```
-
-Environment validation summary:
-
-```bash
-python3 scripts/environment_validation_summary.py --version-id epv_example123
-```
-
-Optional envs:
-
-- `TRAINRAIL_KPI_WINDOW_DAYS` (default `7`)
-- `TRAINRAIL_API_URL`
-- `TRAINRAIL_API_KEY`
-- `TRAINRAIL_ENV_ADOPTION_TARGET` (default `0.8`)
-- `TRAINRAIL_ENV_PROFILE_VERSION_ID` (used by validation summary script)
-
-## Status
-
-This repository is a v0 starter scaffold with concrete architecture and implementation plan.
-
-## Commit Discipline
-
-- Make focused commits per completed unit of work.
-- Use conventional-style messages: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`.
-- Keep each commit scoped to one objective.
+Abdallah Afifi and Adham Mohamed.

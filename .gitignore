@@ -6,3 +6,6 @@ __pycache__/
 .mypy_cache/
 .vscode/
 *.db
+.DS_Store
+artifacts/
+.cleanup_backups/

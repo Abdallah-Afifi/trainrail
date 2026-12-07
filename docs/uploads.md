@@ -373,8 +373,6 @@ rm -f shell.php.jpg huge.bin
 - **Upload Module:** `/apps/api/trainrail_api/services/upload_security.py`
 - **Sandbox Module:** `/apps/api/trainrail_api/services/upload_sandbox.py`
 - **Router:** `/apps/api/trainrail_api/routers/uploads.py`
-- **Audit Report:** `/UPLOAD_SECURITY_AUDIT.md`
-- **Implementation Report:** `/UPLOAD_SECURITY_IMPLEMENTATION_REPORT.md`
 
 ---
 
